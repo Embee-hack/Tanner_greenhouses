@@ -13,16 +13,23 @@ import { useCurrency } from "@/components/shared/CurrencyProvider.jsx";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, BarChart3 } from "lucide-react";
+import { Plus, BarChart3, Scale } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
 import { getErrorMessage } from "@/lib/errors.js";
 import { createPageUrl } from "@/utils";
-
-const GRADES = [
-  { key: "a", label: "Grade A", harvested: "grade_a_kg", sold: "grade_a_sold_kg", price: "grade_a_price_per_kg" },
-  { key: "b", label: "Grade B", harvested: "grade_b_kg", sold: "grade_b_sold_kg", price: "grade_b_price_per_kg" },
-  { key: "c", label: "Grade C", harvested: "grade_c_kg", sold: "grade_c_sold_kg", price: "grade_c_price_per_kg" },
-];
+import {
+  HARVEST_GRADE_ENTITY,
+  buildGradeOptions,
+  buildLegacyGradeFields,
+  getActiveGrades,
+  getGradeLines,
+  getHarvestTotals,
+  gradeLabelFromKey,
+  nextGradeSortOrder,
+  normalizeGradeKey,
+  sumGradeLines,
+  toNumber,
+} from "@/lib/harvestGrades.js";
 
 const defaultForm = {
   greenhouse_id: "",
@@ -33,41 +40,11 @@ const defaultForm = {
   crop_type: "",
   variety: "",
   buyer: "",
-  kg_harvested: "",
-  grade_a_kg: "",
-  grade_b_kg: "",
-  grade_c_kg: "",
-  grade_a_sold_kg: "",
-  grade_b_sold_kg: "",
-  grade_c_sold_kg: "",
-  grade_a_price_per_kg: "",
-  grade_b_price_per_kg: "",
-  grade_c_price_per_kg: "",
   notes: "",
+  grades: {},
 };
 
-const toNumber = (value) => parseFloat(value) || 0;
-
-const getGradeTotals = (source) => {
-  let harvested = 0;
-  let sold = 0;
-  let revenue = 0;
-
-  GRADES.forEach((grade) => {
-    const harvestedKg = toNumber(source[grade.harvested]);
-    const soldKg = toNumber(source[grade.sold]);
-    const price = toNumber(source[grade.price]);
-    harvested += harvestedKg;
-    sold += soldKg;
-    revenue += soldKg * price;
-  });
-
-  return {
-    harvested: parseFloat(harvested.toFixed(2)),
-    sold: parseFloat(sold.toFixed(2)),
-    revenue: parseFloat(revenue.toFixed(2)),
-  };
-};
+const defaultGradeForm = { name: "" };
 
 const formatCropLabel = (row) => {
   if (!row?.crop_type) return "—";
@@ -84,12 +61,19 @@ export default function Harvests() {
   const [cycles, setCycles] = useState([]);
   const [cropTypes, setCropTypes] = useState([]);
   const [varieties, setVarieties] = useState([]);
+  const [gradeCatalog, setGradeCatalog] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState(defaultForm);
   const [saving, setSaving] = useState(false);
+  const [showGradeModal, setShowGradeModal] = useState(false);
+  const [gradeForm, setGradeForm] = useState(defaultGradeForm);
+  const [editingGrade, setEditingGrade] = useState(null);
+  const [savingGrade, setSavingGrade] = useState(false);
+  const [gradeError, setGradeError] = useState("");
   const [deleteItem, setDeleteItem] = useState(null);
+  const [deleteGrade, setDeleteGrade] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
@@ -97,13 +81,14 @@ export default function Harvests() {
   const load = async () => {
     try {
       setLoading(true);
-      const [ha, gh, cy, ct, cv, sa] = await Promise.all([
+      const [ha, gh, cy, ct, cv, sa, gr] = await Promise.all([
         base44.entities.HarvestRecord.list("-date", 200),
         base44.entities.Greenhouse.list("code"),
         base44.entities.CropCycle.list("-planting_date"),
         base44.entities.CropType.list("name"),
         base44.entities.CropVariety.list("name"),
         base44.entities.SalesRecord.list("-date", 1000),
+        base44.entities[HARVEST_GRADE_ENTITY].list("sort_order"),
       ]);
       setRecords(ha);
       setGreenhouses(gh);
@@ -111,6 +96,7 @@ export default function Harvests() {
       setCropTypes(ct);
       setVarieties(cv);
       setSalesRecords(sa);
+      setGradeCatalog(gr);
       setLoadError("");
     } catch (err) {
       setLoadError(getErrorMessage(err, "Failed to load harvest records."));
@@ -120,6 +106,131 @@ export default function Harvests() {
   };
 
   useEffect(() => { load(); }, []);
+
+  const gradeOptions = useMemo(() => buildGradeOptions(gradeCatalog), [gradeCatalog]);
+  const activeGrades = useMemo(() => getActiveGrades(gradeCatalog), [gradeCatalog]);
+
+  const ghMap = Object.fromEntries(greenhouses.map(g => [g.id, g]));
+  const cropTypeMap = Object.fromEntries(cropTypes.map((c) => [c.id, c]));
+  const varietiesByCropType = varieties.reduce((acc, item) => {
+    const key = item.crop_type_id || "__none__";
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(item);
+    return acc;
+  }, {});
+  const availableVarieties = form.crop_type_id ? (varietiesByCropType[form.crop_type_id] || []) : [];
+  const availableCycles = cycles.filter(
+    (cycle) => cycle.greenhouse_id === form.greenhouse_id && (cycle.status === "active" || cycle.id === form.cycle_id)
+  );
+
+  // Active grades, plus any retired grade still carrying values on the record being edited.
+  const formGradeRows = useMemo(() => {
+    const rows = activeGrades.map((grade) => ({ key: grade.key, label: grade.name, retired: false }));
+    const known = new Set(rows.map((row) => row.key));
+
+    Object.entries(form.grades || {}).forEach(([key, value]) => {
+      if (known.has(key)) return;
+      if (!toNumber(value?.harvested) && !toNumber(value?.sold) && !toNumber(value?.price)) return;
+      rows.push({ key, label: value?.label || gradeLabelFromKey(key), retired: true });
+    });
+
+    return rows;
+  }, [activeGrades, form.grades]);
+
+  const formGradeLines = useMemo(
+    () =>
+      formGradeRows.map((row) => {
+        const value = form.grades?.[row.key] || {};
+        const soldKg = toNumber(value.sold);
+        const price = toNumber(value.price);
+        return {
+          key: row.key,
+          label: row.label,
+          harvested_kg: toNumber(value.harvested),
+          sold_kg: soldKg,
+          price_per_kg: price,
+          revenue: parseFloat((soldKg * price).toFixed(2)),
+        };
+      }),
+    [formGradeRows, form.grades]
+  );
+
+  const formTotals = sumGradeLines(formGradeLines);
+  const formUnsoldKg = Math.max(0, formTotals.harvested - formTotals.sold);
+
+  const salesByHarvestId = useMemo(() => {
+    const map = new Map();
+    salesRecords.forEach((sale) => {
+      if (!sale.harvest_record_id) return;
+      if (!map.has(sale.harvest_record_id)) map.set(sale.harvest_record_id, []);
+      map.get(sale.harvest_record_id).push(sale);
+    });
+    return map;
+  }, [salesRecords]);
+
+  const gradeKeysInUse = useMemo(() => {
+    const keys = new Set();
+    records.forEach((record) => {
+      getGradeLines(record).forEach((line) => {
+        if (line.harvested_kg || line.sold_kg || line.price_per_kg) keys.add(line.key);
+      });
+    });
+    return keys;
+  }, [records]);
+
+  const getCropTypeIdByName = (name) =>
+    cropTypes.find((item) => String(item.name || "").toLowerCase() === String(name || "").toLowerCase())?.id || "";
+
+  const getVarietyIdByName = (cropTypeId, name) =>
+    varieties.find(
+      (item) =>
+        item.crop_type_id === cropTypeId &&
+        String(item.name || "").toLowerCase() === String(name || "").toLowerCase()
+    )?.id || "";
+
+  const getFormFromRecord = (record) => {
+    const linkedSales = salesByHarvestId.get(record.id) || [];
+    const recordLines = getGradeLines(record);
+    const lineByKey = new Map(recordLines.map((line) => [line.key, line]));
+    const gradeNameByKey = new Map(activeGrades.map((grade) => [grade.key, grade.name]));
+    const gradeValues = {};
+
+    new Set([...gradeNameByKey.keys(), ...lineByKey.keys()]).forEach((key) => {
+      const line = lineByKey.get(key);
+      const label = gradeNameByKey.get(key) || line?.label || gradeLabelFromKey(key);
+      const linkedSale = linkedSales.find((sale) => normalizeGradeKey(sale.sale_grade) === key);
+      gradeValues[key] = {
+        label,
+        harvested: line ? String(line.harvested_kg) : "",
+        sold: line
+          ? String(line.sold_kg)
+          : linkedSale?.kg_sold != null
+          ? String(linkedSale.kg_sold)
+          : "",
+        price: line?.price_per_kg
+          ? String(line.price_per_kg)
+          : linkedSale?.price_per_kg != null
+          ? String(linkedSale.price_per_kg)
+          : "",
+      };
+    });
+
+    const derivedCropTypeId = record.crop_type_id || getCropTypeIdByName(record.crop_type);
+    const derivedVarietyId = record.variety_id || getVarietyIdByName(derivedCropTypeId, record.variety);
+
+    return {
+      ...defaultForm,
+      ...record,
+      cycle_id: record.cycle_id || "",
+      crop_type_id: derivedCropTypeId || "",
+      variety_id: derivedVarietyId || "",
+      crop_type: record.crop_type || "",
+      variety: record.variety || "",
+      buyer: record.buyer || linkedSales.find((sale) => sale.buyer)?.buyer || "",
+      notes: record.notes || "",
+      grades: gradeValues,
+    };
+  };
 
   useEffect(() => {
     const harvestId = new URLSearchParams(location.search).get("harvest");
@@ -135,83 +246,21 @@ export default function Harvests() {
     navigate(createPageUrl("Harvests"), { replace: true });
   }, [location.search, navigate, records, showModal]);
 
-  const ghMap = Object.fromEntries(greenhouses.map(g => [g.id, g]));
-  const cropTypeMap = Object.fromEntries(cropTypes.map((c) => [c.id, c]));
-  const varietiesByCropType = varieties.reduce((acc, item) => {
-    const key = item.crop_type_id || "__none__";
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(item);
-    return acc;
-  }, {});
-  const availableVarieties = form.crop_type_id ? (varietiesByCropType[form.crop_type_id] || []) : [];
-  const availableCycles = cycles.filter(
-    (cycle) => cycle.greenhouse_id === form.greenhouse_id && (cycle.status === "active" || cycle.id === form.cycle_id)
-  );
-  const formTotals = getGradeTotals(form);
-  const formUnsoldKg = Math.max(0, formTotals.harvested - formTotals.sold);
-
-  const salesByHarvestId = useMemo(() => {
-    const map = new Map();
-    salesRecords.forEach((sale) => {
-      if (!sale.harvest_record_id) return;
-      if (!map.has(sale.harvest_record_id)) map.set(sale.harvest_record_id, []);
-      map.get(sale.harvest_record_id).push(sale);
+  const setGradeValue = (key, field, value) => {
+    setForm((f) => {
+      const current = f.grades?.[key] || {};
+      const next = { ...current, [field]: value };
+      // Default sold kg to the harvested amount until the user overrides it.
+      if (field === "harvested" && (current.sold == null || current.sold === "")) {
+        next.sold = value;
+      }
+      return { ...f, grades: { ...f.grades, [key]: next } };
     });
-    return map;
-  }, [salesRecords]);
-
-  const getCropTypeIdByName = (name) =>
-    cropTypes.find((item) => String(item.name || "").toLowerCase() === String(name || "").toLowerCase())?.id || "";
-
-  const getVarietyIdByName = (cropTypeId, name) =>
-    varieties.find(
-      (item) =>
-        item.crop_type_id === cropTypeId &&
-        String(item.name || "").toLowerCase() === String(name || "").toLowerCase()
-    )?.id || "";
-
-  const getFormFromRecord = (record) => {
-    const linkedSales = salesByHarvestId.get(record.id) || [];
-    const gradeSaleValues = {};
-
-    GRADES.forEach((grade) => {
-      const linkedSale = linkedSales.find((sale) => sale.sale_grade === grade.label);
-      gradeSaleValues[grade.sold] = record[grade.sold] != null
-        ? String(record[grade.sold])
-        : linkedSale?.kg_sold != null
-        ? String(linkedSale.kg_sold)
-        : "";
-      gradeSaleValues[grade.price] = record[grade.price] != null
-        ? String(record[grade.price])
-        : linkedSale?.price_per_kg != null
-        ? String(linkedSale.price_per_kg)
-        : "";
-    });
-
-    const derivedCropTypeId = record.crop_type_id || getCropTypeIdByName(record.crop_type);
-    const derivedVarietyId = record.variety_id || getVarietyIdByName(derivedCropTypeId, record.variety);
-
-    return {
-      ...defaultForm,
-      ...record,
-      ...gradeSaleValues,
-      cycle_id: record.cycle_id || "",
-      crop_type_id: derivedCropTypeId || "",
-      variety_id: derivedVarietyId || "",
-      crop_type: record.crop_type || "",
-      variety: record.variety || "",
-      buyer: record.buyer || linkedSales.find((sale) => sale.buyer)?.buyer || "",
-      kg_harvested: record.kg_harvested != null ? String(record.kg_harvested) : "",
-      grade_a_kg: record.grade_a_kg != null ? String(record.grade_a_kg) : "",
-      grade_b_kg: record.grade_b_kg != null ? String(record.grade_b_kg) : "",
-      grade_c_kg: record.grade_c_kg != null ? String(record.grade_c_kg) : "",
-      notes: record.notes || "",
-    };
   };
 
   const openCreateModal = () => {
     setEditItem(null);
-    setForm(defaultForm);
+    setForm({ ...defaultForm, grades: {} });
     setError("");
     setShowModal(true);
   };
@@ -226,17 +275,44 @@ export default function Harvests() {
   const closeModal = () => {
     setShowModal(false);
     setEditItem(null);
-    setForm(defaultForm);
+    setForm({ ...defaultForm, grades: {} });
     setError("");
   };
 
+  const openGradeModal = () => {
+    setEditingGrade(null);
+    setGradeForm(defaultGradeForm);
+    setGradeError("");
+    setShowGradeModal(true);
+  };
+
+  const closeGradeModal = () => {
+    setShowGradeModal(false);
+    setEditingGrade(null);
+    setGradeForm(defaultGradeForm);
+    setGradeError("");
+  };
+
+  useEffect(() => {
+    const settingsPanel = new URLSearchParams(location.search).get("settings");
+    if (settingsPanel !== "grades" || loading || showGradeModal) return;
+    openGradeModal();
+    navigate(createPageUrl("Harvests"), { replace: true });
+  }, [location.search, loading, navigate, showGradeModal]);
+
   const buildHarvestPayload = () => {
-    const totals = getGradeTotals(form);
+    const lines = formGradeLines.filter(
+      (line) => line.harvested_kg || line.sold_kg || line.price_per_kg
+    );
+    const totals = sumGradeLines(lines);
     const selectedCropType = cropTypeMap[form.crop_type_id];
     const selectedVariety = varieties.find((v) => v.id === form.variety_id);
+    const { grades: _grades, ...rest } = form;
 
     return {
-      ...form,
+      ...rest,
+      ...buildLegacyGradeFields(lines),
+      grade_lines: lines,
       greenhouse_id: form.greenhouse_id,
       cycle_id: form.cycle_id || null,
       crop_type_id: form.crop_type_id || null,
@@ -244,16 +320,7 @@ export default function Harvests() {
       crop_type: selectedCropType?.name || form.crop_type || "",
       variety: selectedVariety?.name || form.variety || "",
       buyer: String(form.buyer || "").trim(),
-      kg_harvested: totals.harvested || toNumber(form.kg_harvested),
-      grade_a_kg: toNumber(form.grade_a_kg),
-      grade_b_kg: toNumber(form.grade_b_kg),
-      grade_c_kg: toNumber(form.grade_c_kg),
-      grade_a_sold_kg: toNumber(form.grade_a_sold_kg),
-      grade_b_sold_kg: toNumber(form.grade_b_sold_kg),
-      grade_c_sold_kg: toNumber(form.grade_c_sold_kg),
-      grade_a_price_per_kg: toNumber(form.grade_a_price_per_kg),
-      grade_b_price_per_kg: toNumber(form.grade_b_price_per_kg),
-      grade_c_price_per_kg: toNumber(form.grade_c_price_per_kg),
+      kg_harvested: totals.harvested,
       kg_sold: totals.sold,
       revenue: totals.revenue,
       unsold_kg: Math.max(0, totals.harvested - totals.sold),
@@ -263,12 +330,10 @@ export default function Harvests() {
 
   const syncLinkedSales = async (harvestId, harvestPayload) => {
     const existingSales = salesRecords.filter((sale) => sale.harvest_record_id === harvestId);
-    const existingByGrade = new Map(existingSales.map((sale) => [sale.sale_grade, sale]));
-    const desiredGrades = GRADES.filter((grade) => toNumber(harvestPayload[grade.sold]) > 0);
+    const existingByGrade = new Map(existingSales.map((sale) => [normalizeGradeKey(sale.sale_grade), sale]));
+    const desiredLines = (harvestPayload.grade_lines || []).filter((line) => line.sold_kg > 0);
 
-    await Promise.all(desiredGrades.map(async (grade) => {
-      const soldKg = toNumber(harvestPayload[grade.sold]);
-      const price = toNumber(harvestPayload[grade.price]);
+    await Promise.all(desiredLines.map(async (line) => {
       const payload = {
         date: harvestPayload.date,
         buyer: harvestPayload.buyer || "",
@@ -277,14 +342,14 @@ export default function Harvests() {
         variety_id: harvestPayload.variety_id || null,
         crop_type: harvestPayload.crop_type || "",
         variety: harvestPayload.variety || "",
-        kg_sold: soldKg,
-        price_per_kg: price,
-        revenue: parseFloat((soldKg * price).toFixed(2)),
+        kg_sold: line.sold_kg,
+        price_per_kg: line.price_per_kg,
+        revenue: parseFloat((line.sold_kg * line.price_per_kg).toFixed(2)),
         notes: harvestPayload.notes,
         harvest_record_id: harvestId,
-        sale_grade: grade.label,
+        sale_grade: line.label,
       };
-      const existing = existingByGrade.get(grade.label);
+      const existing = existingByGrade.get(line.key);
       if (existing?.id) {
         await base44.entities.SalesRecord.update(existing.id, payload);
       } else {
@@ -292,8 +357,8 @@ export default function Harvests() {
       }
     }));
 
-    const desiredGradeLabels = new Set(desiredGrades.map((grade) => grade.label));
-    const salesToDelete = existingSales.filter((sale) => !desiredGradeLabels.has(sale.sale_grade));
+    const desiredGradeKeys = new Set(desiredLines.map((line) => line.key));
+    const salesToDelete = existingSales.filter((sale) => !desiredGradeKeys.has(normalizeGradeKey(sale.sale_grade)));
     await Promise.all(salesToDelete.map((sale) => base44.entities.SalesRecord.delete(sale.id)));
   };
 
@@ -321,6 +386,80 @@ export default function Harvests() {
     }
   };
 
+  const handleSaveGrade = async () => {
+    const name = String(gradeForm.name || "").trim();
+    if (!name) return;
+
+    const key = editingGrade?.key || normalizeGradeKey(name);
+    if (!key) {
+      setGradeError("Enter a grade name with at least one letter or number.");
+      return;
+    }
+
+    const clashes = gradeOptions.some(
+      (grade) =>
+        grade.key !== editingGrade?.key &&
+        (grade.key === key || grade.name.toLowerCase() === name.toLowerCase())
+    );
+    if (clashes) {
+      setGradeError("A grade with this name already exists.");
+      return;
+    }
+
+    setGradeError("");
+    setSavingGrade(true);
+    try {
+      if (editingGrade?.id) {
+        await base44.entities[HARVEST_GRADE_ENTITY].update(editingGrade.id, {
+          key: editingGrade.key,
+          name,
+          sort_order: editingGrade.sort_order ?? nextGradeSortOrder(gradeOptions),
+          status: editingGrade.status || "active",
+        });
+      } else {
+        // Renaming a built-in grade creates its first catalog row.
+        await base44.entities[HARVEST_GRADE_ENTITY].create({
+          key,
+          name,
+          sort_order: editingGrade?.sort_order ?? nextGradeSortOrder(gradeOptions),
+          status: "active",
+        });
+      }
+      setEditingGrade(null);
+      setGradeForm(defaultGradeForm);
+      await load();
+    } catch (err) {
+      setGradeError(getErrorMessage(err, `Failed to ${editingGrade ? "update" : "create"} grade.`));
+    } finally {
+      setSavingGrade(false);
+    }
+  };
+
+  const handleToggleGrade = async (grade) => {
+    const status = grade.status === "inactive" ? "active" : "inactive";
+    setGradeError("");
+    try {
+      if (grade.id) {
+        await base44.entities[HARVEST_GRADE_ENTITY].update(grade.id, {
+          key: grade.key,
+          name: grade.name,
+          sort_order: grade.sort_order,
+          status,
+        });
+      } else {
+        await base44.entities[HARVEST_GRADE_ENTITY].create({
+          key: grade.key,
+          name: grade.name,
+          sort_order: grade.sort_order,
+          status,
+        });
+      }
+      await load();
+    } catch (err) {
+      setGradeError(getErrorMessage(err, "Failed to update grade."));
+    }
+  };
+
   const handleDelete = async () => {
     if (!deleteItem) return;
     setDeleting(true);
@@ -340,6 +479,33 @@ export default function Harvests() {
     }
   };
 
+  const handleDeleteGrade = async () => {
+    if (!deleteGrade?.id) return;
+    setDeleting(true);
+    try {
+      await base44.entities[HARVEST_GRADE_ENTITY].delete(deleteGrade.id);
+      if (editingGrade?.key === deleteGrade.key) {
+        setEditingGrade(null);
+        setGradeForm(defaultGradeForm);
+      }
+      setDeleteGrade(null);
+      await load();
+    } catch (err) {
+      setGradeError(getErrorMessage(err, "Failed to delete grade."));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const requestDeleteGrade = (grade) => {
+    setGradeError("");
+    if (gradeKeysInUse.has(grade.key)) {
+      setGradeError(`${grade.name} is used by existing harvest records. Hide it instead to keep those records intact.`);
+      return;
+    }
+    setDeleteGrade(grade);
+  };
+
   // Chart: weekly totals
   const weeklyMap = {};
   records.forEach(r => {
@@ -354,8 +520,8 @@ export default function Harvests() {
     { key: "greenhouse_id", label: "House", noWrap: true, render: v => ghMap[v]?.code ?? "—" },
     { key: "crop_type", label: "Crop", noWrap: true, render: (_, row) => formatCropLabel(row) },
     { key: "kg_harvested", label: "Total (kg)", align: "right", noWrap: true, render: v => v?.toFixed(1) },
-    { key: "kg_sold", label: "Sold (kg)", align: "right", noWrap: true, render: (_, row) => (row.kg_sold ?? getGradeTotals(row).sold)?.toFixed?.(1) ?? "—" },
-    { key: "revenue", label: "Revenue", align: "right", noWrap: true, render: (_, row) => fmt(row.revenue ?? getGradeTotals(row).revenue, 2) },
+    { key: "kg_sold", label: "Sold (kg)", align: "right", noWrap: true, render: (_, row) => (row.kg_sold ?? getHarvestTotals(row).sold)?.toFixed?.(1) ?? "—" },
+    { key: "revenue", label: "Revenue", align: "right", noWrap: true, render: (_, row) => fmt(row.revenue ?? getHarvestTotals(row).revenue, 2) },
     { key: "notes", label: "Notes", render: v => v || "—" },
     {
       key: "id",
@@ -378,9 +544,14 @@ export default function Harvests() {
         title="Harvest & Sales Records"
         subtitle={`${totalKg.toLocaleString(undefined, { maximumFractionDigits: 0 })} kg total harvested`}
         actions={
-          <Button size="sm" onClick={openCreateModal} className="gap-1.5">
-            <Plus className="w-4 h-4" /> Log Harvest & Sale
-          </Button>
+          <>
+            <Button size="sm" variant="outline" onClick={openGradeModal} className="gap-1.5">
+              <Scale className="w-4 h-4" /> Manage Grades
+            </Button>
+            <Button size="sm" onClick={openCreateModal} className="gap-1.5">
+              <Plus className="w-4 h-4" /> Log Harvest & Sale
+            </Button>
+          </>
         }
       />
 
@@ -500,52 +671,75 @@ export default function Harvests() {
             </FormField>
           </div>
           <div className="rounded-xl border border-border overflow-hidden">
-            <div className="grid grid-cols-[1.1fr_1fr_1fr_1fr_1fr] gap-2 bg-muted/40 px-3 py-2 text-xs font-semibold uppercase text-muted-foreground">
+            <div className="hidden md:grid grid-cols-[1.1fr_1fr_1fr_1fr_1fr] gap-2 bg-muted/40 px-3 py-2 text-xs font-semibold uppercase text-muted-foreground">
               <div>Grade</div>
               <div className="text-right">Harvested kg</div>
               <div className="text-right">Sold kg</div>
               <div className="text-right">{symbol}/kg</div>
               <div className="text-right">Revenue</div>
             </div>
-            {GRADES.map((grade) => {
-              const soldKg = toNumber(form[grade.sold]);
-              const price = toNumber(form[grade.price]);
+            {formGradeRows.length === 0 ? (
+              <div className="px-4 py-6 text-sm text-muted-foreground text-center">
+                No active grades. Use Manage Grades to add one.
+              </div>
+            ) : null}
+            {formGradeRows.map((row) => {
+              const value = form.grades?.[row.key] || {};
+              const soldKg = toNumber(value.sold);
+              const price = toNumber(value.price);
               const revenue = soldKg * price;
               return (
-                <div key={grade.key} className="grid grid-cols-[1.1fr_1fr_1fr_1fr_1fr] gap-2 border-t border-border px-3 py-2 items-center">
-                  <div className="text-sm font-semibold">{grade.label}</div>
-                  <Input
-                    className="text-right"
-                    type="number"
-                    value={form[grade.harvested]}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      setForm((f) => ({
-                        ...f,
-                        [grade.harvested]: value,
-                        [grade.sold]: f[grade.sold] === "" ? value : f[grade.sold],
-                      }));
-                    }}
-                    placeholder="0"
-                    step="0.1"
-                  />
-                  <Input
-                    className="text-right"
-                    type="number"
-                    value={form[grade.sold]}
-                    onChange={(e) => setForm((f) => ({ ...f, [grade.sold]: e.target.value }))}
-                    placeholder="0"
-                    step="0.1"
-                  />
-                  <Input
-                    className="text-right"
-                    type="number"
-                    value={form[grade.price]}
-                    onChange={(e) => setForm((f) => ({ ...f, [grade.price]: e.target.value }))}
-                    placeholder="0.00"
-                    step="0.01"
-                  />
-                  <div className="text-right text-sm font-semibold">{fmt(revenue, 2)}</div>
+                <div
+                  key={row.key}
+                  className="grid grid-cols-2 md:grid-cols-[1.1fr_1fr_1fr_1fr_1fr] gap-2 border-t border-border px-3 py-3 md:py-2 md:items-center"
+                >
+                  <div className="col-span-2 md:col-span-1 text-sm font-semibold">
+                    {row.label}
+                    {row.retired ? <span className="ml-1 text-xs font-normal text-muted-foreground">(retired)</span> : null}
+                  </div>
+                  <div className="space-y-1">
+                    <div className="md:hidden text-[11px] uppercase text-muted-foreground">Harvested kg</div>
+                    <Input
+                      className="text-right"
+                      type="number"
+                      inputMode="decimal"
+                      value={value.harvested || ""}
+                      onChange={(e) => setGradeValue(row.key, "harvested", e.target.value)}
+                      placeholder="0"
+                      step="0.1"
+                      aria-label={`${row.label} harvested kg`}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="md:hidden text-[11px] uppercase text-muted-foreground">Sold kg</div>
+                    <Input
+                      className="text-right"
+                      type="number"
+                      inputMode="decimal"
+                      value={value.sold || ""}
+                      onChange={(e) => setGradeValue(row.key, "sold", e.target.value)}
+                      placeholder="0"
+                      step="0.1"
+                      aria-label={`${row.label} sold kg`}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="md:hidden text-[11px] uppercase text-muted-foreground">{symbol}/kg</div>
+                    <Input
+                      className="text-right"
+                      type="number"
+                      inputMode="decimal"
+                      value={value.price || ""}
+                      onChange={(e) => setGradeValue(row.key, "price", e.target.value)}
+                      placeholder="0.00"
+                      step="0.01"
+                      aria-label={`${row.label} price per kg`}
+                    />
+                  </div>
+                  <div className="flex items-end justify-between gap-2 md:block md:text-right">
+                    <div className="md:hidden text-[11px] uppercase text-muted-foreground">Revenue</div>
+                    <div className="text-sm font-semibold">{fmt(revenue, 2)}</div>
+                  </div>
                 </div>
               );
             })}
@@ -578,6 +772,70 @@ export default function Harvests() {
         </div>
       </Modal>
 
+      <Modal open={showGradeModal} onClose={closeGradeModal} title="Manage Harvest Grades">
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Grades appear as rows in the harvest form. Hide a grade to keep it off the form without touching past records.
+          </p>
+
+          {gradeError ? <div className="bg-danger/10 text-danger text-sm rounded-lg px-4 py-2">{gradeError}</div> : null}
+
+          <FormField label={editingGrade ? `Rename ${editingGrade.name}` : "New Grade"} required>
+            <div className="flex gap-2">
+              <Input
+                value={gradeForm.name}
+                onChange={(e) => setGradeForm({ name: e.target.value })}
+                placeholder="e.g. Grade F or Export"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleSaveGrade();
+                }}
+              />
+              {editingGrade ? (
+                <Button variant="outline" onClick={() => { setEditingGrade(null); setGradeForm(defaultGradeForm); }}>
+                  Cancel
+                </Button>
+              ) : null}
+              <Button onClick={handleSaveGrade} disabled={savingGrade || !String(gradeForm.name || "").trim()}>
+                {savingGrade ? "Saving…" : editingGrade ? "Save" : "Add"}
+              </Button>
+            </div>
+          </FormField>
+
+          <div className="rounded-xl border border-border divide-y divide-border">
+            {gradeOptions.map((grade) => {
+              const inactive = grade.status === "inactive";
+              return (
+                <div key={grade.key} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0">
+                    <div className={`text-sm font-semibold ${inactive ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                      {grade.name}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {grade.builtIn ? "Built-in" : "Custom"}
+                      {gradeKeysInUse.has(grade.key) ? " · in use" : ""}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" variant="outline" onClick={() => handleToggleGrade(grade)}>
+                      {inactive ? "Show" : "Hide"}
+                    </Button>
+                    <RecordActions
+                      onEdit={() => {
+                        setEditingGrade(grade);
+                        setGradeForm({ name: grade.name });
+                        setGradeError("");
+                      }}
+                      onDelete={grade.builtIn ? undefined : () => requestDeleteGrade(grade)}
+                      ariaLabel={`Actions for ${grade.name}`}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </Modal>
+
       <DeleteConfirmDialog
         open={!!deleteItem}
         onOpenChange={(open) => {
@@ -588,6 +846,18 @@ export default function Harvests() {
         confirmLabel="Delete Harvest"
         loading={deleting}
         onConfirm={handleDelete}
+      />
+
+      <DeleteConfirmDialog
+        open={!!deleteGrade}
+        onOpenChange={(open) => {
+          if (!open) setDeleteGrade(null);
+        }}
+        title={`Delete ${deleteGrade?.name || "this grade"}?`}
+        description="This grade will be removed from the harvest form. Existing records keep the grade rows already saved on them."
+        confirmLabel="Delete Grade"
+        loading={deleting}
+        onConfirm={handleDeleteGrade}
       />
     </div>
   );

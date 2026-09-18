@@ -42,6 +42,7 @@ const pageHelp = {
       "Select greenhouse, active cycle, crop type, and variety.",
       "Enter harvested kg by grade, then sold kg and price per kg for each grade.",
       "Revenue and unsold kg calculate automatically; linked sales reports update from the saved grade rows.",
+      "Use Manage Grades to add your own grades, rename them, or hide grades you do not sell.",
     ],
   },
   Inventory: {

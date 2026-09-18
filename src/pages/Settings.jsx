@@ -20,6 +20,7 @@ import {
   PanelTop,
   ShieldCheck,
   RefreshCw,
+  Scale,
   Search,
   Settings as SettingsIcon,
   Shield,
@@ -240,6 +241,15 @@ export default function Settings() {
       icon: ListTree,
       href: `${createPageUrl("CropCycles")}?settings=crops`,
       helpPage: "CropCycles",
+      group: "Operations",
+    },
+    {
+      key: "grades",
+      title: "Harvest Grades",
+      description: "Grade rows used by the harvest and grade sales form.",
+      icon: Scale,
+      href: `${createPageUrl("Harvests")}?settings=grades`,
+      helpPage: "Harvests",
       group: "Operations",
     },
     {
