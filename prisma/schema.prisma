@@ -130,6 +130,9 @@ model PoultryHealthLog {
 }
 
 model PoultrySale {
+  amount_paid Float?
+  due_date String?
+
   id             String        @id @default(uuid())
   flock_id       String?
   sale_date      DateTime
@@ -150,6 +153,11 @@ model PoultrySale {
 }
 
 model PoultryExpense {
+  amount_paid Float?
+  due_date String?
+  payment_status String @default("paid")
+  supplier String?
+
   id             String        @id @default(uuid())
   flock_id       String?
   expense_date   DateTime
@@ -290,6 +298,9 @@ model GoatFeedLog {
 }
 
 model GoatSale {
+  amount_paid Float?
+  due_date String?
+
   id             String   @id @default(uuid())
   goat_id        String
   sale_date      DateTime
@@ -308,6 +319,11 @@ model GoatSale {
 }
 
 model GoatExpense {
+  amount_paid Float?
+  due_date String?
+  payment_status String @default("paid")
+  supplier String?
+
   id             String   @id @default(uuid())
   goat_id        String?
   pen_id         String?
@@ -325,4 +341,83 @@ model GoatExpense {
   @@index([pen_id])
   @@index([expense_date])
   @@map("goat_expenses")
+}
+
+
+model FinanceParty {
+  id String @id @default(uuid())
+  name String
+  name_key String @unique
+  email String?
+  phone String?
+  address String?
+  notes String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  debts Debt[]
+}
+
+model Debt {
+  id String @id @default(uuid())
+  party_id String
+  party FinanceParty @relation(fields: [party_id], references: [id], onDelete: Restrict)
+  direction String
+  module String
+  currency String @default("NGN")
+  principal Decimal @db.Decimal(18, 2)
+  issued_date String
+  due_date String
+  reference String?
+  notes String?
+  source_key String? @unique
+  source_type String?
+  source_id String?
+  voided_at DateTime?
+  void_reason String?
+  created_by String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  payments DebtPayment[]
+  events DebtEvent[]
+  @@index([party_id])
+  @@index([module, direction])
+  @@index([due_date])
+}
+
+model DebtPayment {
+  id String @id @default(uuid())
+  debt_id String
+  debt Debt @relation(fields: [debt_id], references: [id], onDelete: Restrict)
+  amount Decimal @db.Decimal(18, 2)
+  payment_date String
+  method String
+  reference String?
+  notes String?
+  request_key String @unique
+  created_by String
+  created_at DateTime @default(now())
+  reversed_at DateTime?
+  reversed_by String?
+  reversal_reason String?
+  @@index([debt_id])
+}
+
+model DebtEvent {
+  id String @id @default(uuid())
+  debt_id String
+  debt Debt @relation(fields: [debt_id], references: [id], onDelete: Restrict)
+  action String
+  actor String
+  details Json
+  created_at DateTime @default(now())
+  @@index([debt_id])
+}
+
+model DebtReminderDelivery {
+  id String @id @default(uuid())
+  delivery_key String @unique
+  recipient String
+  status String @default("pending")
+  sent_at DateTime?
+  created_at DateTime @default(now())
 }

@@ -50,6 +50,8 @@ jobs:
           PORT: 3001
         run: |
           git show 42eaff78e23e4c0221ed488f37fda5052f4d6681:prisma/schema.prisma > prisma/droplet-baseline.prisma
+          # Pin the pre-existing debt layout independently of future changes to schema.prisma.
+          git cat-file blob af8491def0bca951929a6aa9c0c97b5cad0ea4d5 > prisma/debt-baseline.prisma
           # Check the complete history on a fresh database and fail on missing migration SQL.
           node prisma/deploy-migrations.cjs
           node_modules/.bin/prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
@@ -69,6 +71,26 @@ jobs:
           node prisma/deploy-migrations.cjs
           test "$(psql "$DATABASE_URL" -Atc 'SELECT count(*) FROM "User"')" = 1
           node_modules/.bin/prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
+          # Adopt the debt-enabled legacy layout and preserve an existing financial record.
+          createdb --maintenance-db="$DATABASE_URL" debt_legacy
+          export DATABASE_URL="${DATABASE_URL%/*}/debt_legacy"
+          node_modules/.bin/prisma db push --schema prisma/debt-baseline.prisma --skip-generate
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO "FinanceParty" (id,name,name_key,updated_at) VALUES ('test-party','Test','test',now());
+          INSERT INTO "Debt" (id,party_id,direction,module,principal,issued_date,due_date,created_by,updated_at)
+          VALUES ('test-debt','test-party','payable','poultry',123.45,'2026-01-01','2026-02-01','fixture',now());
+          ALTER TABLE "DebtPayment" RENAME COLUMN method TO unexpected_method;
+          SQL
+          if node prisma/deploy-migrations.cjs; then
+            echo "Unexpectedly adopted a partial debt schema"
+            exit 1
+          fi
+          test "$(psql "$DATABASE_URL" -Atc "SELECT to_regclass('_prisma_migrations') IS NULL")" = t
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER TABLE "DebtPayment" RENAME COLUMN unexpected_method TO method'
+          node prisma/deploy-migrations.cjs
+          node prisma/deploy-migrations.cjs
+          test "$(psql "$DATABASE_URL" -Atc 'SELECT principal FROM "Debt"')" = 123.45
+          node_modules/.bin/prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
           node server/index.js &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
@@ -82,6 +104,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           tag="droplet-db-$GITHUB_SHA"
+          echo "$GITHUB_SHA" > dist/tanner-release.txt
           tar -czf tanner.tar.gz dist server prisma package.json package-lock.json
           sha256sum tanner.tar.gz > tanner.tar.gz.sha256
           if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then

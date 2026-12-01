@@ -21,7 +21,7 @@ push a fix, or clear `/opt/tanner-deploy/failed` to retry the same commit
 once the underlying issue is fixed. For schema changes, commit a new SQL migration with the updated Prisma
 schema. GitHub tests the migrations on PostgreSQL. On the Droplet the installer
 runs pending Prisma migrations before switching Tanner to the new release.
-The first run compares an existing untracked database to the original deployed
+The first run compares an existing untracked database to the original or debt-enabled
 schema before recording its history. A mismatch stops the release for review.
 
 Keep migrations compatible with the running version. For example, add a new
