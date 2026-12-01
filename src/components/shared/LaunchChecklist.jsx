@@ -9,7 +9,7 @@ export default function LaunchChecklist({ items, title = "Launch Checklist", mod
   const readyPercent = Math.round((completedCount / Math.max(totalCount, 1)) * 100);
 
   return (
-    <div className="bg-card rounded-2xl border border-border p-4 sm:p-5">
+    <div className="bg-card rounded-xl border border-border p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div>
           <h3 className="font-semibold text-sm text-foreground">{title}</h3>

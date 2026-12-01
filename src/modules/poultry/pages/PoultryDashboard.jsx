@@ -1,3 +1,8 @@
+import LivestockExplorer from '@/components/dashboard/LivestockExplorer';
+import WorkspacePills from '@/components/dashboard/WorkspacePills';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import PageHeader from "@/components/shared/PageHeader.jsx";
 import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, DollarSign, Egg, Skull, Warehouse } from "lucide-react";
 import {
@@ -63,6 +68,9 @@ export default function PoultryDashboard() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
+      <PageHeader loading={loading} title="Poultry overview" actions={<Button asChild><Link to="/poultry/daily-logs">Log production</Link></Button>} subtitle="Production charts: last 14 days. Stock estimate includes recorded archived flocks; completion alone does not confirm disposal." />
+      <WorkspacePills active="poultry" />
+      <p className="text-sm text-muted-foreground">Last recorded observation: {summary.last_recorded_date || "No observations yet"}. Missing observations remain blank.</p>
       <ErrorBanner message={loadError} onRetry={() => {
         setData(null);
         setLoading(true);
@@ -78,69 +86,71 @@ export default function PoultryDashboard() {
       }} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        <StatCard title="Active Houses" value={summary.active_houses || 0} subtitle="Houses in service" icon={Warehouse} color="primary" loading={loading} />
-        <StatCard title="Active Flocks" value={summary.active_flocks || 0} subtitle="Current production batches" icon={Warehouse} color="primary" loading={loading} />
-        <StatCard title="Live Birds" value={(summary.total_live_birds || 0).toLocaleString()} subtitle="Estimated birds on hand" icon={Egg} color="success" loading={loading} />
-        <StatCard title="Eggs Today" value={(summary.eggs_today || 0).toLocaleString()} subtitle="Collected from daily logs" icon={Egg} color="accent" loading={loading} />
-        <StatCard title="Mortality Today" value={(summary.mortality_today || 0).toLocaleString()} subtitle="Bird losses logged today" icon={Skull} color="danger" loading={loading} />
+        <StatCard title="Active Houses" value={summary.active_houses || 0} subtitle="Houses in service" icon={Warehouse} color="primary" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Active Flocks" value={summary.active_flocks || 0} subtitle="Current production batches" icon={Warehouse} color="primary" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Recorded bird estimate" value={(summary.total_live_birds || 0).toLocaleString()} subtitle="Includes all recorded flock states" icon={Egg} color="success" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Eggs Today" value={(summary.eggs_today ?? "—").toLocaleString()} subtitle="Collected from daily logs" icon={Egg} color="accent" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Mortality Today" value={(summary.mortality_today ?? "—").toLocaleString()} subtitle="Bird losses logged today" icon={Skull} color="danger" loading={loading} unavailable={Boolean(loadError)} />
         <StatCard
           title={isAdmin ? "Revenue This Week" : "Feed Today"}
-          value={isAdmin ? fmt(summary.revenue_this_week || 0) : `${(summary.feed_consumed_today || 0).toLocaleString()} kg`}
+          value={isAdmin ? fmt(summary.revenue_this_week || 0) : `${(summary.feed_consumed_today ?? "—").toLocaleString()} kg`}
           subtitle={isAdmin ? "Poultry sales in the current week" : "Feed consumed from production logs"}
           icon={isAdmin ? DollarSign : Activity}
           color={isAdmin ? "success" : "warning"}
-          loading={loading}
+          loading={loading} unavailable={Boolean(loadError)}
         />
       </div>
 
+      <LivestockExplorer kind="poultry" reference={data?.reference} loading={loading} unavailable={Boolean(loadError)} />
+
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <AnalyticsPanel title="Egg Production Trend" subtitle="Eggs collected over the last 14 days">
+        <AnalyticsPanel loading={loading} title="Egg Production Trend" subtitle="Eggs collected over the last 14 days">
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={charts.eggs_trend || []}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={formatShortDate} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+              <XAxis dataKey="date" tickFormatter={formatShortDate} tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
               <Tooltip labelFormatter={(value) => formatShortDate(value)} />
-              <Line type="monotone" dataKey="eggs" name="Eggs" stroke="hsl(38,95%,52%)" strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line type="linear" dataKey="eggs" name="Eggs" stroke="hsl(var(--chart-3))" strokeWidth={2.5} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </AnalyticsPanel>
 
-        <AnalyticsPanel title="Mortality Trend" subtitle="Mortality count logged over the last 14 days">
+        <AnalyticsPanel loading={loading} title="Mortality Trend" subtitle="Mortality count logged over the last 14 days">
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={charts.mortality_trend || []}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={formatShortDate} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+              <XAxis dataKey="date" tickFormatter={formatShortDate} tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
               <Tooltip labelFormatter={(value) => formatShortDate(value)} />
-              <Line type="monotone" dataKey="mortality" name="Mortality" stroke="hsl(0,72%,51%)" strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line type="linear" dataKey="mortality" name="Mortality" stroke="hsl(var(--chart-3))" strokeWidth={2.5} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </AnalyticsPanel>
 
-        <AnalyticsPanel title="Feed Consumption Trend" subtitle="Feed consumed from daily production logs">
+        <AnalyticsPanel loading={loading} title="Feed Consumption Trend" subtitle="Feed consumed from daily production logs">
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={charts.feed_trend || []}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={formatShortDate} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+              <XAxis dataKey="date" tickFormatter={formatShortDate} tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
               <Tooltip labelFormatter={(value) => formatShortDate(value)} formatter={(value) => [`${value} kg`, "Feed"]} />
-              <Bar dataKey="feed" fill="hsl(199,89%,48%)" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="feed" fill="hsl(var(--chart-2))" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </AnalyticsPanel>
 
         {isAdmin && (
-          <AnalyticsPanel title="Revenue vs Expenses" subtitle="Weekly poultry cashflow snapshot">
+          <AnalyticsPanel loading={loading} title="Revenue vs Expenses" subtitle="Weekly poultry cashflow snapshot">
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={charts.revenue_vs_expense || []}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-                <XAxis dataKey="period" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(value) => fmt(value)} />
+                <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+                <XAxis dataKey="period" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} tickFormatter={(value) => fmt(value)} />
                 <Tooltip formatter={(value) => fmt(value)} />
                 <Legend />
-                <Bar dataKey="revenue" fill="hsl(152,60%,32%)" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="expense" fill="hsl(0,72%,51%)" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="revenue" fill="hsl(var(--chart-1))" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="expense" fill="hsl(var(--chart-3))" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </AnalyticsPanel>
@@ -148,25 +158,25 @@ export default function PoultryDashboard() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_0.7fr] gap-4">
-        <AnalyticsPanel title="Egg Output by Flock" subtitle="Which flocks are producing the most eggs">
+        <AnalyticsPanel loading={loading} title="Egg Output by Flock" subtitle="Which flocks are producing the most eggs">
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={(charts.egg_output_by_flock || []).slice(0, 8)} layout="vertical" margin={{ left: 12 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" horizontal={false} />
-              <XAxis type="number" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-              <YAxis dataKey="name" type="category" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+              <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" horizontal={false} />
+              <XAxis type="number" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+              <YAxis dataKey="name" type="category" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} width={90} />
               <Tooltip formatter={(value) => [`${value} eggs`, "Eggs"]} />
-              <Bar dataKey="eggs" fill="hsl(38,95%,52%)" radius={[0, 8, 8, 0]} />
+              <Bar dataKey="eggs" fill="hsl(var(--chart-3))" radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </AnalyticsPanel>
 
-        <AnalyticsPanel title="Recent Health Alerts" subtitle="Latest poultry health records">
+        <AnalyticsPanel loading={loading} title="Recent Health Alerts" subtitle="Latest poultry health records">
           <div className="space-y-3">
             {(summary.recent_health_alerts || []).length === 0 ? (
               <div className="text-sm text-muted-foreground py-12 text-center">No recent health alerts</div>
             ) : (
               summary.recent_health_alerts.map((alert) => (
-                <div key={alert.id} className="rounded-2xl border border-border p-4">
+                <div key={alert.id} className="rounded-xl border border-border p-4">
                   <div className="flex items-start gap-3">
                     <div className="w-9 h-9 rounded-xl bg-danger/10 flex items-center justify-center">
                       <AlertTriangle className="w-4 h-4 text-danger" />
@@ -174,7 +184,7 @@ export default function PoultryDashboard() {
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-foreground">{alert.issue_type}</p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {alert.flock?.flock_code || "Unknown flock"} · {formatShortDate(alert.log_date)}
+                        {alert.flock?.flock_code || alert.flock_id || "Unassigned flock"} · {formatShortDate(alert.log_date)}
                       </p>
                       <p className="text-sm text-muted-foreground mt-2">{alert.notes || alert.symptoms || "No extra notes"}</p>
                     </div>
@@ -186,7 +196,7 @@ export default function PoultryDashboard() {
         </AnalyticsPanel>
       </div>
 
-      <AnalyticsPanel
+      <AnalyticsPanel loading={loading}
         title={isAdmin ? "Flock Performance Snapshot" : "Flock Operations Snapshot"}
         subtitle={isAdmin ? "Revenue, expenses, and profit estimate by flock" : "Live birds, egg output, and mortality by flock"}
       >
@@ -195,7 +205,7 @@ export default function PoultryDashboard() {
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
                 <th className="py-3 pr-4">Flock</th>
-                <th className="py-3 pr-4">Live Birds</th>
+                <th className="py-3 pr-4">Recorded bird estimate</th>
                 <th className="py-3 pr-4">Eggs</th>
                 <th className="py-3 pr-4">Mortality</th>
                 {isAdmin && (

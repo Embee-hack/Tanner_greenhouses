@@ -1,0 +1,455 @@
+{
+  "checks": [
+    "Board counts show all filtered records and label page counts separately",
+    "High/critical red, medium yellow, low blue; column and badge contrast >= 4.5 in both themes",
+    "Portalled details have a spaced grid, red Open status, visible Edit/Delete and preserved edit prefill",
+    "Visible Delete still opens the existing confirmation and can be cancelled",
+    "Inventory distinguishes out of stock red from available green",
+    "Large reading size preserves mobile board and detail layout"
+  ],
+  "contrast": [
+    {
+      "theme": "light",
+      "element": "danger column",
+      "ratio": 6.4206629591539945,
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "info column",
+      "ratio": 6.6626598569386575,
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(29, 79, 215)"
+    },
+    {
+      "theme": "light",
+      "element": "success column",
+      "ratio": 5.0811981299322415,
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(21, 127, 60)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 9.63338739172408,
+      "tone": "warning",
+      "fg": "rgb(65, 31, 6)",
+      "bg": "rgb(250, 204, 20)"
+    },
+    {
+      "theme": "light",
+      "element": "badge",
+      "ratio": 6.6626598569386575,
+      "tone": "info",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(29, 79, 215)"
+    },
+    {
+      "theme": "dark",
+      "element": "danger column",
+      "ratio": 6.4206629591539945,
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "info column",
+      "ratio": 6.6626598569386575,
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(29, 79, 215)"
+    },
+    {
+      "theme": "dark",
+      "element": "success column",
+      "ratio": 5.0811981299322415,
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(21, 127, 60)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.4206629591539945,
+      "tone": "danger",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(186, 28, 28)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 9.63338739172408,
+      "tone": "warning",
+      "fg": "rgb(65, 31, 6)",
+      "bg": "rgb(250, 204, 20)"
+    },
+    {
+      "theme": "dark",
+      "element": "badge",
+      "ratio": 6.6626598569386575,
+      "tone": "info",
+      "fg": "rgb(255, 255, 255)",
+      "bg": "rgb(29, 79, 215)"
+    }
+  ],
+  "errors": []
+}

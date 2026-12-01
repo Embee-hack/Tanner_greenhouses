@@ -1,3 +1,10 @@
+import RecordWorkspace from '@/components/workspaces/RecordWorkspace';
+import RecordActions from '@/components/shared/RecordActions';
+import { saleValue } from "@/lib/greenhouseMetrics.js";
+import { ChartData } from "@/components/shared/ChartPanel.jsx";
+import FinancialScope from "@/components/shared/FinancialScope.jsx";
+import { farmToday } from "@/lib/farmDate.js";
+import PaymentTerms, { paymentDefaults, paymentFields } from "@/components/finance/PaymentTerms.jsx";
 import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -48,7 +55,8 @@ const formatSaleDate = (dateStr) => {
 const SHARED_GREENHOUSE_VALUE = "__shared__";
 
 const defaultForm = {
-  date: new Date().toISOString().slice(0, 10),
+  ...paymentDefaults,
+  date: farmToday(),
   buyer: "",
   greenhouse_id: "",
   crop_type_id: "",
@@ -79,12 +87,12 @@ const formatMonthTick = (monthKey) => {
   const [year, month] = monthKey.split("-").map(Number);
   const date = new Date(year, month - 1, 1);
   if (Number.isNaN(date.getTime())) return monthKey;
-  return new Intl.DateTimeFormat("en-US", { month: "short" }).format(date);
+  return new Intl.DateTimeFormat("en-US", { month: "short", year: "2-digit" }).format(date);
 };
 
 const getLast12MonthKeys = () => {
   const keys = [];
-  const anchor = new Date();
+  const anchor = new Date(`${farmToday()}T12:00:00`);
   for (let i = 11; i >= 0; i -= 1) {
     const monthDate = new Date(anchor.getFullYear(), anchor.getMonth() - i, 1);
     const year = monthDate.getFullYear();
@@ -103,33 +111,7 @@ const positiveHash = (value) => {
   return Math.abs(hash);
 };
 
-const buildItemColorMap = (labels) => {
-  const map = new Map();
-  const usedHues = new Set();
-
-  labels.forEach((label) => {
-    const lower = label.toLowerCase();
-    if (lower.includes("habanero")) {
-      map.set(label, "#dc2626"); // red
-      usedHues.add(2);
-      return;
-    }
-    if (lower.includes("bell")) {
-      map.set(label, "#2563eb"); // blue
-      usedHues.add(218);
-      return;
-    }
-
-    let hue = positiveHash(label) % 360;
-    while (usedHues.has(hue)) {
-      hue = (hue + 37) % 360;
-    }
-    usedHues.add(hue);
-    map.set(label, `hsl(${hue} 68% 42%)`);
-  });
-
-  return map;
-};
+const buildItemColorMap = labels => new Map(labels.map((label,i)=>[label, `hsl(var(--chart-${i % 5 + 1}))`]));
 
 const getSalesRowDateValue = (row) =>
   String(row?.created_date || row?.updated_date || row?.date || "");
@@ -153,6 +135,7 @@ export default function Sales() {
   const [varieties, setVarieties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [form, setForm] = useState(defaultForm);
   const [editItem, setEditItem] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -162,6 +145,7 @@ export default function Sales() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
+  const [search, setSearch] = useState("");
   const [monthFilter, setMonthFilter] = useState("");
   const [productFilter, setProductFilter] = useState("__all__");
   const [sortBy, setSortBy] = useState("date_desc");
@@ -172,7 +156,7 @@ export default function Sales() {
     try {
       setLoading(true);
       const [sa, gh, ct, cv] = await Promise.all([
-        base44.entities.SalesRecord.list("-date", 400),
+        base44.entities.SalesRecord.list("-date"),
         base44.entities.Greenhouse.list("code"),
         base44.entities.CropType.list("name"),
         base44.entities.CropVariety.list("name"),
@@ -194,32 +178,12 @@ export default function Sales() {
   }, []);
 
   useEffect(() => {
-    const saleId = new URLSearchParams(location.search).get("sale");
-    if (!saleId || records.length === 0 || showModal) return;
-
-    const row = records.find((item) => item.id === saleId);
-    if (!row) return;
-
-    const derivedCropTypeId = row.crop_type_id || getCropTypeIdByName(row.crop_type);
-    const derivedVarietyId = row.variety_id || getVarietyIdByName(derivedCropTypeId, row.variety);
-
-    setEditItem(row);
-    setForm({
-      ...defaultForm,
-      ...row,
-      greenhouse_id: row.greenhouse_id || "",
-      crop_type_id: derivedCropTypeId || "",
-      variety_id: derivedVarietyId || "",
-      crop_type: row.crop_type || "",
-      variety: row.variety || "",
-      kg_sold: row.kg_sold != null ? String(row.kg_sold) : "",
-      price_per_kg: row.price_per_kg != null ? String(row.price_per_kg) : "",
-      notes: row.notes || "",
-    });
-    setError("");
-    setShowModal(true);
-    navigate(createPageUrl("Sales"), { replace: true });
-  }, [location.search, navigate, records, showModal]);
+    const id = new URLSearchParams(location.search).get('sale');
+    const record = id && records.find(item=>item.id===id);
+    if(!record)return;
+    setInspectionRecord(record);
+    navigate(createPageUrl('Sales'), {replace:true});
+  }, [location.search, navigate, records]);
 
   const ghMap = Object.fromEntries(greenhouses.map((g) => [g.id, g]));
   const cropTypeMap = Object.fromEntries(cropTypes.map((c) => [c.id, c]));
@@ -241,13 +205,13 @@ export default function Sales() {
   }, [records]);
 
   const filteredRecords = useMemo(() => {
-    return records.filter((row) => {
+    return records.filter(row => !search || `${row.buyer || ""} ${row.crop_type || ""} ${row.notes || ""} ${row.id}`.toLowerCase().includes(search.toLowerCase())).filter((row) => {
       const monthKey = String(row.date || "").slice(0, 7);
       if (monthFilter && monthKey !== monthFilter) return false;
       if (productFilter !== "__all__" && getItemLabel(row) !== productFilter) return false;
       return true;
     });
-  }, [records, monthFilter, productFilter]);
+  }, [records, monthFilter, productFilter, search]);
 
   const sortedRecords = useMemo(() => {
     const sorted = [...filteredRecords];
@@ -282,7 +246,7 @@ export default function Sales() {
     return sorted;
   }, [filteredRecords, sortBy]);
   const filteredIds = sortedRecords.map((r) => r.id).filter(Boolean);
-  const filtersActive = Boolean(monthFilter) || productFilter !== "__all__";
+  const filtersActive = Boolean(search) || Boolean(monthFilter) || productFilter !== "__all__";
 
   useEffect(() => {
     setSelectedIds((prev) => prev.filter((id) => filteredIds.includes(id)));
@@ -343,7 +307,8 @@ export default function Sales() {
     const selectedVariety = varieties.find((v) => v.id === source.variety_id);
 
     return {
-      date: source.date || new Date().toISOString().slice(0, 10),
+      ...paymentFields(source),
+      date: source.date || farmToday(),
       buyer: String(source.buyer || "").trim(),
       greenhouse_id: source.greenhouse_id || null,
       crop_type_id: source.crop_type_id || null,
@@ -359,7 +324,7 @@ export default function Sales() {
 
   const openCreate = () => {
     setEditItem(null);
-    setForm(defaultForm);
+    setForm({ ...defaultForm, date: farmToday() });
     setError("");
     setShowModal(true);
   };
@@ -469,10 +434,10 @@ export default function Sales() {
     }
   };
 
-  const totalRevenue = records.reduce((s, r) => s + (r.revenue || r.kg_sold * r.price_per_kg || 0), 0);
+  const totalRevenue = records.reduce((s, r) => s + (saleValue(r)), 0);
   const totalKg = records.reduce((s, r) => s + (r.kg_sold || 0), 0);
   const avgPrice = totalKg > 0 ? totalRevenue / totalKg : 0;
-  const filteredRevenue = sortedRecords.reduce((s, r) => s + (r.revenue || r.kg_sold * r.price_per_kg || 0), 0);
+  const filteredRevenue = sortedRecords.reduce((s, r) => s + (saleValue(r)), 0);
   const filteredKg = sortedRecords.reduce((s, r) => s + (r.kg_sold || 0), 0);
   const filteredAvgPrice = filteredKg > 0 ? filteredRevenue / filteredKg : 0;
   const filteredBuyers = new Set(sortedRecords.map((r) => String(r.buyer || "").trim()).filter(Boolean)).size;
@@ -492,9 +457,10 @@ export default function Sales() {
   }, [sortedRecords]);
 
   const itemSeries = useMemo(() => {
-    const labels = itemSummaries.map((item) => item.label);
+    const visible = itemSummaries.length > 4 ? [...itemSummaries.slice(0,3), { label: "Other products", kg: itemSummaries.slice(3).reduce((sum,item)=>sum+item.kg,0), revenue: itemSummaries.slice(3).reduce((sum,item)=>sum+item.revenue,0) }] : itemSummaries;
+    const labels = visible.map((item) => item.label);
     const colorMap = buildItemColorMap(labels);
-    return itemSummaries.map((item) => ({
+    return visible.map((item) => ({
       label: item.label,
       dataKeyKg: `series_kg_${positiveHash(item.label)}`,
       dataKeyRevenue: `series_revenue_${positiveHash(item.label)}`,
@@ -517,8 +483,8 @@ export default function Sales() {
           totalRevenue: 0,
         };
         itemSeries.forEach((item) => {
-          point[item.dataKeyKg] = 0;
-          point[item.dataKeyRevenue] = 0;
+          point[item.dataKeyKg] = null;
+          point[item.dataKeyRevenue] = null;
         });
         return [monthKey, point];
       })
@@ -529,7 +495,7 @@ export default function Sales() {
       const monthKey = row.date.slice(0, 7);
       if (!monthMap.has(monthKey)) return;
       const itemLabel = getItemLabel(row);
-      const itemConfig = seriesByLabel.get(itemLabel);
+      const itemConfig = seriesByLabel.get(itemLabel) || seriesByLabel.get("Other products");
       if (!itemConfig) return;
 
       const point = monthMap.get(monthKey);
@@ -554,7 +520,7 @@ export default function Sales() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Sales Records"
         subtitle={
           isAdmin
@@ -570,6 +536,7 @@ export default function Sales() {
         }
       />
 
+      {isAdmin && <FinancialScope sales={records} />}
       <ErrorBanner message={loadError} onRetry={load} />
 
       {error && (
@@ -578,97 +545,10 @@ export default function Sales() {
         </div>
       )}
 
-      {isAdmin && monthlyItemChart.length > 0 && itemSeries.length > 0 && (
-        <div className="bg-card rounded-2xl border border-border p-5 md:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-            <div>
-              <h3 className="font-semibold text-base">Monthly Item Sales Trends</h3>
-              <p className="text-sm text-muted-foreground">Last 12 months, split by item.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="text-sm text-muted-foreground">
-                {filteredBuyers} buyer{filteredBuyers === 1 ? "" : "s"} · {itemSeries.length} item{itemSeries.length === 1 ? "" : "s"}
-              </div>
-              <div className="inline-flex rounded-lg border border-border p-1 bg-muted/40">
-                <Button
-                  size="sm"
-                  variant={chartMetric === "kg" ? "default" : "ghost"}
-                  className="h-7 px-2.5 text-xs"
-                  onClick={() => setChartMetric("kg")}
-                >
-                  kg sold
-                </Button>
-                <Button
-                  size="sm"
-                  variant={chartMetric === "revenue" ? "default" : "ghost"}
-                  className="h-7 px-2.5 text-xs"
-                  onClick={() => setChartMetric("revenue")}
-                >
-                  Revenue
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={monthlyItemChart}>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="hsl(150,12%,88%)" />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} tickFormatter={formatMonthTick} />
-              <YAxis
-                tick={{ fontSize: 11 }}
-                tickFormatter={(value) => chartMetric === "kg" ? Number(value).toFixed(0) : fmt(value, 0)}
-                label={{
-                  value: chartMetric === "kg" ? "kg sold" : `revenue (${symbol})`,
-                  angle: -90,
-                  position: "insideLeft",
-                  offset: 8,
-                  style: { fontSize: 10, fill: "hsl(150,10%,45%)" },
-                }}
-              />
-              <Tooltip
-                formatter={(value, name) =>
-                  chartMetric === "kg"
-                    ? [`${Number(value || 0).toFixed(1)} kg`, name]
-                    : [fmt(Number(value || 0), 2), name]
-                }
-                labelFormatter={(label, payload) => {
-                  const point = payload?.[0]?.payload;
-                  if (!point) return formatMonthLabel(label);
-                  return `${point.monthLabel} · ${point.totalKg.toFixed(1)} kg total · ${fmt(point.totalRevenue, 2)} revenue`;
-                }}
-              />
-              <Legend />
-              {itemSeries.map((item) => (
-                <Line
-                  key={item.label}
-                  type="monotone"
-                  dataKey={chartMetric === "kg" ? item.dataKeyKg : item.dataKeyRevenue}
-                  name={item.label}
-                  stroke={item.color}
-                  strokeWidth={2.2}
-                  dot={{ r: 2.5, strokeWidth: 1 }}
-                  activeDot={{ r: 5 }}
-                  connectNulls
-                />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
-
-          {itemSeries.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {itemSeries.map((item) => (
-                <div key={item.label} className="rounded-full border border-border bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground inline-flex items-center gap-1.5">
-                  <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                  {item.label}: {chartMetric === "kg" ? `${item.totalKg.toFixed(1)} kg` : fmt(item.totalRevenue, 2)}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="bg-card border border-border rounded-2xl p-4 md:p-5 space-y-4">
+      <section aria-label="Summary and filters" className="space-y-5 mb-6">
+      <div className="bg-card border border-border rounded-xl p-4 md:p-5 space-y-4">
         <div className="grid md:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
+          <FormField label="Search sales"><Input aria-label="Search sales" placeholder="Buyer, product or reference" value={search} onChange={e=>setSearch(e.target.value)} /></FormField>
           <FormField label="Month">
             <Input
               type="month"
@@ -741,6 +621,103 @@ export default function Sales() {
         </div>
       </div>
 
+
+      {isAdmin && monthlyItemChart.length > 0 && itemSeries.length > 0 && (
+        <div className="bg-card rounded-xl border border-border p-5 md:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 className="font-semibold text-base">Monthly Item Sales Trends</h3>
+              <p className="text-sm text-muted-foreground">Last 12 months, split by item.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="text-sm text-muted-foreground">
+                {filteredBuyers} buyer{filteredBuyers === 1 ? "" : "s"} · {itemSeries.length} item{itemSeries.length === 1 ? "" : "s"}
+              </div>
+              <div className="inline-flex rounded-lg border border-border p-1 bg-muted/40">
+                <Button
+                  size="sm"
+                  variant={chartMetric === "kg" ? "default" : "ghost"}
+                  className="h-7 px-2.5 text-xs"
+                  onClick={() => setChartMetric("kg")}
+                >
+                  kg sold
+                </Button>
+                <Button
+                  size="sm"
+                  variant={chartMetric === "revenue" ? "default" : "ghost"}
+                  className="h-7 px-2.5 text-xs"
+                  onClick={() => setChartMetric("revenue")}
+                >
+                  Revenue
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <ChartData loading={loading} title="Monthly sales by product" data={monthlyItemChart.map(p=>({ Month: p.monthLabel, "Total kg": p.salesCount ? p.totalKg : null, "Sale value (NGN)": p.salesCount ? p.totalRevenue : null, ...Object.fromEntries(itemSeries.map(item=>[item.label, p[chartMetric === "kg" ? item.dataKeyKg : item.dataKeyRevenue]])) }))}><ResponsiveContainer width="100%" height={260}>
+            <LineChart data={monthlyItemChart}>
+              <CartesianGrid vertical={false} strokeDasharray="0" stroke="hsl(var(--chart-1))" />
+              <XAxis dataKey="month" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} tickFormatter={formatMonthTick} />
+              <YAxis
+                tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }}
+                tickFormatter={(value) => chartMetric === "kg" ? Number(value).toFixed(0) : fmt(value, 0)}
+                label={{
+                  value: chartMetric === "kg" ? "kg sold" : `revenue (${symbol})`,
+                  angle: -90,
+                  position: "insideLeft",
+                  offset: 8,
+                  style: { fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))', fill: "hsl(var(--muted-foreground))" },
+                }}
+              />
+              <Tooltip
+                formatter={(value, name) =>
+                  chartMetric === "kg"
+                    ? [`${Number(value || 0).toFixed(1)} kg`, name]
+                    : [fmt(Number(value || 0), 2), name]
+                }
+                labelFormatter={(label, payload) => {
+                  const point = payload?.[0]?.payload;
+                  if (!point) return formatMonthLabel(label);
+                  return `${point.monthLabel} · ${point.totalKg.toFixed(1)} kg total · ${fmt(point.totalRevenue, 2)} revenue`;
+                }}
+              />
+              <Legend />
+              {itemSeries.map((item, index) => (
+                <Line
+                  key={item.label}
+                  type="linear"
+                  dataKey={chartMetric === "kg" ? item.dataKeyKg : item.dataKeyRevenue}
+                  name={item.label}
+                  strokeDasharray={index % 2 ? "6 3" : undefined}
+                  stroke={item.color}
+                  strokeWidth={2.2}
+                  dot={{ r: 2.5, strokeWidth: 1 }}
+                  activeDot={{ r: 5 }}
+                  connectNulls
+                />
+              ))}
+            </LineChart>
+          </ResponsiveContainer></ChartData>
+
+          {itemSeries.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {itemSeries.map((item) => (
+                <div key={item.label} className="rounded-full border border-border bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground inline-flex items-center gap-1.5">
+                  <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                  {item.label}: {chartMetric === "kg" ? `${item.totalKg.toFixed(1)} kg` : fmt(item.totalRevenue, 2)}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+
+      </section>
+
+      <RecordWorkspace inspectRecord={inspectionRecord} data={sortedRecords} loading={loading} error={loadError} onRowClick={openEdit} columns={[{key:'__select',label:'',render:(_,row)=><Checkbox checked={selectedIds.includes(row.id)} onCheckedChange={checked=>toggleSelectOne(row.id,checked===true)} aria-label={`Select sale ${row.id}`} />},{key:'buyer',label:'Buyer'},{key:'crop_type',label:'Product'},{key:'greenhouse_id',label:'House',render:value=>ghMap[value]?.code||'Shared'},{key:'date',label:'Date'},{key:'kg_sold',label:'Sold kg'},...(isAdmin?[{key:'revenue',label:'Sale value',render:(_,row)=>fmt(saleValue(row))}]:[]),{key:'payment_status',label:'Payment status'},{key:'actions',label:'Actions',render:(_,row)=><RecordActions ariaLabel={`Actions for sale ${row.id}`} onEdit={()=>openEdit(row)} onDelete={()=>requestDeleteSingle(row.id)} extraActions={[{label:'Duplicate',onSelect:()=>handleDuplicate(row)}]} />}]} />
+      <section aria-label="Daily grouped sales report" className="space-y-5">
+<h2 className="text-lg font-semibold">Daily grouped sales report</h2>
       {!loading && records.length === 0 ? (
         <EmptyState
           icon={ShoppingCart}
@@ -749,7 +726,7 @@ export default function Sales() {
           action={<Button onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Record Sale</Button>}
         />
       ) : !loading && groupedRecords.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-card px-5 py-10 text-center">
+        <div className="rounded-xl border border-border bg-card px-5 py-10 text-center">
           <div className="text-base font-semibold text-foreground">No sales match these filters</div>
           <div className="text-sm text-muted-foreground mt-1">Try another month or item, or reset the log filters.</div>
         </div>
@@ -757,7 +734,7 @@ export default function Sales() {
         <div className="space-y-3">
           <Accordion type="multiple" value={expandedDates} onValueChange={setExpandedDates} className="space-y-3">
             {groupedRecords.map((group) => (
-              <AccordionItem key={group.date} value={group.date} className="rounded-2xl border border-border bg-card px-4">
+              <AccordionItem key={group.date} value={group.date} className="rounded-xl border border-border bg-card px-4">
                 <div className="flex items-start gap-3">
                   <div className="pt-4" onClick={(event) => event.stopPropagation()}>
                     <Checkbox
@@ -776,11 +753,11 @@ export default function Sales() {
                       </div>
                       <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
                         <div className="rounded-xl border border-border bg-muted/30 px-3 py-2">
-                          <div className="text-[11px] text-muted-foreground">Total Sold</div>
+                          <div className="text-[max(0.6875rem,var(--reading-font-min,0rem))] text-muted-foreground">Total Sold</div>
                           <div className="text-sm font-semibold text-foreground">{group.totalKg.toFixed(1)} kg</div>
                         </div>
                         <div className="rounded-xl border border-border bg-muted/30 px-3 py-2">
-                          <div className="text-[11px] text-muted-foreground">Revenue</div>
+                          <div className="text-[max(0.6875rem,var(--reading-font-min,0rem))] text-muted-foreground">Revenue</div>
                           <div className="text-sm font-semibold text-foreground">{fmt(group.totalRevenue, 2)}</div>
                         </div>
                       </div>
@@ -814,7 +791,7 @@ export default function Sales() {
                             </td>
                             <td className="px-4 py-3">
                               <div className="flex items-start gap-2 min-w-0">
-                                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-[max(0.625rem,var(--reading-font-min,0rem))] font-bold flex items-center justify-center flex-shrink-0">
                                   {String(row.buyer || "?")[0].toUpperCase()}
                                 </span>
                                 <div className="min-w-0">
@@ -843,7 +820,7 @@ export default function Sales() {
                             </td>
                             <td className="px-4 py-3 text-right">
                               <span className="text-sm font-bold text-foreground">
-                                {fmt(row.revenue || row.kg_sold * row.price_per_kg || 0, 2)}
+                                {fmt(saleValue(row), 2)}
                               </span>
                             </td>
                             <td className="px-4 py-3">
@@ -895,9 +872,12 @@ export default function Sales() {
         </div>
       )}
 
+
+      
+</section>
       {selectedIds.length > 0 && (
         <div className="fixed bottom-6 right-6 z-40">
-          <div className="rounded-2xl border border-border bg-card/95 backdrop-blur shadow-lg px-3 py-3 flex items-center gap-2">
+          <div className="rounded-xl border border-border bg-card/95 backdrop-blur shadow-lg px-3 py-3 flex items-center gap-2">
             <span className="text-sm text-muted-foreground pr-1">{selectedIds.length} selected</span>
             <Button variant="outline" size="sm" onClick={() => setSelectedIds([])} disabled={deleting}>
               Clear
@@ -910,7 +890,7 @@ export default function Sales() {
         </div>
       )}
 
-      <Modal open={showModal} onClose={() => { setShowModal(false); setEditItem(null); }} title={editItem ? "Edit Sale" : "Record Sale"}>
+      <Modal formValue={form} open={showModal} onClose={() => { setShowModal(false); setEditItem(null); }} title={editItem ? "Edit Sale" : "Record Sale"}>
         <div className="space-y-4">
           {error && <div className="bg-danger/10 text-danger text-sm rounded-lg px-4 py-2">{error}</div>}
           <div className="grid grid-cols-2 gap-4">
@@ -997,7 +977,7 @@ export default function Sales() {
             <FormField label="kg Sold" required>
               <Input type="number" value={form.kg_sold} onChange={e => setForm(f => ({ ...f, kg_sold: e.target.value }))} placeholder="0.0" step="0.1" />
             </FormField>
-            <FormField label={`Price per kg (${symbol})`} required>
+            <FormField label={`Price per kg (NGN)`} required>
               <Input type="number" value={form.price_per_kg} onChange={e => setForm(f => ({ ...f, price_per_kg: e.target.value }))} placeholder="0.00" step="0.01" />
             </FormField>
           </div>
@@ -1006,6 +986,7 @@ export default function Sales() {
               Revenue: {fmt(parseFloat(form.kg_sold) * parseFloat(form.price_per_kg), 2)}
             </div>
           )}
+          <PaymentTerms form={form} setForm={setForm} editing={Boolean(editItem)} record={editItem} />
           <FormField label="Notes">
             <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
           </FormField>

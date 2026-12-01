@@ -1,3 +1,4 @@
+import { paymentDefaults } from "@/components/finance/PaymentTerms.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { DollarSign, Plus } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
@@ -9,6 +10,7 @@ import { formatDateLabel, normalizeOptionalValue } from "@/modules/shared/format
 import { useCurrency } from "@/components/shared/CurrencyProvider.jsx";
 
 const initialValues = {
+  ...paymentDefaults,
   flock_id: "__none__",
   expense_date: "",
   category: "",
@@ -72,15 +74,17 @@ export default function PoultryExpenses() {
 
   return (
     <RecordManagerPage
+      financeKind="expense"
       title="Expenses"
       subtitle={`${records.length} poultry expense records`}
       actionLabel="Add Expense"
       actionIcon={Plus}
       columns={[
+        { key: "debt", label: "Balance (NGN)", render: (_value, row) => row.amount_paid == null ? "Review payment history" : (Number(row.amount) - Number(row.amount_paid)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
         { key: "expense_date", label: "Date", render: (value) => formatDateLabel(value) },
         { key: "category", label: "Category" },
         { key: "flock", label: "Flock", render: (_value, row) => row.flock?.flock_code || "—" },
-        { key: "amount", label: "Amount", render: (value) => fmt(value) },
+        { key: "amount", label: "Amount (NGN)", render: (value) => fmt(value) },
         { key: "payment_method", label: "Payment", render: (value) => formatPaymentMethod(value) },
         { key: "description", label: "Description", render: (value) => value || "—" },
       ]}
@@ -99,7 +103,7 @@ export default function PoultryExpenses() {
         { key: "flock_id", label: "Flock", type: "select", options: flockOptions },
         { key: "expense_date", label: "Expense date", type: "date", required: true },
         { key: "category", label: "Category", required: true, placeholder: "Medication" },
-        { key: "amount", label: "Amount", type: "number", required: true, min: 0, step: "0.01" },
+        { key: "amount", label: "Amount (NGN)", type: "number", required: true, min: 0, step: "0.01" },
         { key: "payment_method", label: "Payment method", type: "select", required: true, options: paymentMethodOptions },
         { key: "description", label: "Description", type: "textarea", fullWidth: true, placeholder: "Expense details" },
       ]}

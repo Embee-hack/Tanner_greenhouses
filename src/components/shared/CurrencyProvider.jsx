@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback } from "react";
+import { useToast } from "@/components/ui/use-toast";
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 
 const CURRENCIES = [
@@ -11,21 +12,27 @@ const CURRENCIES = [
 const CurrencyContext = createContext(null);
 
 export function CurrencyProvider({ children }) {
+  const { toast } = useToast();
+  const currencyRequest = useRef(0);
   const [currencyCode, setCurrencyCode] = useState("NGN");
   const [rates, setRates] = useState({ NGN: 1 });
 
-  const changeCurrency = useCallback(async (code) => {
-    setCurrencyCode(code);
-    if (code === "NGN" || rates[code]) return;
+  const changeCurrency = useCallback(async code => {
+    const requestId = ++currencyRequest.current;
+    if (!CURRENCIES.some(currency => currency.code === code)) return false;
+    if (code === 'NGN' || rates[code]) { setCurrencyCode(code); localStorage.setItem('tanner-display-currency', code); return true; }
     try {
       const result = await base44.integrations.Core.GetExchangeRate(code);
-      if (result?.rate) {
-        setRates(prev => ({ ...prev, [code]: result.rate }));
-      }
-    } catch (e) {
-      console.error("Failed to fetch exchange rate", e);
+      if (!Number.isFinite(Number(result?.rate)) || Number(result.rate) <= 0) throw new Error('Exchange rate unavailable');
+      setRates(previous=>({...previous,[code]:Number(result.rate)}));
+      if(requestId === currencyRequest.current) { setCurrencyCode(code); localStorage.setItem('tanner-display-currency', code); return true; }
+      return false;
+    } catch {
+      if(requestId === currencyRequest.current) toast({ title: 'Exchange rate unavailable', description: 'The current display currency has been kept.', variant: 'destructive' });
+      return false;
     }
-  }, [rates]);
+  }, [rates,toast]);
+  useEffect(() => { const saved = localStorage.getItem('tanner-display-currency'); if (saved) changeCurrency(saved); }, [changeCurrency]);
 
   const currency = CURRENCIES.find(c => c.code === currencyCode) || CURRENCIES[0];
   const rate = rates[currencyCode] || 1;

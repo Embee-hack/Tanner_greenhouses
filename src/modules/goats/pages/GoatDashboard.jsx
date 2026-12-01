@@ -1,3 +1,8 @@
+import LivestockExplorer from '@/components/dashboard/LivestockExplorer';
+import WorkspacePills from '@/components/dashboard/WorkspacePills';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import PageHeader from "@/components/shared/PageHeader.jsx";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Baby, Fence, HeartPulse, PawPrint, Users } from "lucide-react";
 import {
@@ -62,6 +67,9 @@ export default function GoatDashboard() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
+      <PageHeader loading={loading} title="Goat farm overview" actions={<Button asChild><Link to="/goats/weight-logs">Record a weight</Link></Button>} subtitle="Current active herd; historical charts cover the last 8 months. Registration totals include opening stock." />
+      <WorkspacePills active="goats" />
+      <p className="text-sm text-muted-foreground">Last recorded observation: {summary.last_recorded_date || "No observations yet"}. Missing observations remain blank.</p>
       <ErrorBanner message={loadError} onRetry={() => {
         setData(null);
         setLoading(true);
@@ -77,86 +85,88 @@ export default function GoatDashboard() {
       }} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        <StatCard title="Total Goats" value={summary.total_goats || 0} subtitle="Active goats in the herd" icon={PawPrint} color="primary" loading={loading} />
-        <StatCard title="Male Goats" value={summary.male_goats || 0} subtitle="Active male goats" icon={Users} color="accent" loading={loading} />
-        <StatCard title="Female Goats" value={summary.female_goats || 0} subtitle="Active female goats" icon={Users} color="success" loading={loading} />
-        <StatCard title="Pregnant Goats" value={summary.pregnant_goats || 0} subtitle="Estimated from breeding logs" icon={HeartPulse} color="warning" loading={loading} />
-        <StatCard title="Kids Born This Month" value={summary.kids_born_this_month || 0} subtitle="Kidding outcomes this month" icon={Baby} color="success" loading={loading} />
-        <StatCard title="Active Pens" value={summary.active_pens || 0} subtitle="Pens currently in service" icon={Fence} color="primary" loading={loading} />
+        <StatCard title="Total Goats" value={summary.total_goats || 0} subtitle="Active goats in the herd" icon={PawPrint} color="primary" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Male Goats" value={summary.male_goats || 0} subtitle="Active male goats" icon={Users} color="accent" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Female Goats" value={summary.female_goats || 0} subtitle="Active female goats" icon={Users} color="success" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Awaiting kidding record" value={summary.pregnant_goats || 0} subtitle="Estimated from breeding logs" icon={HeartPulse} color="warning" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Kids Born This Month" value={summary.kids_born_this_month || 0} subtitle="Kidding outcomes this month" icon={Baby} color="success" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Active Pens" value={summary.active_pens || 0} subtitle="Pens currently in service" icon={Fence} color="primary" loading={loading} unavailable={Boolean(loadError)} />
       </div>
 
+      <LivestockExplorer kind="goats" reference={data?.reference} loading={loading} unavailable={Boolean(loadError)} />
+
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <AnalyticsPanel title="Herd Growth" subtitle="Cumulative herd registrations over recent months">
+        <AnalyticsPanel loading={loading} title="Herd Growth" subtitle="Cumulative herd registrations over recent months">
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={charts.herd_growth || []}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-              <XAxis dataKey="period" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+              <XAxis dataKey="period" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
               <Tooltip />
-              <Line type="monotone" dataKey="goats" stroke="hsl(152,60%,32%)" strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line type="linear" dataKey="goats" stroke="hsl(var(--chart-1))" strokeWidth={2.5} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </AnalyticsPanel>
 
-        <AnalyticsPanel title="Births by Month" subtitle="Kids born from recorded kidding events">
+        <AnalyticsPanel loading={loading} title="Births by Month" subtitle="Kids born from recorded kidding events">
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={charts.births_by_month || []}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-              <XAxis dataKey="period" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+              <XAxis dataKey="period" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
               <Tooltip />
-              <Bar dataKey="births" fill="hsl(38,95%,52%)" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="births" fill="hsl(var(--chart-3))" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </AnalyticsPanel>
 
-        <AnalyticsPanel title="Weight Trend" subtitle="Average logged weight over recent months">
+        <AnalyticsPanel loading={loading} title="Weight Trend" subtitle="Average logged weight over recent months">
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={charts.weight_trend || []}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-              <XAxis dataKey="period" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+              <XAxis dataKey="period" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
               <Tooltip formatter={(value) => [`${value} kg`, "Avg weight"]} />
-              <Line type="monotone" dataKey="avg_weight" stroke="hsl(199,89%,48%)" strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line type="linear" dataKey="avg_weight" stroke="hsl(var(--chart-2))" strokeWidth={2.5} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </AnalyticsPanel>
 
         {isAdmin ? (
-          <AnalyticsPanel title="Sales and Expense Trend" subtitle="Monthly goat cashflow">
+          <AnalyticsPanel loading={loading} title="Sales and Expense Trend" subtitle="Monthly goat cashflow">
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={(charts.sales_trend || []).map((row, index) => ({ ...row, expense: charts.expense_trend?.[index]?.amount || 0 }))}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-                <XAxis dataKey="period" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(value) => fmt(value)} />
+                <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+                <XAxis dataKey="period" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} tickFormatter={(value) => fmt(value)} />
                 <Tooltip formatter={(value) => fmt(value)} />
-                <Bar dataKey="amount" name="Sales" fill="hsl(152,60%,32%)" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="expense" name="Expenses" fill="hsl(0,72%,51%)" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="amount" name="Sales" fill="hsl(var(--chart-1))" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="expense" name="Expenses" fill="hsl(var(--chart-3))" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </AnalyticsPanel>
         ) : (
-          <AnalyticsPanel title="Herd Status Overview" subtitle="Current herd distribution by lifecycle status">
+          <AnalyticsPanel loading={loading} title="Herd Status Overview" subtitle="Current herd distribution by lifecycle status">
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={analytics.herd_count_by_status || []}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
                 <Tooltip />
-                <Bar dataKey="value" fill="hsl(152,60%,32%)" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="value" fill="hsl(var(--chart-1))" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </AnalyticsPanel>
         )}
       </div>
 
-      <AnalyticsPanel title="Recent Health Alerts" subtitle="Latest goat health records">
+      <AnalyticsPanel loading={loading} title="Recent Health Alerts" subtitle="Latest goat health records">
         <div className="space-y-3">
           {(summary.health_alerts || []).length === 0 ? (
             <div className="text-sm text-muted-foreground py-12 text-center">No recent goat health alerts</div>
           ) : (
             summary.health_alerts.map((alert) => (
-              <div key={alert.id} className="rounded-2xl border border-border p-4">
+              <div key={alert.id} className="rounded-xl border border-border p-4">
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl bg-danger/10 flex items-center justify-center">
                     <AlertTriangle className="w-4 h-4 text-danger" />
@@ -164,7 +174,7 @@ export default function GoatDashboard() {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground">{alert.issue_type}</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {alert.goat?.tag_number || "Unknown goat"} · {formatShortDate(alert.log_date)}
+                      {alert.goat?.tag_number || alert.goat_id || "Unassigned goat"} · {formatShortDate(alert.log_date)}
                     </p>
                     <p className="text-sm text-muted-foreground mt-2">
                       {alert.vet_notes || alert.treatment || alert.symptoms || "No additional notes"}

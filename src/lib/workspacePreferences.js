@@ -1,0 +1,9 @@
+import { useEffect, useState } from 'react';
+const key='tanner-workspace-preferences';
+export const defaultWorkspacePreferences={farmName:'Tanner Greenhouse',location:'Nigeria',timezone:'Africa/Lagos',weightUnit:'kg',areaUnit:'m2',reportingCurrency:'NGN',theme:'light',density:'Comfortable',textSize:'Standard',defaultModule:'greenhouse',defaultView:'Workspace',notificationsVisible:true};
+export function readWorkspacePreferences(){try{return {...defaultWorkspacePreferences,...JSON.parse(localStorage.getItem(key)||'{}'),reportingCurrency:localStorage.getItem('tanner-display-currency')||'NGN',theme:localStorage.getItem('tanner-appearance')||'light'};}catch{return {...defaultWorkspacePreferences};}}
+export function previewWorkspaceTheme(theme){document.documentElement.classList.toggle('dark',theme==='dark');window.dispatchEvent(new Event('tanner:appearance-updated'));}
+export function previewWorkspaceReadingSize(textSize){document.documentElement.dataset.readingSize=textSize;}
+export function saveWorkspaceTheme(theme){localStorage.setItem('tanner-appearance',theme);previewWorkspaceTheme(theme);window.dispatchEvent(new Event('tanner:preferences-updated'));}
+export function saveWorkspacePreferences(value){localStorage.setItem(key,JSON.stringify(value));saveWorkspaceTheme(value.theme);document.documentElement.dataset.density=value.density;previewWorkspaceReadingSize(value.textSize);}
+export function useWorkspacePreferences(){const [value,setValue]=useState(readWorkspacePreferences);useEffect(()=>{const update=()=>setValue(readWorkspacePreferences());window.addEventListener('tanner:preferences-updated',update);window.addEventListener('storage',update);return()=>{window.removeEventListener('tanner:preferences-updated',update);window.removeEventListener('storage',update);};},[]);return value;}

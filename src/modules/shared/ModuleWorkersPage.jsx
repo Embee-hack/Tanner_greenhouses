@@ -64,7 +64,7 @@ export default function ModuleWorkersPage({
 
     return [
       { title: "Total Workers", value: records.length, subtitle: `${moduleLabel} team members`, icon: Users, color: "primary" },
-      { title: "Active Workers", value: activeWorkers, subtitle: "Currently on duty", icon: UserCheck, color: "success" },
+      { title: "Active Workers", value: activeWorkers, subtitle: "Active employment · attendance recorded separately", icon: UserCheck, color: "success" },
       ...(isAdmin
         ? [{ title: "Monthly Payroll", value: fmt(monthlyPayroll), subtitle: "Active worker salaries", icon: Wallet, color: "accent" }]
         : [{ title: "On Leave", value: onLeaveWorkers, subtitle: "Temporarily unavailable", icon: BriefcaseBusiness, color: "accent" }]),

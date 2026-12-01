@@ -1,11 +1,11 @@
+import { farmToday } from "../../../src/lib/farmDate.js";
 import { formatDateOnly, serializeRecord } from "../../shared/moduleCrud.js";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 const startOfDay = (value = new Date()) => {
-  const date = new Date(value);
-  date.setHours(0, 0, 0, 0);
-  return date;
+  const key = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : farmToday(new Date(value));
+  return new Date(`${key}T00:00:00Z`);
 };
 
 const addDays = (date, amount) => new Date(date.getTime() + amount * ONE_DAY_MS);
@@ -23,7 +23,7 @@ const buildDaySeries = (days) => {
 
 const startOfWeek = (value = new Date()) => {
   const date = startOfDay(value);
-  const day = date.getDay();
+  const day = date.getUTCDay();
   const diff = day === 0 ? -6 : 1 - day;
   return addDays(date, diff);
 };
@@ -91,7 +91,7 @@ export const getPoultryModuleData = async (prisma) => {
   const serializedSales = sales.map((row) => serializeRecord(row, ["sale_date"]));
   const serializedExpenses = expenses.map((row) => serializeRecord(row, ["expense_date"]));
 
-  const todayKey = formatDateOnly(new Date());
+  const todayKey = farmToday();
   const weekStart = startOfWeek();
   const liveBirdsMap = liveBirdsByFlock(serializedFlocks, serializedDailyLogs, serializedSales);
   const totalLiveBirds = [...liveBirdsMap.values()].reduce((sum, value) => sum + value, 0);
@@ -117,7 +117,7 @@ export const getPoultryModuleData = async (prisma) => {
   serializedDailyLogs.forEach((log) => {
     incrementMap(eggsByDay, log.log_date, log.eggs_collected || 0);
     incrementMap(mortalityByDay, log.log_date, log.mortality_count || 0);
-    incrementMap(feedByDay, log.log_date, log.feed_consumed || 0);
+    if (log.feed_consumed != null) incrementMap(feedByDay, log.log_date, log.feed_consumed);
   });
 
   const weekSeries = buildWeekSeries(8);
@@ -185,30 +185,32 @@ export const getPoultryModuleData = async (prisma) => {
     summary: {
       active_flocks: activeFlocks.length,
       total_live_birds: round(totalLiveBirds),
-      eggs_today: round(eggsToday),
-      mortality_today: round(mortalityToday),
-      feed_consumed_today: round(feedConsumedToday),
+      eggs_today: serializedDailyLogs.some(log=>log.log_date === todayKey) ? round(eggsToday) : null,
+      mortality_today: serializedDailyLogs.some(log=>log.log_date === todayKey) ? round(mortalityToday) : null,
+      feed_consumed_today: serializedDailyLogs.some(log=>log.log_date === todayKey && log.feed_consumed != null) ? round(feedConsumedToday) : null,
       revenue_this_week: round(revenueThisWeek),
       active_houses: serializedHouses.filter((house) => house.status === "active").length,
-      recent_health_alerts: serializedHealthLogs.slice(0, 5),
+      recent_health_alerts: serializedHealthLogs.slice(0, 5).map(log => ({ ...log, flock: serializedFlocks.find(f => f.id === log.flock_id) || null })),
+      last_recorded_date: serializedDailyLogs[0]?.log_date || null,
+      stock_scope: "All recorded flocks, including archived stock estimates; completion does not confirm disposal",
     },
     charts: {
       eggs_trend: daySeries.map((day) => ({
         date: day.label,
-        eggs: round(eggsByDay.get(day.key) || 0),
+        eggs: eggsByDay.has(day.key) ? round(eggsByDay.get(day.key)) : null,
       })),
       mortality_trend: daySeries.map((day) => ({
         date: day.label,
-        mortality: round(mortalityByDay.get(day.key) || 0),
+        mortality: mortalityByDay.has(day.key) ? round(mortalityByDay.get(day.key)) : null,
       })),
       feed_trend: daySeries.map((day) => ({
         date: day.label,
-        feed: round(feedByDay.get(day.key) || 0),
+        feed: feedByDay.has(day.key) ? round(feedByDay.get(day.key)) : null,
       })),
       revenue_vs_expense: weekSeries.map((week) => ({
         period: week.label,
-        revenue: round(revenueByWeek.get(week.key) || 0),
-        expense: round(expensesByWeek.get(week.key) || 0),
+        revenue: revenueByWeek.has(week.key) ? round(revenueByWeek.get(week.key)) : null,
+        expense: expensesByWeek.has(week.key) ? round(expensesByWeek.get(week.key)) : null,
       })),
       egg_output_by_flock: flockPerformance
         .map((item) => ({

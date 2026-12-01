@@ -17,7 +17,7 @@ const PRIORITY_STYLES = {
   },
   high: {
     dot: "bg-orange-500",
-    badge: "bg-orange-400/14 text-orange-200 border-orange-300/30",
+    badge: "bg-orange-400/14 text-orange-700 dark:text-orange-200 border-orange-300/30",
     bar: "border-l-orange-400",
     label: "HIGH",
   },
@@ -29,7 +29,7 @@ const PRIORITY_STYLES = {
   },
   info: {
     dot: "bg-blue-400",
-    badge: "bg-sky-400/14 text-sky-200 border-sky-300/30",
+    badge: "bg-sky-400/14 text-sky-700 dark:text-sky-200 border-sky-300/30",
     bar: "border-l-blue-400",
     label: "INFO",
   },
@@ -76,19 +76,21 @@ export default function NotificationPanel() {
   return (
     <div className="relative" ref={panelRef}>
       <button
+        aria-label="Open notifications"
+        aria-expanded={open}
         onClick={() => { setOpen(o => !o); if (!open) { /* panel opens, don't auto-read */ } }}
-        className="relative w-9 h-9 flex items-center justify-center rounded-full hover:bg-muted/70 transition-colors text-muted-foreground hover:text-foreground"
+        className="relative w-11 h-11 flex items-center justify-center rounded-full hover:bg-muted/70 transition-colors text-muted-foreground hover:text-foreground"
       >
         <Bell className="w-4.5 h-4.5 w-5 h-5" />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+          <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[max(0.5625rem,var(--reading-font-min,0rem))] font-bold rounded-full flex items-center justify-center">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="console-glass fixed left-4 right-4 top-16 z-50 sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-[360px] bg-card/95 border border-border/80 rounded-2xl flex flex-col overflow-hidden">
+        <div className="console-glass fixed left-4 right-4 top-16 z-50 sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-[360px] bg-card/95 border border-border/80 rounded-xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="flex items-center gap-2 px-4 py-3 border-b border-border/70 bg-muted/30">
             <Bell className="w-4 h-4 text-primary" />
@@ -110,7 +112,7 @@ export default function NotificationPanel() {
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
-            <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground transition-colors">
+            <button aria-label="Close notifications" onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground transition-colors">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -118,7 +120,7 @@ export default function NotificationPanel() {
           {/* Priority legend */}
           <div className="flex gap-2 px-4 py-2 bg-muted/20 border-b border-border/50 flex-wrap">
             {["critical", "high", "medium", "info"].map(p => (
-              <span key={p} className="flex items-center gap-1 text-[10px] text-muted-foreground">
+              <span key={p} className="flex items-center gap-1 text-[max(0.625rem,var(--reading-font-min,0rem))] text-muted-foreground">
                 <span className={cn("w-2 h-2 rounded-full", PRIORITY_STYLES[p].dot)} />
                 {PRIORITY_STYLES[p].label}
               </span>
@@ -157,10 +159,10 @@ export default function NotificationPanel() {
                         {n.message}
                       </p>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className={cn("text-[10px] px-1.5 py-0.5 rounded border font-semibold", ps.badge)}>
+                        <span className={cn("text-[max(0.625rem,var(--reading-font-min,0rem))] px-1.5 py-0.5 rounded border font-semibold", ps.badge)}>
                           {ps.label}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[max(0.625rem,var(--reading-font-min,0rem))] text-muted-foreground">
                           {formatDistanceToNow(new Date(n.timestamp), { addSuffix: true })}
                         </span>
                         {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary ml-auto flex-shrink-0" />}
@@ -184,7 +186,7 @@ export default function NotificationPanel() {
 
           {notifications.length > 0 && (
             <div className="px-4 py-2 border-t border-border text-center">
-              <span className="text-[10px] text-muted-foreground">{notifications.length} total · Click items to mark as read</span>
+              <span className="text-[max(0.625rem,var(--reading-font-min,0rem))] text-muted-foreground">{notifications.length} total · Click items to mark as read</span>
             </div>
           )}
         </div>

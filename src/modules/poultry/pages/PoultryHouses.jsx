@@ -39,13 +39,13 @@ export default function PoultryHouses() {
 
   const summaryCards = useMemo(() => {
     const activeHouses = houses.filter((house) => house.status === "active").length;
-    const occupiedHouses = new Set(flocks.map((flock) => flock.poultry_house_id)).size;
+    const occupiedHouses = new Set(flocks.filter(f=>f.status === "active" && houses.some(h=>h.id === f.poultry_house_id && h.status === "active")).map(f=>f.poultry_house_id)).size;
     const totalCapacity = houses.reduce((sum, house) => sum + (house.capacity || 0), 0);
 
     return [
       { title: "Total Houses", value: houses.length, subtitle: "Registered poultry houses", icon: Warehouse, color: "primary" },
       { title: "Active Houses", value: activeHouses, subtitle: "Currently available for production", icon: Activity, color: "success" },
-      { title: "Occupied Houses", value: occupiedHouses, subtitle: "Houses with at least one flock", icon: Warehouse, color: "accent" },
+      { title: "Occupied Houses", value: occupiedHouses, subtitle: "Active houses with an active flock", icon: Warehouse, color: "accent" },
       { title: "Capacity", value: totalCapacity.toLocaleString(), subtitle: "Estimated bird spaces", icon: Activity, color: "warning" },
     ];
   }, [flocks, houses]);

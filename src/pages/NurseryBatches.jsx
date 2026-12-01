@@ -1,8 +1,9 @@
+import { farmToday } from "@/lib/farmDate.js";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
 import EmptyState from "@/components/shared/EmptyState";
@@ -28,7 +29,7 @@ const BATCH_STATUS_OPTIONS = [
   { value: "discarded", label: "Discarded" },
 ];
 
-const getToday = () => new Date().toISOString().slice(0, 10);
+const getToday = () => farmToday();
 
 const createDefaultForm = () => ({
   greenhouse_id: "",
@@ -64,6 +65,7 @@ export default function NurseryBatches() {
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [form, setForm] = useState(createDefaultForm());
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -93,28 +95,12 @@ export default function NurseryBatches() {
   }, []);
 
   useEffect(() => {
-    const batchId = new URLSearchParams(location.search).get("batch");
-    if (!batchId || records.length === 0 || showModal) return;
-
-    const batch = records.find((item) => item.id === batchId);
-    if (!batch) return;
-
-    setEditItem(batch);
-    setForm({
-      greenhouse_id: batch.greenhouse_id || "",
-      seed_name: batch.seed_name || "",
-      variety: batch.variety || "",
-      seeds_planted: batch.seeds_planted != null ? String(batch.seeds_planted) : "",
-      trays_used: batch.trays_used != null ? String(batch.trays_used) : "",
-      date_planted: batch.date_planted || getToday(),
-      date_transplanted: batch.date_transplanted || "",
-      status: batch.status || "active",
-      notes: batch.notes || "",
-    });
-    setError("");
-    setShowModal(true);
-    navigate(createPageUrl("NurseryBatches"), { replace: true });
-  }, [location.search, navigate, records, showModal]);
+    const id = new URLSearchParams(location.search).get('batch');
+    const record = id && records.find(item=>item.id===id);
+    if(!record)return;
+    setInspectionRecord(record);
+    navigate(createPageUrl('NurseryBatches'), {replace:true});
+  }, [location.search, navigate, records]);
 
   const greenhouseMap = Object.fromEntries(greenhouses.map((greenhouse) => [greenhouse.id, greenhouse]));
 
@@ -314,7 +300,7 @@ export default function NurseryBatches() {
   if (!loading && greenhouses.length === 0 && records.length === 0) {
     return (
       <div className="p-4 md:p-6">
-        <PageHeader title="Nursery Batches" subtitle="Track seeds planted, tray usage, and transplant readiness by house." />
+        <PageHeader loading={loading} title="Nursery Batches" subtitle="Track seeds planted, tray usage, and transplant readiness by house." />
         <EmptyState
           icon={Sprout}
           title="Add a greenhouse first"
@@ -327,7 +313,7 @@ export default function NurseryBatches() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Nursery Batches"
         subtitle={`${totalBatches} batch${totalBatches === 1 ? "" : "es"} recorded across nursery operations`}
         actions={
@@ -340,14 +326,19 @@ export default function NurseryBatches() {
 
       <ErrorBanner message={loadError} onRetry={load} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+
+
+
+      <section aria-label="Summary and filters" className="space-y-4 mb-6">
+<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           title="Total Batches"
           value={totalBatches.toLocaleString()}
           subtitle={`${filteredRecords.length.toLocaleString()} in current view`}
           icon={Sprout}
           color="primary"
-          loading={loading}
+          loading={loading} unavailable={Boolean(loadError)}
         />
         <StatCard
           title="Active Batches"
@@ -355,7 +346,7 @@ export default function NurseryBatches() {
           subtitle={`${activeSeedCount.toLocaleString()} seeds still in nursery`}
           icon={Leaf}
           color="success"
-          loading={loading}
+          loading={loading} unavailable={Boolean(loadError)}
         />
         <StatCard
           title="Trays In Use"
@@ -363,7 +354,7 @@ export default function NurseryBatches() {
           subtitle="Across active nursery batches"
           icon={Package}
           color="warning"
-          loading={loading}
+          loading={loading} unavailable={Boolean(loadError)}
         />
         <StatCard
           title="Transplanted"
@@ -371,11 +362,10 @@ export default function NurseryBatches() {
           subtitle="Batches already moved to houses"
           icon={CalendarDays}
           color="accent"
-          loading={loading}
+          loading={loading} unavailable={Boolean(loadError)}
         />
       </div>
-
-      <div className="bg-card rounded-xl border border-border p-4">
+<div className="bg-card rounded-xl border border-border p-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <FormField label="Filter by House">
             <Select value={greenhouseFilter} onValueChange={setGreenhouseFilter}>
@@ -410,19 +400,12 @@ export default function NurseryBatches() {
           </FormField>
         </div>
       </div>
+      </section>
 
-      {!loading && filteredRecords.length === 0 ? (
-        <EmptyState
-          icon={Sprout}
-          title="No nursery batches found"
-          description="Log seed planting batches, tray usage, and transplant dates here."
-          action={<Button onClick={openCreateModal}>Add Batch</Button>}
-        />
-      ) : (
-        <DataTable columns={columns} data={filteredRecords} loading={loading} onRowClick={openEditModal} />
-      )}
+      <DataTable inspectRecord={inspectionRecord} detailColumns={columns.map(c=>["notes","additional_notes","activities","description","resolution_notes"].includes(c.key)?{...c,render:undefined}:c)} columns={columns} data={filteredRecords} loading={loading} error={loadError} onRowClick={openEditModal} />
 
-      <Modal
+
+      <Modal formValue={form}
         open={showModal}
         onClose={closeModal}
         title={editItem ? "Edit Nursery Batch" : "Add Nursery Batch"}

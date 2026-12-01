@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "Inventory shelves, attention filter, categories, table and filtered CSV",
+    "Crop variety sections and timeline inspect opens the existing edit workflow",
+    "Nursery seed trays, recorded counts and existing batch edit workflow",
+    "House-round picker opens the existing daily form with chosen house/date",
+    "/Incidents has its dedicated prototype workspace",
+    "/Treatments has its dedicated prototype workspace",
+    "/Sales has its dedicated prototype workspace",
+    "/Expenses has its dedicated prototype workspace",
+    "/Workers has its dedicated prototype workspace",
+    "/UserManagement has its dedicated prototype workspace",
+    "/poultry/health-records has its dedicated prototype workspace",
+    "/goats/feed-records has its dedicated prototype workspace",
+    "/goats/breeding has its dedicated prototype workspace",
+    "/goats/weight-logs has its dedicated prototype workspace",
+    "/Harvests has its dedicated prototype workspace",
+    "Compact daily attendance roster, full-day totals across pagination, dates, empty day, entry details, daily sheet date and historical table",
+    "Poultry production totals, dated egg chart and compact recorded flock metrics",
+    "Regional controls are dropdowns; country and reporting currency persist and currency is connected to the account menu",
+    "Immediate theme preview, save/reload, discard in both themes, navigation cleanup and dropdown arrow insets",
+    "Reading size previews visually before saving, discards in both directions, restores on navigation and persists after save/reload",
+    "Settings tabs, discard, persisted farm identity, shared appearance and record-layout default"
+  ],
+  "runtimeErrors": []
+}

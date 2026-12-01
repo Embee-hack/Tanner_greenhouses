@@ -1,11 +1,14 @@
+import { chartTick, compactNumber, monthTick } from '@/lib/chartFormatting';
+import { ChartData } from "@/components/shared/ChartPanel.jsx";
+import { farmToday } from "@/lib/farmDate.js";
+import PaymentTerms, { paymentDefaults } from "@/components/finance/PaymentTerms.jsx";
 import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
-import EmptyState from "@/components/shared/EmptyState";
 import DeleteConfirmDialog from "@/components/shared/DeleteConfirmDialog.jsx";
 import ErrorBanner from "@/components/shared/ErrorBanner.jsx";
 import RecordActions from "@/components/shared/RecordActions.jsx";
@@ -32,9 +35,10 @@ import {
 } from "@/lib/harvestGrades.js";
 
 const defaultForm = {
+  ...paymentDefaults,
   greenhouse_id: "",
   cycle_id: "",
-  date: new Date().toISOString().slice(0, 10),
+  date: farmToday(),
   crop_type_id: "",
   variety_id: "",
   crop_type: "",
@@ -52,7 +56,7 @@ const formatCropLabel = (row) => {
 };
 
 export default function Harvests() {
-  const { fmt, symbol } = useCurrency();
+  const { fmt } = useCurrency();
   const location = useLocation();
   const navigate = useNavigate();
   const [records, setRecords] = useState([]);
@@ -65,6 +69,7 @@ export default function Harvests() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState(null);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [form, setForm] = useState(defaultForm);
   const [saving, setSaving] = useState(false);
   const [showGradeModal, setShowGradeModal] = useState(false);
@@ -82,12 +87,12 @@ export default function Harvests() {
     try {
       setLoading(true);
       const [ha, gh, cy, ct, cv, sa, gr] = await Promise.all([
-        base44.entities.HarvestRecord.list("-date", 200),
+        base44.entities.HarvestRecord.list("-date"),
         base44.entities.Greenhouse.list("code"),
         base44.entities.CropCycle.list("-planting_date"),
         base44.entities.CropType.list("name"),
         base44.entities.CropVariety.list("name"),
-        base44.entities.SalesRecord.list("-date", 1000),
+        base44.entities.SalesRecord.list("-date"),
         base44.entities[HARVEST_GRADE_ENTITY].list("sort_order"),
       ]);
       setRecords(ha);
@@ -233,18 +238,12 @@ export default function Harvests() {
   };
 
   useEffect(() => {
-    const harvestId = new URLSearchParams(location.search).get("harvest");
-    if (!harvestId || records.length === 0 || showModal) return;
-
-    const record = records.find((item) => item.id === harvestId);
-    if (!record) return;
-
-    setEditItem(record);
-    setForm(getFormFromRecord(record));
-    setError("");
-    setShowModal(true);
-    navigate(createPageUrl("Harvests"), { replace: true });
-  }, [location.search, navigate, records, showModal]);
+    const id = new URLSearchParams(location.search).get('harvest');
+    const record = id && records.find(item=>item.id===id);
+    if(!record)return;
+    setInspectionRecord(record);
+    navigate(createPageUrl('Harvests'),{replace:true});
+  },[location.search,navigate,records]);
 
   const setGradeValue = (key, field, value) => {
     setForm((f) => {
@@ -260,7 +259,7 @@ export default function Harvests() {
 
   const openCreateModal = () => {
     setEditItem(null);
-    setForm({ ...defaultForm, grades: {} });
+    setForm({ ...defaultForm, date: farmToday(), grades: {} });
     setError("");
     setShowModal(true);
   };
@@ -275,7 +274,7 @@ export default function Harvests() {
   const closeModal = () => {
     setShowModal(false);
     setEditItem(null);
-    setForm({ ...defaultForm, grades: {} });
+    setForm({ ...defaultForm, date: farmToday(), grades: {} });
     setError("");
   };
 
@@ -328,54 +327,15 @@ export default function Harvests() {
     };
   };
 
-  const syncLinkedSales = async (harvestId, harvestPayload) => {
-    const existingSales = salesRecords.filter((sale) => sale.harvest_record_id === harvestId);
-    const existingByGrade = new Map(existingSales.map((sale) => [normalizeGradeKey(sale.sale_grade), sale]));
-    const desiredLines = (harvestPayload.grade_lines || []).filter((line) => line.sold_kg > 0);
-
-    await Promise.all(desiredLines.map(async (line) => {
-      const payload = {
-        date: harvestPayload.date,
-        buyer: harvestPayload.buyer || "",
-        greenhouse_id: harvestPayload.greenhouse_id || null,
-        crop_type_id: harvestPayload.crop_type_id || null,
-        variety_id: harvestPayload.variety_id || null,
-        crop_type: harvestPayload.crop_type || "",
-        variety: harvestPayload.variety || "",
-        kg_sold: line.sold_kg,
-        price_per_kg: line.price_per_kg,
-        revenue: parseFloat((line.sold_kg * line.price_per_kg).toFixed(2)),
-        notes: harvestPayload.notes,
-        harvest_record_id: harvestId,
-        sale_grade: line.label,
-      };
-      const existing = existingByGrade.get(line.key);
-      if (existing?.id) {
-        await base44.entities.SalesRecord.update(existing.id, payload);
-      } else {
-        await base44.entities.SalesRecord.create(payload);
-      }
-    }));
-
-    const desiredGradeKeys = new Set(desiredLines.map((line) => line.key));
-    const salesToDelete = existingSales.filter((sale) => !desiredGradeKeys.has(normalizeGradeKey(sale.sale_grade)));
-    await Promise.all(salesToDelete.map((sale) => base44.entities.SalesRecord.delete(sale.id)));
-  };
-
   const handleSave = async () => {
     setSaving(true);
     setError("");
     try {
       const payload = buildHarvestPayload();
-      let harvestId = editItem?.id;
       if (editItem) {
         await base44.entities.HarvestRecord.update(editItem.id, payload);
       } else {
-        const created = await base44.entities.HarvestRecord.create(payload);
-        harvestId = created?.id;
-      }
-      if (harvestId) {
-        await syncLinkedSales(harvestId, payload);
+        await base44.entities.HarvestRecord.create(payload);
       }
       closeModal();
       await load();
@@ -464,8 +424,6 @@ export default function Harvests() {
     if (!deleteItem) return;
     setDeleting(true);
     try {
-      const linkedSales = salesRecords.filter((sale) => sale.harvest_record_id === deleteItem.id);
-      await Promise.all(linkedSales.map((sale) => base44.entities.SalesRecord.delete(sale.id)));
       await base44.entities.HarvestRecord.delete(deleteItem.id);
       setDeleteItem(null);
       if (editItem?.id === deleteItem.id) {
@@ -540,7 +498,7 @@ export default function Harvests() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Harvest & Sales Records"
         subtitle={`${totalKg.toLocaleString(undefined, { maximumFractionDigits: 0 })} kg total harvested`}
         actions={
@@ -558,30 +516,26 @@ export default function Harvests() {
       <ErrorBanner message={loadError} onRetry={load} />
 
       {chartData.length > 0 && (
-        <div className="bg-card rounded-xl border border-border p-5">
+        <div className="bg-card rounded-xl border border-border p-4 sm:p-5 min-w-0">
           <div className="flex items-center gap-2 mb-4">
             <BarChart3 className="w-4 h-4 text-primary" />
             <h3 className="font-semibold text-sm">Monthly Harvest Volume (kg)</h3>
           </div>
-          <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} label={{ value: "kg harvested", angle: -90, position: "insideLeft", offset: 10, style: { fontSize: 10, fill: "hsl(150,10%,45%)" } }} />
-              <Tooltip formatter={v => [`${v} kg`, "Harvested"]} />
-              <Bar dataKey="kg" fill="hsl(152,60%,32%)" radius={[4, 4, 0, 0]} />
+          <ChartData loading={loading} title="Monthly harvest volume" subtitle="Kilograms"><ResponsiveContainer width="100%" height={260}>
+            <BarChart data={chartData} margin={{ top: 12, right: 16, left: 0, bottom: 8 }} barCategoryGap="25%">
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+              <XAxis dataKey="month" tick={chartTick} tickFormatter={monthTick} minTickGap={32} interval="preserveStartEnd" tickMargin={10} height={40} axisLine={false} tickLine={false} />
+              <YAxis tick={chartTick} tickFormatter={compactNumber} width={66} tickMargin={8} axisLine={false} tickLine={false} domain={[0, 'auto']} />
+              <Tooltip labelFormatter={monthTick} formatter={v => [`${Number(v).toLocaleString(undefined, { maximumFractionDigits: 1 })} kg`, "Harvested"]} />
+              <Bar dataKey="kg" name="Harvested" fill="hsl(var(--chart-1))" maxBarSize={72} radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer></ChartData>
         </div>
       )}
 
-      {!loading && records.length === 0 ? (
-        <EmptyState icon={BarChart3} title="No harvest records" description="Log your first harvest and grade sales to start tracking yield and revenue." action={<Button onClick={openCreateModal}><Plus className="w-4 h-4 mr-1" />Log Harvest & Sale</Button>} />
-      ) : (
-        <DataTable columns={columns} data={records} loading={loading} />
-      )}
+      <DataTable inspectRecord={inspectionRecord} columns={columns} data={records} loading={loading} error={loadError} />
 
-      <Modal open={showModal} onClose={closeModal} title={editItem ? "Edit Harvest & Sale" : "Log Harvest & Sale"}>
+      <Modal formValue={form} open={showModal} onClose={closeModal} title={editItem ? "Edit Harvest & Sale" : "Log Harvest & Sale"}>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Greenhouse" required>
@@ -675,7 +629,7 @@ export default function Harvests() {
               <div>Grade</div>
               <div className="text-right">Harvested kg</div>
               <div className="text-right">Sold kg</div>
-              <div className="text-right">{symbol}/kg</div>
+              <div className="text-right">NGN/kg</div>
               <div className="text-right">Revenue</div>
             </div>
             {formGradeRows.length === 0 ? (
@@ -698,7 +652,7 @@ export default function Harvests() {
                     {row.retired ? <span className="ml-1 text-xs font-normal text-muted-foreground">(retired)</span> : null}
                   </div>
                   <div className="space-y-1">
-                    <div className="md:hidden text-[11px] uppercase text-muted-foreground">Harvested kg</div>
+                    <div className="md:hidden text-[max(0.6875rem,var(--reading-font-min,0rem))] uppercase text-muted-foreground">Harvested kg</div>
                     <Input
                       className="text-right"
                       type="number"
@@ -711,7 +665,7 @@ export default function Harvests() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <div className="md:hidden text-[11px] uppercase text-muted-foreground">Sold kg</div>
+                    <div className="md:hidden text-[max(0.6875rem,var(--reading-font-min,0rem))] uppercase text-muted-foreground">Sold kg</div>
                     <Input
                       className="text-right"
                       type="number"
@@ -724,7 +678,7 @@ export default function Harvests() {
                     />
                   </div>
                   <div className="space-y-1">
-                    <div className="md:hidden text-[11px] uppercase text-muted-foreground">{symbol}/kg</div>
+                    <div className="md:hidden text-[max(0.6875rem,var(--reading-font-min,0rem))] uppercase text-muted-foreground">NGN/kg</div>
                     <Input
                       className="text-right"
                       type="number"
@@ -737,7 +691,7 @@ export default function Harvests() {
                     />
                   </div>
                   <div className="flex items-end justify-between gap-2 md:block md:text-right">
-                    <div className="md:hidden text-[11px] uppercase text-muted-foreground">Revenue</div>
+                    <div className="md:hidden text-[max(0.6875rem,var(--reading-font-min,0rem))] uppercase text-muted-foreground">Revenue</div>
                     <div className="text-sm font-semibold">{fmt(revenue, 2)}</div>
                   </div>
                 </div>
@@ -759,6 +713,8 @@ export default function Harvests() {
               {formUnsoldKg > 0 ? <div className="text-xs text-muted-foreground">{formUnsoldKg.toFixed(1)} kg unsold</div> : null}
             </div>
           </div>
+          {!editItem && formTotals.sold > 0 && <PaymentTerms form={form} setForm={setForm} />}
+          {editItem && <p className="text-xs text-muted-foreground">Payments on linked sales are managed from the Debts page. Credit-linked sale amounts are protected.</p>}
           <FormField label="Notes">
             <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
           </FormField>
@@ -772,7 +728,7 @@ export default function Harvests() {
         </div>
       </Modal>
 
-      <Modal open={showGradeModal} onClose={closeGradeModal} title="Manage Harvest Grades">
+      <Modal formValue={gradeForm} isEditing={Boolean(editingGrade)} editKey={editingGrade?.id || editingGrade?.key} open={showGradeModal} onClose={closeGradeModal} title="Manage Harvest Grades">
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Grades appear as rows in the harvest form. Hide a grade to keep it off the form without touching past records.

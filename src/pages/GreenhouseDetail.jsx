@@ -1,3 +1,10 @@
+import { Button } from '@/components/ui/button';
+import { chartTick, compactNumber, monthTick } from '@/lib/chartFormatting';
+import { farmDateLabel } from '@/lib/farmDate';
+import FarmArt from '@/components/shared/FarmArt';
+import { saleValue } from "@/lib/greenhouseMetrics.js";
+import { ChartData } from "@/components/shared/ChartPanel.jsx";
+import { greenhouseProduction } from "@/lib/greenhouseMetrics.js";
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useCurrency } from "@/components/shared/CurrencyProvider.jsx";
@@ -17,9 +24,9 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Toolti
 import { cn } from "@/lib/utils";
 
 const severityConfig = {
-  low: { bg: "bg-sky-400/14", text: "text-sky-200", border: "border-sky-300/30" },
+  low: { bg: "bg-sky-400/14", text: "text-sky-700 dark:text-sky-200", border: "border-sky-300/30" },
   medium: { bg: "bg-warning/14", text: "text-warning", border: "border-warning/30" },
-  high: { bg: "bg-orange-400/14", text: "text-orange-200", border: "border-orange-300/30" },
+  high: { bg: "bg-orange-400/14", text: "text-orange-700 dark:text-orange-200", border: "border-orange-300/30" },
   critical: { bg: "bg-danger/14", text: "text-danger", border: "border-danger/30" },
 };
 
@@ -71,7 +78,7 @@ function StatBox({ label, value, icon: Icon, color }) {
 }
 
 export default function GreenhouseDetail() {
-  const { fmt } = useCurrency();
+  const { fmt, currencyCode, rate } = useCurrency();
   const { user } = useAuth();
   const isAdmin = isAdminUser(user);
   const params = new URLSearchParams(window.location.search);
@@ -143,14 +150,13 @@ export default function GreenhouseDetail() {
 
   const greenhouseName = gh.name || gh.code || "Unnamed Greenhouse";
 
-  const totalRevenue = sales.reduce((s, r) => s + (r.revenue || r.kg_sold * r.price_per_kg || 0), 0);
+  const totalRevenue = sales.reduce((s, r) => s + (saleValue(r)), 0);
   const totalExpense = expenses.reduce((s, e) => s + (e.amount || 0), 0);
   const totalProfit = totalRevenue - totalExpense;
   const totalKg = harvests.reduce((s, h) => s + (h.kg_harvested || 0), 0);
-  const activeCycle = cycles.find(c => c.status === "active");
-  const latestPop = popLogs.sort((a, b) => b.date?.localeCompare(a.date))[0];
-  const activePlants = latestPop?.active_plants || activeCycle?.plants_planted || 0;
-  const yieldPerPlant = activePlants > 0 ? (totalKg / activePlants).toFixed(2) : null;
+  const production = greenhouseProduction(id, cycles, popLogs, harvests);
+  const activePlants = production.plants.value;
+  const yieldPerPlant = production.yield_per_plant?.toFixed(2) ?? null;
   const openIncidents = incidents.filter(i => isIncidentActive(i.status));
   const activeNurseryBatches = nurseryBatches.filter((batch) => String(batch.status || "active") === "active");
   const latestNurseryLog = nurseryLogs
@@ -171,15 +177,15 @@ export default function GreenhouseDetail() {
     const key = h.date?.slice(0, 7);
     if (key) harvestByMonth[key] = (harvestByMonth[key] || 0) + (h.kg_harvested || 0);
   });
-  const harvestChart = Object.entries(harvestByMonth).sort().slice(-8).map(([m, kg]) => ({ month: m.slice(5), kg: parseFloat(kg.toFixed(1)) }));
+  const harvestChart = Object.entries(harvestByMonth).sort().slice(-8).map(([m, kg]) => ({ month: m, kg: parseFloat(kg.toFixed(1)) }));
 
   // Monthly revenue chart
   const revByMonth = {};
   sales.forEach(s => {
     const key = s.date?.slice(0, 7);
-    if (key) revByMonth[key] = (revByMonth[key] || 0) + (s.revenue || s.kg_sold * s.price_per_kg || 0);
+    if (key) revByMonth[key] = (revByMonth[key] || 0) + (saleValue(s));
   });
-  const revenueChart = Object.entries(revByMonth).sort().slice(-8).map(([m, v]) => ({ month: m.slice(5), revenue: parseFloat(v.toFixed(0)) }));
+  const revenueChart = Object.entries(revByMonth).sort().slice(-8).map(([m, v]) => ({ month: m, revenue: parseFloat(v.toFixed(0)) }));
 
   const statusConfig = {
     active: { label: "Active", cls: "bg-success/14 text-success border-success/35" },
@@ -205,7 +211,10 @@ export default function GreenhouseDetail() {
           </div>
           {gh.notes && <p className="text-sm text-muted-foreground mt-0.5">{gh.notes}</p>}
         </div>
+        <Button asChild variant="outline"><Link to={`/Greenhouses?edit=${encodeURIComponent(id)}`}>Edit greenhouse</Link></Button>
       </div>
+
+      <div className="workflow-page"><div className="record-profile profile-house"><div className="record-profile-art"><FarmArt className="w-full text-primary/70" /></div><div className="record-profile-story"><span className="eyebrow">GREENHOUSE PASSPORT</span><h2>{gh.code} · {greenhouseName}</h2><p>{gh.area?`${gh.area.toLocaleString()} m²`:'Area not recorded'} · {gh.capacity_plants?`${gh.capacity_plants.toLocaleString()} plant spaces`:'Capacity not recorded'}</p><StatusBadge status={gh.status} /></div></div></div>
 
       {/* KPI Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -215,13 +224,13 @@ export default function GreenhouseDetail() {
             <StatBox label="Total Expenses" value={fmt(totalExpense)} icon={TrendingUp} color="text-amber-600" />
             <StatBox label="Net Profit" value={fmt(totalProfit)} icon={TrendingUp} color={totalProfit >= 0 ? "text-emerald-600" : "text-red-600"} />
             <StatBox label="Total Harvest" value={`${totalKg.toLocaleString()} kg`} icon={Package} color="text-primary" />
-            <StatBox label="Active Plants" value={activePlants > 0 ? activePlants.toLocaleString() : "—"} icon={Sprout} color="text-green-600" />
+            <StatBox label="Active Plants" value={activePlants?.toLocaleString() ?? "Unavailable"} icon={Sprout} color="text-green-600" />
             <StatBox label="Yield/Plant" value={yieldPerPlant ? `${yieldPerPlant} kg` : "—"} icon={BarChart2} color="text-blue-600" />
           </>
         ) : (
           <>
             <StatBox label="Total Harvest" value={`${totalKg.toLocaleString()} kg`} icon={Package} color="text-primary" />
-            <StatBox label="Active Plants" value={activePlants > 0 ? activePlants.toLocaleString() : "—"} icon={Sprout} color="text-green-600" />
+            <StatBox label="Active Plants" value={activePlants?.toLocaleString() ?? "Unavailable"} icon={Sprout} color="text-green-600" />
             <StatBox label="Yield/Plant" value={yieldPerPlant ? `${yieldPerPlant} kg` : "—"} icon={BarChart2} color="text-blue-600" />
             <StatBox label="Crop Cycles" value={cycles.length} icon={Leaf} color="text-primary" />
             <StatBox label="Active Incidents" value={openIncidents.length} icon={AlertTriangle} color={openIncidents.length > 0 ? "text-amber-600" : "text-emerald-600"} />
@@ -242,48 +251,36 @@ export default function GreenhouseDetail() {
       )}
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-card rounded-xl border border-border p-5">
-          <h3 className="font-semibold text-sm mb-4">Monthly Harvest (kg)</h3>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div className="bg-card rounded-xl border border-border p-4 sm:p-5 min-w-0">
+          <h3 className="font-semibold text-base mb-1">Monthly Harvest (kg)</h3>
+          <p className="text-xs text-muted-foreground mb-4">Recorded harvest by month · kg</p>
           {harvestChart.length > 0 ? (
-            <ResponsiveContainer width="100%" height={180}>
-              <BarChart data={harvestChart} margin={{ top: 4, right: 8, left: 20, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" />
-                <XAxis dataKey="month" tick={{ fontSize: 10 }} label={{ value: "Month", position: "insideBottom", offset: -10, style: { fontSize: 10, fill: "hsl(150,10%,45%)" } }} />
-                <YAxis tick={{ fontSize: 10 }} width={50} label={{ value: "kg harvested", angle: -90, position: "insideLeft", offset: 10, dx: -8, style: { fontSize: 10, fill: "hsl(150,10%,45%)" } }} />
+            <ChartData loading={loading} title="Monthly harvest" subtitle="Kilograms"><ResponsiveContainer width="100%" height={240}>
+              <BarChart data={harvestChart} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                <XAxis dataKey="month" tick={chartTick} tickFormatter={monthTick} minTickGap={32} interval="preserveStartEnd" padding={{ left: 8, right: 24 }} tickMargin={10} axisLine={false} tickLine={false} height={40} />
+                <YAxis tick={chartTick} tickFormatter={compactNumber} width={66} tickMargin={8} axisLine={false} tickLine={false} />
                 <Tooltip formatter={v => [`${v} kg`, "Harvest"]} />
-                <Bar dataKey="kg" fill="hsl(152,60%,32%)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="kg" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
               </BarChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer></ChartData>
           ) : <div className="h-[180px] flex items-center justify-center text-muted-foreground text-sm">No harvest data</div>}
         </div>
 
-        <div className="bg-card rounded-xl border border-border p-5">
-          <h3 className="font-semibold text-sm mb-4">{isAdmin ? "Monthly Revenue" : "Active Plant Trend"}</h3>
+        <div className="bg-card rounded-xl border border-border p-4 sm:p-5 min-w-0">
+          <h3 className="font-semibold text-base mb-1">{isAdmin ? "Monthly Revenue" : "Active Plant Trend"}</h3>
+          <p className="text-xs text-muted-foreground mb-4">{isAdmin ? `Recorded sale value · ${currencyCode}` : "Recorded active plants by observation date"}</p>
           {(isAdmin ? revenueChart.length > 0 : populationChart.length > 0) ? (
-            <ResponsiveContainer width="100%" height={180}>
-              <LineChart data={isAdmin ? revenueChart : populationChart} margin={{ top: 4, right: 8, left: 20, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" vertical={false} />
-                <XAxis dataKey={isAdmin ? "month" : "date"} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} label={{ value: "Month", position: "insideBottom", offset: -10, style: { fontSize: 10, fill: "hsl(150,10%,45%)" } }} />
-                <YAxis
-                  tick={{ fontSize: 10 }}
-                  width={70}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(value) => (isAdmin ? fmt(value, 0) : value)}
-                  label={{
-                    value: isAdmin ? "Revenue (₦)" : "Active plants",
-                    angle: -90,
-                    position: "insideLeft",
-                    offset: 10,
-                    dx: -10,
-                    style: { fontSize: 10, fill: "hsl(150,10%,45%)" },
-                  }}
-                />
+            <ChartData loading={loading} data={isAdmin ? revenueChart.map(row => ({ ...row, revenue: Number((row.revenue * rate).toFixed(2)) })) : populationChart} title={isAdmin ? "Monthly revenue" : "Active plant trend"} subtitle={isAdmin ? currencyCode : "Plants"}><ResponsiveContainer width="100%" height={240}>
+              <LineChart data={isAdmin ? revenueChart : populationChart} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                <XAxis dataKey={isAdmin ? "month" : "date"} tick={chartTick} tickFormatter={isAdmin ? monthTick : value => farmDateLabel(value)} minTickGap={32} interval="preserveStartEnd" padding={{ left: 8, right: 24 }} tickMargin={10} axisLine={false} tickLine={false} height={40} />
+                <YAxis tick={chartTick} tickFormatter={value => compactNumber(isAdmin ? value * rate : value)} width={66} tickMargin={8} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(value) => [isAdmin ? fmt(value) : value, isAdmin ? "Revenue" : "Active Plants"]} />
-                <Line type="monotone" dataKey={isAdmin ? "revenue" : "active_plants"} stroke="hsl(38,95%,52%)" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="linear" dataKey={isAdmin ? "revenue" : "active_plants"} stroke="hsl(var(--chart-3))" strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer></ChartData>
           ) : (
             <div className="h-[180px] flex items-center justify-center text-muted-foreground text-sm">
               {isAdmin ? "No sales data" : "No plant population data"}
@@ -312,7 +309,7 @@ export default function GreenhouseDetail() {
                   </div>
                   <span className={cn("px-2 py-0.5 rounded-full text-xs font-medium border", {
                     active: "bg-success/14 text-success border-success/35",
-                    completed: "bg-sky-400/14 text-sky-200 border-sky-300/30",
+                    completed: "bg-sky-400/14 text-sky-700 dark:text-sky-200 border-sky-300/30",
                     abandoned: "bg-muted/70 text-muted-foreground border-border",
                   }[c.status])}>{c.status}</span>
                 </div>

@@ -1,12 +1,13 @@
+import RecordInfo from '@/components/shared/RecordInfo';
+import { farmToday } from "@/lib/farmDate.js";
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import StatusBadge from "@/components/shared/StatusBadge";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
-import EmptyState from "@/components/shared/EmptyState";
 import DeleteConfirmDialog from "@/components/shared/DeleteConfirmDialog.jsx";
 import ErrorBanner from "@/components/shared/ErrorBanner.jsx";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Plus, FlaskConical, Pencil, Trash2, MoreHorizontal, Eye } from "lucide-react";
+import { Plus, Pencil, Trash2, MoreHorizontal, Eye } from "lucide-react";
 import { getCreatedByText } from "@/lib/createdBy.js";
 import { getErrorMessage } from "@/lib/errors.js";
 import { getIncidentTitle } from "@/lib/incidents.js";
@@ -44,7 +45,7 @@ const NO_INCIDENT_VALUE = "__none__";
 const createDefaultForm = () => ({
   greenhouse_id: "",
   incident_id: "",
-  date: new Date().toISOString().slice(0, 10),
+  date: farmToday(),
   treatment_type: "treatment",
   chemical_name: "",
   dose: "",
@@ -247,7 +248,7 @@ export default function Treatments() {
         });
         setForm({
           ...createDefaultForm(),
-          date: new Date().toISOString().slice(0, 10),
+          date: farmToday(),
           greenhouse_id: greenhouseIds[0] || "",
         });
         setTargetMode("selected");
@@ -270,7 +271,7 @@ export default function Treatments() {
         });
         setForm({
           ...createDefaultForm(),
-          date: new Date().toISOString().slice(0, 10),
+          date: farmToday(),
           greenhouse_id: incident.greenhouse_id || "",
           incident_id: incident.id,
         });
@@ -543,7 +544,7 @@ const buildResponsePayload = ({ greenhouseId, incidentId, outcome = form.outcome
 
   return (
     <div className="p-4 md:p-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Response Log"
         subtitle={`${records.length} responses logged`}
         actions={
@@ -569,18 +570,9 @@ const buildResponsePayload = ({ greenhouseId, incidentId, outcome = form.outcome
 
       <ErrorBanner message={loadError} onRetry={load} />
 
-      {!loading && records.length === 0 ? (
-        <EmptyState
-          icon={FlaskConical}
-          title="No responses logged"
-          description="Log corrective, preventive, inspection, or repair responses for one or more greenhouses."
-          action={<Button onClick={openCreateModal}><Plus className="w-4 h-4 mr-1" />Log Response</Button>}
-        />
-      ) : (
-        <DataTable columns={columns} data={sortedRecords} loading={loading} onRowClick={setDetailItem} />
-      )}
+      <DataTable columns={columns} data={sortedRecords} loading={loading} error={loadError} onInspect={setDetailItem} />
 
-      <Modal open={showModal} onClose={closeModal} title={editItem ? "Edit Response" : "Log Response"} size="lg">
+      <Modal formValue={form} open={showModal} onClose={closeModal} title={editItem ? "Edit Response" : "Log Response"} size="lg">
         <div className="space-y-4">
           {!editItem ? (
             <FormField label="Applies To" required>
@@ -854,7 +846,7 @@ const buildResponsePayload = ({ greenhouseId, incidentId, outcome = form.outcome
       <Modal open={!!detailItem} onClose={() => setDetailItem(null)} title="Response Details" size="lg">
         {detailItem ? (
           <div className="space-y-5">
-            <div className="rounded-2xl border border-border bg-muted/20 p-4">
+            <div className="rounded-xl border border-border bg-muted/20 p-4">
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div>
                   <div className="text-lg font-semibold text-foreground">{getResponseTitle(detailItem)}</div>
@@ -898,55 +890,12 @@ const buildResponsePayload = ({ greenhouseId, incidentId, outcome = form.outcome
               </div>
             ) : null}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Greenhouse</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{ghMap[detailItem.greenhouse_id]?.code ?? "—"}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Response Date</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailItem.date || "—"}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Response Type</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{getResponseTypeLabel(detailItem.treatment_type)}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Logged On</div>
-                <div className="mt-1 text-sm font-medium text-foreground">
-                  {detailItem.created_date ? new Date(detailItem.created_date).toLocaleString() : "—"}
-                </div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Current Result</div>
-                <div className="mt-1"><StatusBadge status={detailItem.outcome || "pending"} size="md" /></div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Material / Action</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailItem.chemical_name || "—"}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Rate / Amount</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailItem.dose || "—"}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Handled By</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailItem.applicator || "—"}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Related Incident</div>
-                <div className="mt-1 text-sm font-medium text-foreground">
-                  {detailIncident ? `${getIncidentTitle(detailIncident)}${detailIncident.date ? ` (${detailIncident.date})` : ""}` : "No linked incident"}
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-border p-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Notes</div>
-              <div className="mt-2 text-sm text-foreground whitespace-pre-wrap">
-                {detailItem.notes || "No notes recorded for this response yet."}
-              </div>
-            </div>
+            <RecordInfo fields={[
+              {label:'Greenhouse',value:ghMap[detailItem.greenhouse_id]?.code},{label:'Response date',value:detailItem.date},{label:'Response type',value:detailItem.treatment_type?getResponseTypeLabel(detailItem.treatment_type):null},
+              {label:'Logged on',value:detailItem.created_date?new Date(detailItem.created_date).toLocaleString():null},{label:'Current result',value:detailItem.outcome?<StatusBadge status={detailItem.outcome} />:null},
+              {label:'Material / action',value:detailItem.chemical_name},{label:'Rate / amount',value:detailItem.dose},{label:'Handled by',value:detailItem.applicator},
+              {label:'Related incident',value:detailIncident?`${getIncidentTitle(detailIncident)}${detailIncident.date?` (${detailIncident.date})`:''}`:null},{label:'Notes',value:detailItem.notes}
+            ]} />
 
             <div className="flex flex-wrap justify-end gap-2 pt-1">
               <Button

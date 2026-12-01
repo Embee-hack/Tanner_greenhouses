@@ -1,8 +1,9 @@
+import { farmToday } from "@/lib/farmDate.js";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
 import EmptyState from "@/components/shared/EmptyState";
@@ -19,7 +20,7 @@ import { getErrorMessage } from "@/lib/errors.js";
 import { createPageUrl } from "@/utils";
 
 const ALL_HOUSES_VALUE = "__all__";
-const getToday = () => new Date().toISOString().slice(0, 10);
+const getToday = () => farmToday();
 
 const createSprayProduct = () => ({
   product_name: "",
@@ -156,11 +157,13 @@ export default function GreenhouseDailyLogs() {
   const navigate = useNavigate();
   const [records, setRecords] = useState([]);
   const [greenhouses, setGreenhouses] = useState([]);
+  const [cycles, setCycles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [form, setForm] = useState(createDefaultForm());
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -172,12 +175,14 @@ export default function GreenhouseDailyLogs() {
   const load = async () => {
     try {
       setLoading(true);
-      const [logRows, ghRows] = await Promise.all([
-        base44.entities.GreenhouseDailyLog.list("-log_date", 1000),
+      const [logRows, ghRows, cycleRows] = await Promise.all([
+        base44.entities.GreenhouseDailyLog.list("-log_date"),
         base44.entities.Greenhouse.list("code"),
+        base44.entities.CropCycle.list(),
       ]);
       setRecords(logRows);
       setGreenhouses(ghRows);
+      setCycles(cycleRows);
       setLoadError("");
     } catch (err) {
       setLoadError(getErrorMessage(err, "Failed to load greenhouse daily logs."));
@@ -195,9 +200,9 @@ export default function GreenhouseDailyLogs() {
     if (!logId || records.length === 0 || showModal) return;
     const found = records.find((r) => r.id === logId);
     if (!found) return;
-    openEditModal(found);
+    setInspectionRecord(found);
     navigate(createPageUrl("GreenhouseDailyLogs"), { replace: true });
-  }, [location.search, records, showModal]);
+  }, [location.search, navigate, records]);
 
   const greenhouseMap = Object.fromEntries(greenhouses.map((g) => [g.id, g]));
 
@@ -455,7 +460,7 @@ export default function GreenhouseDailyLogs() {
   if (!loading && greenhouses.length === 0 && records.length === 0) {
     return (
       <div className="p-4 md:p-6">
-        <PageHeader title="Greenhouse Daily Logs" subtitle="Track daily operations for each greenhouse." />
+        <PageHeader loading={loading} title="Greenhouse Daily Logs" subtitle="Track daily operations for each greenhouse." />
         <EmptyState
           icon={CalendarDays}
           title="Add a greenhouse first"
@@ -468,7 +473,7 @@ export default function GreenhouseDailyLogs() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Greenhouse Daily Logs"
         subtitle={`${records.length} log${records.length === 1 ? "" : "s"} recorded`}
         actions={
@@ -481,15 +486,20 @@ export default function GreenhouseDailyLogs() {
 
       <ErrorBanner message={loadError} onRetry={load} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-        <StatCard title="Total Logs" value={records.length.toLocaleString()} subtitle={`${filteredRecords.length.toLocaleString()} in current view`} icon={Activity} color="primary" loading={loading} />
-        <StatCard title="Today's Logs" value={todayRecords.length.toLocaleString()} subtitle={`${housesLoggedToday} house${housesLoggedToday === 1 ? "" : "s"} covered`} icon={CalendarDays} color="success" loading={loading} />
-        <StatCard title="Fertilizer Applied Today" value={todayRecords.filter((r) => r.fertilizer_name).length} subtitle="Houses with fertilizer logged" icon={Leaf} color="success" loading={loading} />
-        <StatCard title="Sprays Logged Today" value={todayRecords.filter((r) => getSprayProducts(r).length > 0).length} subtitle="Combined spray activities" icon={FlaskConical} color="warning" loading={loading} />
-        <StatCard title="Spray Products Today" value={todayRecords.reduce((sum, row) => sum + getSprayProducts(row).length, 0)} subtitle="Products mixed across sprays" icon={Sprout} color="accent" loading={loading} />
-      </div>
 
-      <div className="bg-card rounded-xl border border-border p-4">
+
+
+
+
+      <section aria-label="Summary and filters" className="space-y-4 mb-6">
+<div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard title="Total Logs" value={records.length.toLocaleString()} subtitle={`${filteredRecords.length.toLocaleString()} in current view`} icon={Activity} color="primary" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Today's Logs" value={todayRecords.length.toLocaleString()} subtitle={`${housesLoggedToday} house${housesLoggedToday === 1 ? "" : "s"} covered`} icon={CalendarDays} color="success" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Fertilizer Applied Today" value={new Set(todayRecords.filter(r=>r.fertilizer_name).map(r=>r.greenhouse_id)).size} subtitle="Distinct houses with fertilizer logged" icon={Leaf} color="success" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Sprays Logged Today" value={todayRecords.filter((r) => getSprayProducts(r).length > 0).length} subtitle={`${todayRecords.reduce((sum,row)=>sum+getSprayProducts(row).length,0)} products in recorded mixtures`} icon={FlaskConical} color="warning" loading={loading} unavailable={Boolean(loadError)} />
+
+      </div>
+<div className="bg-card rounded-xl border border-border p-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <FormField label="Filter by House">
             <Select value={greenhouseFilter} onValueChange={setGreenhouseFilter}>
@@ -510,23 +520,16 @@ export default function GreenhouseDailyLogs() {
           </FormField>
         </div>
       </div>
+      </section>
 
-      {!loading && filteredRecords.length === 0 ? (
-        <EmptyState
-          icon={CalendarDays}
-          title="No greenhouse daily logs found"
-          description="Record irrigation, fertigation, fertilizer, combined spray mixtures, and other daily operations."
-          action={<Button onClick={openCreateModal}>Add Daily Log</Button>}
-        />
-      ) : (
-        <DataTable columns={columns} data={filteredRecords} loading={loading} onRowClick={openEditModal} />
-      )}
+      <DataTable inspectRecord={inspectionRecord} houses={greenhouses} onCreateForHouse={(id,date)=>{openCreateModal();setForm(p=>({...p,greenhouse_id:id,log_date:date}));}} columns={columns} data={filteredRecords} loading={loading} error={loadError} onRowClick={openEditModal} />
 
-      <Modal
+
+      <Modal formValue={form}
         open={showModal}
         onClose={closeModal}
         title={editItem ? "Edit Greenhouse Daily Log" : "Add Greenhouse Daily Log"}
-        size="lg"
+        size="xl"
       >
         <div className="space-y-5">
           {/* House + Date */}
@@ -546,11 +549,13 @@ export default function GreenhouseDailyLogs() {
             </FormField>
           </div>
 
+          {form.greenhouse_id && <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Current crop: {cycles.filter(c=>c.greenhouse_id === form.greenhouse_id && c.status === 'active').map(c=>[c.crop_type,c.variety].filter(Boolean).join(' · ')).join(', ') || 'No active crop cycle recorded'}.</p>}
+          <p className="text-sm text-muted-foreground">Open the activities completed today. Empty sections stay unrecorded. Keep every spray product and its dosage in the mixture.</p>
           {/* Irrigation */}
-          <div className="rounded-xl border border-border p-4 space-y-3">
-            <div>
+          <details open={Boolean(editItem && (form.irrigation_intervals))} className="rounded-xl border border-border p-4 space-y-3">
+            <summary className="cursor-pointer">
               <h4 className="text-sm font-semibold flex items-center gap-2"><Droplets className="w-4 h-4 text-blue-500" />Irrigation</h4>
-            </div>
+            </summary>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField label="Number of Intervals">
                 <Input type="number" min="0" step="1" placeholder="0" value={form.irrigation_intervals} onChange={set("irrigation_intervals")} />
@@ -559,13 +564,13 @@ export default function GreenhouseDailyLogs() {
                 <Input type="number" min="0" step="1" placeholder="0" value={form.irrigation_minutes_per_interval} onChange={set("irrigation_minutes_per_interval")} />
               </FormField>
             </div>
-          </div>
+          </details>
 
           {/* Fertigation */}
-          <div className="rounded-xl border border-border p-4 space-y-3">
-            <div>
+          <details open={Boolean(editItem && (form.fertigation_intervals))} className="rounded-xl border border-border p-4 space-y-3">
+            <summary className="cursor-pointer">
               <h4 className="text-sm font-semibold flex items-center gap-2"><Sprout className="w-4 h-4 text-emerald-600" />Fertigation</h4>
-            </div>
+            </summary>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <FormField label="Number of Times / Day">
                 <Input type="number" min="0" step="1" placeholder="0" value={form.fertigation_intervals} onChange={set("fertigation_intervals")} />
@@ -577,14 +582,14 @@ export default function GreenhouseDailyLogs() {
                 <Input placeholder="e.g. 07:00, 13:00, 17:00" value={form.fertigation_times} onChange={set("fertigation_times")} />
               </FormField>
             </div>
-          </div>
+          </details>
 
           {/* Fertilizer */}
-          <div className="rounded-xl border border-border p-4 space-y-3">
-            <div>
+          <details open={Boolean(editItem && (form.fertilizer_name))} className="rounded-xl border border-border p-4 space-y-3">
+            <summary className="cursor-pointer">
               <h4 className="text-sm font-semibold flex items-center gap-2"><Leaf className="w-4 h-4 text-lime-500" />Fertilizer Application</h4>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            </summary>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
               <FormField label="Fertilizer Name">
                 <Input placeholder="e.g. NPK 15-15-15" value={form.fertilizer_name} onChange={set("fertilizer_name")} />
               </FormField>
@@ -607,15 +612,15 @@ export default function GreenhouseDailyLogs() {
                 <Input placeholder="Broadcast, drip, foliar..." value={form.fertilizer_method} onChange={set("fertilizer_method")} />
               </FormField>
             </div>
-          </div>
+          </details>
 
           {/* Spraying Activity */}
-          <div className="rounded-xl border border-border p-4 space-y-3">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+          <details open={Boolean(editItem && (form.spray_crop || form.spray_products.some(p=>p.product_name)))} className="rounded-xl border border-border p-4 space-y-3">
+            <summary className="cursor-pointer flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <h4 className="text-sm font-semibold flex items-center gap-2"><FlaskConical className="w-4 h-4 text-amber-500" />Spraying Activity</h4>
               </div>
-            </div>
+            </summary>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField label="Crop">
                 <Input placeholder="e.g. Cucumber, Tomato" value={form.spray_crop} onChange={set("spray_crop")} />
@@ -709,7 +714,7 @@ export default function GreenhouseDailyLogs() {
                 rows={3}
               />
             </FormField>
-          </div>
+          </details>
 
           {/* Other Operations / Notes */}
           <FormField label="Other Operations & Notes">

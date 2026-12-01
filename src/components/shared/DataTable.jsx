@@ -1,64 +1,37 @@
-import { cn } from "@/lib/utils";
-
-export default function DataTable({ columns, data, loading, onRowClick }) {
-  return (
-    <div className="console-glass overflow-x-auto rounded-2xl border bg-card/85">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-border/70 bg-muted/45">
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                className={cn(
-                  "text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap",
-                  col.align === "right" && "text-right"
-                )}
-              >
-                {col.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {loading ? (
-            Array.from({ length: 5 }).map((_, i) => (
-              <tr key={i} className="border-b border-border/45">
-                {columns.map((col) => (
-                  <td key={col.key} className="px-4 py-3">
-                    <div className="h-4 bg-muted/80 animate-pulse rounded-full w-3/4" />
-                  </td>
-                ))}
-              </tr>
-            ))
-          ) : data.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length} className="px-4 py-10 text-center text-muted-foreground text-sm">
-                No records found
-              </td>
-            </tr>
-          ) : (
-            data.map((row, i) => (
-              <tr
-                key={row.id || i}
-                onClick={() => onRowClick?.(row)}
-                className={cn(
-                  "border-b border-border/45 transition-colors",
-                  onRowClick && "cursor-pointer hover:bg-muted/45"
-                )}
-              >
-                {columns.map((col) => (
-                  <td
-                    key={col.key}
-                    className={cn("px-4 py-3 text-foreground", col.align === "right" && "text-right", col.noWrap && "whitespace-nowrap")}
-                  >
-                    {col.render ? col.render(row[col.key], row) : row[col.key] ?? "—"}
-                  </td>
-                ))}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+import FarmArt from '@/components/shared/FarmArt';
+import { useMemo, useState } from 'react';
+import { ArrowUpDown, ChevronLeft, ChevronRight, Search, Table2, List } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+const searchableText = row => Object.values(row || {}).map(value => value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value)).join(' ').toLowerCase();
+export default function DataTable({ columns, data = [], loading, error, onRowClick, searchable = true, scope = 'loaded records', illustration }) {
+  const [cardView,setCardView] = useState(Boolean(illustration));
+  const [query,setQuery]=useState(''), [page,setPage]=useState(1), [size,setSize]=useState(25), [sort,setSort]=useState(null), [mobileTable,setMobileTable]=useState(false);
+  const filtered=useMemo(()=>{
+    const rows=data.filter(row=>!query || searchableText(row).includes(query.toLowerCase()));
+    if(sort) rows.sort((a,b)=>{const x=a[sort.key],y=b[sort.key];return (typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),undefined,{numeric:true}))*(sort.desc?-1:1);});
+    return rows;
+  },[data,query,sort]);
+  const pages=Math.max(1,Math.ceil(filtered.length/size)), current=Math.min(page,pages), start=(current-1)*size, rows=filtered.slice(start,start+size);
+  const isAction = c => ['__select','__actions','actions','select'].includes(c.key) || c.label === 'Actions';
+  const actual=columns.filter(c=>!isAction(c));
+  const primary=actual.find(c=>['name','tag_number','code','flock_code','party','worker_name','date','log_date','sale_date'].includes(c.key))||actual[0];
+  const priority = ['status','payment_status','date','log_date','sale_date'];
+  const secondary = actual.filter(c=>c!==primary).sort((a,b)=>(priority.includes(a.key)?priority.indexOf(a.key):99)-(priority.includes(b.key)?priority.indexOf(b.key):99));
+  const render=(col,row)=>col.render?col.render(row[col.key],row):row[col.key]??'—';
+  const openRecord = (event,row) => {if(!event.target.closest('button,a,input,select,textarea,summary,[role=checkbox],[role=menuitem]'))onRowClick?.(row);};
+  const cardProps = row => ({tabIndex:onRowClick?0:undefined,onClick:event=>openRecord(event,row),onKeyDown:event=>{if(onRowClick&&event.target===event.currentTarget&&['Enter',' '].includes(event.key)){event.preventDefault();onRowClick(row);}}});
+  const doSort=key=>{setSort(s=>({key,desc:s?.key===key?!s.desc:false}));setPage(1);};
+  return <section aria-busy={loading || undefined} className="record-table rounded-xl border bg-card min-w-0 overflow-hidden">
+    {(searchable && (data.length>0 || query)) && <div className="flex flex-wrap items-center gap-3 border-b p-3"><div className="relative flex-1 min-w-[180px] max-w-md"><Search aria-hidden="true" className="absolute left-3 top-3.5 w-4 h-4 text-muted-foreground" /><Input aria-label="Search records" placeholder="Search these records…" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} className="pl-9" /></div><span className="text-sm text-muted-foreground">{filtered.length} {scope}</span></div>}
+    <div className={cn("sm:hidden flex items-center justify-between gap-2 px-3 py-2 border-b",illustration && "hidden")}><span className="text-xs text-muted-foreground">{loading?'Loading records…':error?'Records unavailable':`${filtered.length} ${scope}`}</span><Button variant="ghost" size="sm" aria-label={mobileTable?'Show record cards':'Show comparison table'} onClick={()=>setMobileTable(v=>!v)}>{mobileTable?<List className="w-4 h-4" />:<Table2 className="w-4 h-4" />}{mobileTable?'Cards':'Table'}</Button></div>
+    {illustration && <div className="flex justify-between items-center gap-3 border-b p-3"><p className="text-xs text-muted-foreground">{filtered.length} {scope}</p><div className="flex gap-1 rounded-lg bg-muted p-1"><Button variant={cardView?'secondary':'ghost'} size="sm" aria-pressed={cardView} onClick={()=>setCardView(true)}><List className="w-4 h-4" />Cards</Button><Button variant={!cardView?'secondary':'ghost'} size="sm" aria-pressed={!cardView} onClick={()=>setCardView(false)}><Table2 className="w-4 h-4" />Table</Button></div></div>}
+    {illustration && cardView && <div className="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 p-4">{loading?<p role="status" className="col-span-full p-6 text-muted-foreground">Loading records…</p>:rows.map((row,i)=><article {...cardProps(row)} key={row.id||i} className="rounded-xl border overflow-hidden min-w-0"><div className="flex items-center justify-between gap-2 px-4 pt-3"><div className="text-sm font-semibold">{primary && render(primary,row)}</div><div className="flex items-center gap-2">{columns.filter(isAction).map(c=><div key={c.key}>{render(c,row)}</div>)}</div></div><div className="bg-muted/40 my-2"><FarmArt kind={illustration} className="w-full h-32 text-primary/70" /></div><dl className="grid grid-cols-2 gap-4 p-4 pt-2">{secondary.map(c=><div key={c.key} className="min-w-0"><dt className="text-xs text-muted-foreground mb-1">{c.label}</dt><dd className="text-sm break-words">{render(c,row)}</dd></div>)}</dl></article>)}{!loading&&!rows.length&&<p className="col-span-full p-6 text-center text-muted-foreground">{error?'Records are unavailable. Use Retry above.':'No records match your search.'}</p>}</div>}
+    <div className={cn('overflow-x-auto',illustration ? (cardView && 'hidden') : (!mobileTable && 'hidden sm:block'))} tabIndex={0} role="region" aria-label="Records table. Scroll horizontally to compare all columns.">
+      <table className="w-full text-sm text-left"><thead className="bg-muted/40 sticky top-0"><tr>{columns.map(col=><th key={col.key} scope="col" aria-sort={sort?.key===col.key?(sort.desc?'descending':'ascending'):undefined} className={cn('px-4 py-3 font-medium text-muted-foreground whitespace-nowrap',col.align==='right'&&'text-right')}>{!isAction(col) && typeof col.label==='string' && col.label && data.some(r=>typeof r[col.key]==='string'||typeof r[col.key]==='number')?<button onClick={()=>doSort(col.key)} className="inline-flex items-center gap-1.5 hover:text-foreground">{col.label}<ArrowUpDown aria-hidden="true" className="w-3.5 h-3.5" /></button>:col.label}</th>)}</tr></thead><tbody>{loading?Array.from({length:5},(_,i)=><tr key={i}>{columns.map(c=><td key={c.key} className="px-4 py-4"><div className="h-4 w-3/4 bg-muted animate-pulse rounded" /></td>)}</tr>):rows.length?rows.map((row,i)=><tr key={row.id||i} tabIndex={onRowClick?0:undefined} onKeyDown={event=>{if(onRowClick&&event.target===event.currentTarget&&['Enter',' '].includes(event.key)){event.preventDefault();onRowClick(row);}}} onClick={event=>openRecord(event,row)} className={cn('border-t hover:bg-muted/35',onRowClick&&'cursor-pointer')}>{columns.map(col=><td key={col.key} className={cn('px-4 py-3.5 text-foreground',col.align==='right'&&'text-right tabular-nums',(col.noWrap||['tag_number','code','flock_code'].includes(col.key))&&'whitespace-nowrap')}>{render(col,row)}</td>)}</tr>):<tr><td colSpan={columns.length} className="p-10 text-center text-muted-foreground">{error ? 'Records are unavailable. Use Retry above to load them.' : query?'No records match your search.':'No records to display.'}</td></tr>}</tbody></table>
     </div>
-  );
+    {!illustration && !mobileTable && <div className="sm:hidden divide-y">{loading?<p role="status" className="p-5 text-muted-foreground">Loading records…</p>:rows.length?rows.map((row,i)=><article {...cardProps(row)} key={row.id||i} className="p-4 space-y-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs text-muted-foreground mb-1">{primary?.label}</p><div className="font-semibold break-words">{primary && render(primary,row)}</div></div><div className="flex items-center gap-2">{columns.filter(isAction).map(c=><div key={c.key}>{render(c,row)}</div>)}</div></div><dl className="grid grid-cols-2 gap-x-3 gap-y-3">{secondary.slice(0,4).map(c=><div key={c.key} className="min-w-0"><dt className="text-xs text-muted-foreground mb-1">{c.label}</dt><dd className="text-sm break-words">{render(c,row)}</dd></div>)}</dl>{actual.length>5&&<details><summary className="text-sm text-primary cursor-pointer py-1">More details</summary><dl className="space-y-3 mt-3">{secondary.slice(4).map(c=><div key={c.key}><dt className="text-xs text-muted-foreground">{c.label}</dt><dd className="text-sm break-words">{render(c,row)}</dd></div>)}</dl></details>}{onRowClick&&<Button aria-label={`Open record ${row.tag_number || row.code || row.name || row.log_date || row.date || row.id}`} variant="outline" size="sm" onClick={()=>onRowClick(row)}>Open record</Button>}</article>):<p className="p-6 text-center text-muted-foreground">{error ? 'Records are unavailable. Use Retry above to load them.' : query?'No records match your search.':'No records to display.'}</p>}</div>}
+    {!loading && filtered.length>0 && <div className="border-t px-3 py-3 flex flex-wrap items-center justify-between gap-3"><p className="text-xs sm:text-sm text-muted-foreground">{start+1}–{Math.min(start+size,filtered.length)} of {filtered.length} {scope}</p><div className="flex items-center gap-2"><select aria-label="Rows per page" className="h-9 rounded-lg border bg-card px-2 text-sm" value={size} onChange={e=>{setSize(Number(e.target.value));setPage(1);}}>{[25,50,100].map(n=><option key={n} value={n}>{n} / page</option>)}</select><Button variant="outline" size="icon" className="h-9 w-9" aria-label="Previous page" disabled={current===1} onClick={()=>setPage(current-1)}><ChevronLeft /></Button><span className="text-sm tabular-nums">{current} / {pages}</span><Button variant="outline" size="icon" className="h-9 w-9" aria-label="Next page" disabled={current===pages} onClick={()=>setPage(current+1)}><ChevronRight /></Button></div></div>}
+  </section>;
 }

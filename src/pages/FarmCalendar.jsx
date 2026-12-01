@@ -1,3 +1,5 @@
+import RecordInfo from '@/components/shared/RecordInfo';
+import { farmToday } from "@/lib/farmDate.js";
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -14,7 +16,7 @@ import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   format, startOfMonth, endOfMonth, eachDayOfInterval,
-  startOfWeek, endOfWeek, isSameMonth, isSameDay, parseISO, isToday
+  startOfWeek, endOfWeek, isSameMonth, isSameDay, parseISO
 } from "date-fns";
 import { getErrorMessage } from "@/lib/errors.js";
 import { createPageUrl } from "@/utils";
@@ -24,8 +26,8 @@ const EVENT_COLORS = {
   planting: "bg-success/20 text-success border-success/40",
   harvest: "bg-primary/20 text-primary border-primary/40",
   treatment: "bg-warning/20 text-warning border-warning/40",
-  inspection: "bg-sky-400/20 text-sky-200 border-sky-300/40",
-  maintenance: "bg-purple-400/20 text-purple-200 border-purple-300/40",
+  inspection: "bg-sky-400/20 text-sky-700 dark:text-sky-200 border-sky-300/40",
+  maintenance: "bg-purple-400/20 text-purple-700 dark:text-purple-200 border-purple-300/40",
   other: "bg-muted text-muted-foreground border-border",
 };
 const DOT_COLORS = {
@@ -67,12 +69,13 @@ const formatEventRange = (event) => {
 export default function FarmCalendar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(new Date(`${farmToday()}T12:00:00`));
   const [events, setEvents] = useState([]);
   const [greenhouses, setGreenhouses] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editEvent, setEditEvent] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
+  const [detailEvent,setDetailEvent] = useState(null);
   const [form, setForm] = useState(defaultForm);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -96,24 +99,13 @@ export default function FarmCalendar() {
 
   useEffect(() => { load(); }, []);
 
-  useEffect(() => {
-    const eventId = new URLSearchParams(location.search).get("event");
-    if (!eventId || events.length === 0 || showModal) return;
-
-    const event = events.find((item) => item.id === eventId);
-    if (!event) return;
-
-    setEditEvent(event);
-    setError("");
-    setForm({ ...defaultForm, ...event, greenhouse_id: event.greenhouse_id || "" });
-    const selected = parseEventDate(event.date);
-    if (selected) {
-      setSelectedDay(selected);
-      setCurrentDate(selected);
-    }
-    setShowModal(true);
-    navigate(createPageUrl("FarmCalendar"), { replace: true });
-  }, [events, location.search, navigate, showModal]);
+  useEffect(()=>{
+    const id=new URLSearchParams(location.search).get('event');
+    const event=id&&events.find(item=>item.id===id);
+    if(!event)return;
+    setDetailEvent(event);
+    navigate(createPageUrl('FarmCalendar'),{replace:true});
+  },[events,location.search,navigate]);
 
   const ghMap = Object.fromEntries(greenhouses.map(g => [g.id, g]));
 
@@ -136,7 +128,7 @@ export default function FarmCalendar() {
   const openAdd = (day = null) => {
     setEditEvent(null);
     setError("");
-    setForm({ ...defaultForm, date: day ? format(day, "yyyy-MM-dd") : "" });
+    setForm({ ...defaultForm, date: day ? format(day, "yyyy-MM-dd") : farmToday() });
     setShowModal(true);
   };
 
@@ -195,11 +187,11 @@ export default function FarmCalendar() {
         subtitle={format(currentDate, "MMMM yyyy")}
         actions={
           <div className="flex items-center gap-2">
-            <button onClick={() => setCurrentDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1))} className="p-1.5 rounded-lg border border-border hover:bg-muted transition-colors">
+            <button aria-label="Previous month" onClick={() => setCurrentDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1))} className="p-1.5 rounded-lg border border-border hover:bg-muted transition-colors">
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <button onClick={() => setCurrentDate(new Date())} className="px-3 py-1.5 text-xs rounded-lg border border-border hover:bg-muted transition-colors font-medium">Today</button>
-            <button onClick={() => setCurrentDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1))} className="p-1.5 rounded-lg border border-border hover:bg-muted transition-colors">
+            <button onClick={() => setCurrentDate(new Date(`${farmToday()}T12:00:00`))} className="px-3 py-1.5 text-xs rounded-lg border border-border hover:bg-muted transition-colors font-medium">Today</button>
+            <button aria-label="Next month" onClick={() => setCurrentDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1))} className="p-1.5 rounded-lg border border-border hover:bg-muted transition-colors">
               <ChevronRight className="w-4 h-4" />
             </button>
             <Button size="sm" onClick={() => openAdd()} className="gap-1.5 ml-2">
@@ -236,7 +228,7 @@ export default function FarmCalendar() {
               const dayEvents = getEventsForDay(day);
               const inMonth = isSameMonth(day, currentDate);
               const isSelected = selectedDay && isSameDay(day, selectedDay);
-              const todayDay = isToday(day);
+              const todayDay = format(day,"yyyy-MM-dd") === farmToday();
               return (
                 <div
                   key={idx}
@@ -248,24 +240,24 @@ export default function FarmCalendar() {
                     !isSelected && "hover:bg-muted/40"
                   )}
                 >
-                  <div className={cn(
-                    "w-6 h-6 flex items-center justify-center text-xs font-semibold rounded-full mb-1",
+                  <button type="button" aria-label={format(day, 'EEEE d MMMM yyyy')} aria-current={todayDay ? 'date' : undefined} aria-pressed={Boolean(isSelected)} onClick={event=>{event.stopPropagation();setSelectedDay(isSelected ? null : day);}} className={cn(
+                    "w-9 h-9 flex items-center justify-center text-xs font-semibold rounded-full mb-1",
                     todayDay ? "bg-primary text-primary-foreground" : "text-foreground"
                   )}>
                     {format(day, "d")}
-                  </div>
+                  </button>
                   <div className="space-y-0.5">
                     {dayEvents.slice(0, 2).map(ev => (
-                      <div
+                      <button type="button" aria-label={`Open ${ev.title}`}
                         key={ev.id}
-                        onClick={e => { e.stopPropagation(); openEdit(ev); }}
-                        className={cn("text-[10px] px-1.5 py-0.5 rounded border truncate cursor-pointer hover:opacity-80", EVENT_COLORS[ev.event_type] || EVENT_COLORS.other)}
+                        onClick={e => { e.stopPropagation(); setDetailEvent(ev); }}
+                        className={cn("text-[max(0.625rem,var(--reading-font-min,0rem))] px-1.5 py-0.5 rounded border truncate cursor-pointer hover:opacity-80", EVENT_COLORS[ev.event_type] || EVENT_COLORS.other)}
                       >
                         {ev.title}
-                      </div>
+                      </button>
                     ))}
                     {dayEvents.length > 2 && (
-                      <div className="text-[10px] text-muted-foreground px-1">+{dayEvents.length - 2} more</div>
+                      <div className="text-[max(0.625rem,var(--reading-font-min,0rem))] text-muted-foreground px-1">+{dayEvents.length - 2} more</div>
                     )}
                   </div>
                 </div>
@@ -289,7 +281,7 @@ export default function FarmCalendar() {
               ) : (
                 <div className="space-y-2 overflow-y-auto">
                   {selectedDayEvents.map(ev => (
-                    <div key={ev.id} className={cn("p-3 rounded-lg border text-xs", EVENT_COLORS[ev.event_type] || EVENT_COLORS.other)}>
+                    <div tabIndex={0} onClick={e=>{if(!e.target.closest('button,a,input,select,textarea,summary,[role=menuitem],[role=checkbox]'))setDetailEvent(ev);}} onKeyDown={e=>{if(e.target===e.currentTarget&&['Enter',' '].includes(e.key)){e.preventDefault();setDetailEvent(ev);}}} key={ev.id} className={cn("p-3 rounded-lg border text-xs", EVENT_COLORS[ev.event_type] || EVENT_COLORS.other)}>
                       <div className="font-semibold mb-0.5">{ev.title}</div>
                       <div className="capitalize opacity-80">{ev.event_type}{ev.greenhouse_id && ` · ${ghMap[ev.greenhouse_id]?.code}`}</div>
                       <div className="mt-1 opacity-70">{formatEventRange(ev)}</div>
@@ -315,7 +307,8 @@ export default function FarmCalendar() {
         </div>
       </div>
 
-      <Modal open={showModal} onClose={() => setShowModal(false)} title={editEvent ? "Edit Event" : "Add Calendar Event"}>
+      <Modal open={Boolean(detailEvent)} onClose={()=>setDetailEvent(null)} title="Calendar event details">{detailEvent&&<><RecordInfo fields={[{label:'Event',value:detailEvent.title},{label:'Date',value:formatEventRange(detailEvent)},{label:'Type',value:detailEvent.event_type},{label:'Greenhouse',value:ghMap[detailEvent.greenhouse_id]?.code},{label:'Description',value:detailEvent.description}]} /><div className="record-info-actions"><Button onClick={()=>{const event=detailEvent;setDetailEvent(null);requestAnimationFrame(()=>openEdit(event));}}>Edit</Button></div></>}</Modal>
+      <Modal formValue={form} open={showModal} onClose={() => setShowModal(false)} title={editEvent ? "Edit Event" : "Add Calendar Event"}>
         <div className="space-y-4">
           <FormField label="Title" required>
             <Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Event title" />

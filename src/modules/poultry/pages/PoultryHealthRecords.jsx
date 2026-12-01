@@ -50,7 +50,7 @@ export default function PoultryHealthRecords() {
 
     return [
       { title: "Health Logs", value: records.length, subtitle: "Issues, vaccines, and treatment entries", icon: HeartPulse, color: "primary" },
-      { title: "Affected Birds", value: affectedBirds.toLocaleString(), subtitle: "Count captured in health reports", icon: HeartPulse, color: "danger" },
+      { title: "Birds recorded in health events", value: affectedBirds.toLocaleString(), subtitle: "Count captured in health reports", icon: HeartPulse, color: "danger" },
       { title: "Vaccination Events", value: vaccinationEvents, subtitle: "Records with vaccine details", icon: HeartPulse, color: "success" },
       { title: "Medication Events", value: medicationEvents, subtitle: "Treatment entries with medication", icon: HeartPulse, color: "warning" },
     ];

@@ -1,3 +1,6 @@
+import RecordInfo from '@/components/shared/RecordInfo';
+import StockWorkspace from '@/components/workspaces/StockWorkspace';
+import { farmToday } from "@/lib/farmDate.js";
 import { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -5,14 +8,12 @@ import { useCurrency } from "@/components/shared/CurrencyProvider.jsx";
 import PageHeader from "@/components/shared/PageHeader";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
-import EmptyState from "@/components/shared/EmptyState";
 import DeleteConfirmDialog from "@/components/shared/DeleteConfirmDialog.jsx";
 import ErrorBanner from "@/components/shared/ErrorBanner.jsx";
-import RecordActions from "@/components/shared/RecordActions.jsx";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Package, AlertTriangle, TrendingDown, ImageIcon } from "lucide-react";
+import { Plus, ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/lib/errors.js";
 import { createPageUrl } from "@/utils";
@@ -26,7 +27,7 @@ const getDefaultForm = () => ({
   reorder_level: "",
   unit_cost: "",
   supplier: "",
-  purchase_date: new Date().toISOString().slice(0, 10),
+  purchase_date: farmToday(),
   greenhouse_id: "",
   notes: "",
   image_url: "",
@@ -44,7 +45,7 @@ const formatDate = (value) => {
 function StockAdjustModal({ item, onClose, onDone }) {
   const [mode, setMode] = useState("add"); // "add" | "remove"
   const [qty, setQty] = useState("");
-  const [purchaseDate, setPurchaseDate] = useState(new Date().toISOString().slice(0, 10));
+  const [purchaseDate, setPurchaseDate] = useState(farmToday());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -121,10 +122,10 @@ export default function Inventory() {
   const [greenhouses, setGreenhouses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [detailItem,setDetailItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState(getDefaultForm);
   const [saving, setSaving] = useState(false);
-  const [catFilter, setCatFilter] = useState("all");
   const [adjustItem, setAdjustItem] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
   const [uploadingImg, setUploadingImg] = useState(false);
@@ -153,25 +154,12 @@ export default function Inventory() {
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
-    const itemId = new URLSearchParams(location.search).get("item");
-    if (!itemId || items.length === 0 || showModal) return;
-
-    const item = items.find((current) => current.id === itemId);
-    if (!item) return;
-
-    setError("");
-    setEditItem(item);
-    setForm({
-      ...getDefaultForm(),
-      ...item,
-      quantity_in_stock: item.quantity_in_stock ?? "",
-      reorder_level: item.reorder_level ?? "",
-      unit_cost: item.unit_cost ?? "",
-      purchase_date: item.purchase_date || "",
-    });
-    setShowModal(true);
-    navigate(createPageUrl("Inventory"), { replace: true });
-  }, [items, location.search, navigate, showModal]);
+    const id = new URLSearchParams(location.search).get('item');
+    const item = id && items.find(row=>row.id===id);
+    if(!item)return;
+    setDetailItem(item);
+    navigate(createPageUrl('Inventory'),{replace:true});
+  },[items,location.search,navigate]);
 
   const openAdd = () => { setError(""); setEditItem(null); setForm(getDefaultForm()); setShowModal(true); };
   const openEdit = (item) => {
@@ -248,12 +236,11 @@ export default function Inventory() {
     }
   };
 
-  const filtered = catFilter === "all" ? items : items.filter(i => i.category === catFilter);
   const lowStock = items.filter(i => i.reorder_level != null && i.quantity_in_stock <= i.reorder_level);
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Inventory"
         subtitle={`${items.length} items · ${lowStock.length} low stock alerts`}
         actions={
@@ -265,88 +252,7 @@ export default function Inventory() {
 
       <ErrorBanner message={loadError} onRetry={load} />
 
-      {lowStock.length > 0 && (
-        <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-warning mt-0.5 flex-shrink-0" />
-          <div>
-            <div className="text-sm font-semibold text-warning">Low Stock Alert</div>
-            <div className="text-xs text-muted-foreground mt-0.5">
-              {lowStock.map(i => `${i.name} (${i.quantity_in_stock} ${i.unit})`).join(" · ")}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Category filter */}
-      <div className="flex gap-2 flex-wrap">
-        {["all", ...CATS].map(c => (
-          <button key={c} onClick={() => setCatFilter(c)}
-            className={cn("px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all capitalize",
-              catFilter === c ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:border-primary/40"
-            )}>
-            {c === "all" ? "All" : c.replace(/_/g, " ")}
-          </button>
-        ))}
-      </div>
-
-      {/* Item Cards */}
-      {!loading && filtered.length === 0 ? (
-        <EmptyState icon={Package} title="No inventory items" description="Track your farm supplies and materials." action={<Button onClick={openAdd}><Plus className="w-4 h-4 mr-1" />Add Item</Button>} />
-      ) : loading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {Array.from({ length: 10 }).map((_, i) => <div key={i} className="h-48 bg-muted animate-pulse rounded-2xl" />)}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {filtered.map(item => {
-            const isLow = item.reorder_level != null && item.quantity_in_stock <= item.reorder_level;
-            const totalVal = (item.unit_cost || 0) * (item.quantity_in_stock || 0);
-            return (
-              <div key={item.id} className={cn("bg-card rounded-2xl border overflow-hidden shadow-sm hover:shadow-md transition-shadow", isLow ? "border-orange-300" : "border-border")}>
-                {/* Image */}
-                <div className="h-40 bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center overflow-hidden relative p-2">
-                  {item.image_url ? (
-                    <img src={item.image_url} alt={item.name} className="w-full h-full object-contain" />
-                  ) : (
-                    <Package className="w-10 h-10 text-muted-foreground/30" />
-                  )}
-                  {isLow && (
-                    <div className="absolute top-2 right-2 bg-orange-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
-                      <TrendingDown className="w-2.5 h-2.5" /> Low
-                    </div>
-                  )}
-                </div>
-                <div className="p-3">
-                  <div className="font-bold text-sm text-foreground truncate">{item.name}</div>
-                  <div className="text-xs text-muted-foreground capitalize mb-2">{item.category?.replace(/_/g, " ")}</div>
-                  <div className={cn("text-lg font-bold", isLow ? "text-orange-600" : "text-foreground")}>
-                    {item.quantity_in_stock?.toLocaleString()} <span className="text-xs font-normal text-muted-foreground">{item.unit}</span>
-                  </div>
-                  {totalVal > 0 && <div className="text-xs text-muted-foreground">Value: {fmt(totalVal)}</div>}
-                  {item.purchase_date && <div className="text-xs text-muted-foreground">Purchased: {formatDate(item.purchase_date)}</div>}
-                  {item.supplier && <div className="text-xs text-muted-foreground truncate">{item.supplier}</div>}
-
-                  {/* Quick stock adjust */}
-                  <button
-                    onClick={() => setAdjustItem(item)}
-                    className="mt-2 w-full text-xs font-semibold py-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-                  >
-                    ± Adjust Stock
-                  </button>
-
-                  <div className="mt-1.5 flex justify-end">
-                    <RecordActions
-                      onEdit={() => openEdit(item)}
-                      onDelete={() => setDeleteItem(item)}
-                      ariaLabel={`Actions for ${item.name}`}
-                    />
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <StockWorkspace items={items} loading={loading} error={loadError} onInspect={setDetailItem} onEdit={openEdit} onAdjust={setAdjustItem} onDelete={setDeleteItem} />
 
       {/* Stock Adjust Modal */}
       {adjustItem && (
@@ -358,7 +264,14 @@ export default function Inventory() {
       )}
 
       {/* Add/Edit Modal */}
-      <Modal open={showModal} onClose={() => setShowModal(false)} title={editItem ? "Edit Item" : "Add Inventory Item"}>
+      <Modal open={Boolean(detailItem)} onClose={()=>setDetailItem(null)} title="Inventory item details">
+        {detailItem&&<><RecordInfo fields={[
+          {label:'Item',value:detailItem.name},{label:'Category',value:detailItem.category},{label:'Stock',value:detailItem.quantity_in_stock!=null?`${detailItem.quantity_in_stock} ${detailItem.unit||''}`:null},
+          {label:'Reorder level',value:detailItem.reorder_level},{label:'Supplier',value:detailItem.supplier},{label:'Unit cost',value:detailItem.unit_cost!=null?fmt(detailItem.unit_cost):null},{label:'Purchase date',value:detailItem.purchase_date},{label:'Notes',value:detailItem.notes}
+        ]} /><div className="record-info-actions"><Button onClick={()=>{const row=detailItem;setDetailItem(null);requestAnimationFrame(()=>openEdit(row));}}>Edit</Button></div></>}
+      </Modal>
+
+      <Modal formValue={form} open={showModal} onClose={() => setShowModal(false)} title={editItem ? "Edit Item" : "Add Inventory Item"}>
         <div className="space-y-4">
           {/* Image upload */}
           <FormField label="Item Image">

@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { AlertCircle, Info, Bell, X, TrendingDown, Package, Bug, Zap } from "lucide-react";
+import { AlertCircle, Bell, X, TrendingDown, Package, Bug, Zap } from "lucide-react";
+import { Link } from "react-router-dom";
+import { farmDateLabel } from "@/lib/farmDate.js";
 import { cn } from "@/lib/utils";
 import { getIncidentTitle, getIncidentTypeLabel, isIncidentActive } from "@/lib/incidents.js";
 
@@ -9,40 +11,26 @@ function generateAlerts(harvests, incidents, expenses, inventoryItems = [], gree
   const days30 = 30 * 24 * 60 * 60 * 1000;
   const days7 = 7 * 24 * 60 * 60 * 1000;
 
-  // ─── CRITICAL: open high/critical incidents ───────────────────────────────
-  incidents
-    .filter(i => isIncidentActive(i.status) && (i.severity === "critical" || i.severity === "high"))
-    .slice(0, 3)
-    .forEach(inc => {
-      const typeLabel = getIncidentTypeLabel(inc.incident_type).toLowerCase();
-      alerts.push({
-        id: `inc-crit-${inc.id}`,
-        priority: "critical",
-        category: "incident",
-        message: `CRITICAL incident: ${getIncidentTitle(inc)} (${typeLabel}, ${inc.severity}) — greenhouse requires immediate attention`,
-        icon: inc.incident_type === "pest" || inc.incident_type === "disease" ? Bug : AlertCircle,
-      });
+  // Preserve the recorded severity and include every unresolved incident once.
+  incidents.filter(i => isIncidentActive(i.status)).forEach(inc => {
+    const severity = String(inc.severity || "").trim().toLowerCase();
+    const houseIds = new Set([inc.greenhouse_id, ...(inc.greenhouse_ids || [])]);
+    const houses = greenhouses.filter(h => houseIds.has(h.id)).map(h => h.code).join(", ");
+    alerts.push({
+      id: `incident-${inc.id}`,
+      priority: ["critical", "high", "medium", "low"].includes(severity) ? severity : "info",
+      label: severity || "Severity not recorded",
+      category: "incident",
+      message: getIncidentTitle(inc),
+      detail: [houses || "Unassigned greenhouse", getIncidentTypeLabel(inc.incident_type), inc.date && farmDateLabel(inc.date)].filter(Boolean).join(" · "),
+      href: `/Incidents?incident=${encodeURIComponent(inc.id)}`,
+      icon: inc.incident_type === "pest" || inc.incident_type === "disease" ? Bug : AlertCircle,
     });
-
-  // ─── HIGH: open medium incidents ─────────────────────────────────────────
-  incidents
-    .filter(i => isIncidentActive(i.status) && i.severity === "medium")
-    .slice(0, 2)
-    .forEach(inc => {
-      const typeLabel = getIncidentTypeLabel(inc.incident_type).toLowerCase();
-      alerts.push({
-        id: `inc-med-${inc.id}`,
-        priority: "high",
-        category: "incident",
-        message: `Active incident: ${getIncidentTitle(inc)} (${typeLabel}) — not yet resolved`,
-        icon: inc.incident_type === "pest" || inc.incident_type === "disease" ? Bug : AlertCircle,
-      });
-    });
+  });
 
   // ─── CRITICAL: inventory below reorder level ──────────────────────────────
   inventoryItems
     .filter(item => item.reorder_level != null && item.quantity_in_stock <= item.reorder_level)
-    .slice(0, 3)
     .forEach(item => {
       const criticallyLow = item.quantity_in_stock === 0 || item.quantity_in_stock <= item.reorder_level * 0.5;
       alerts.push({
@@ -117,20 +105,8 @@ function generateAlerts(harvests, incidents, expenses, inventoryItems = [], gree
     }
   }
 
-  // ─── INFO: all good ───────────────────────────────────────────────────────
-  if (alerts.length === 0) {
-    alerts.push({
-      id: "all-good",
-      priority: "info",
-      category: "info",
-      message: "All systems nominal — no active alerts. Farm operations running smoothly.",
-      icon: Info,
-    });
-  }
-
-  // Sort: critical > high > medium > info
-  const order = { critical: 0, high: 1, medium: 2, info: 3 };
-  return alerts.sort((a, b) => order[a.priority] - order[b.priority]).slice(0, 8);
+  const order = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
+  return alerts.sort((a, b) => order[a.priority] - order[b.priority]);
 }
 
 const PRIORITY_CONFIG = {
@@ -142,10 +118,10 @@ const PRIORITY_CONFIG = {
     label: "CRITICAL",
   },
   high: {
-    container: "bg-orange-400/10 border-orange-300/25",
-    badge: "bg-orange-400/14 text-orange-200 border border-orange-300/30",
-    icon: "text-orange-300",
-    dot: "bg-orange-500",
+    container: "bg-danger/10 border-danger/25",
+    badge: "bg-danger/10 text-danger",
+    icon: "text-danger",
+    dot: "bg-red-600",
     label: "HIGH",
   },
   medium: {
@@ -155,10 +131,16 @@ const PRIORITY_CONFIG = {
     dot: "bg-yellow-500",
     label: "MEDIUM",
   },
+  low: {
+    container: "bg-primary/5 border-primary/25",
+    badge: "bg-primary text-primary-foreground",
+    icon: "text-primary",
+    label: "LOW",
+  },
   info: {
     container: "bg-sky-400/10 border-sky-300/25",
-    badge: "bg-sky-400/14 text-sky-200 border border-sky-300/30",
-    icon: "text-sky-300",
+    badge: "bg-sky-400/14 text-sky-700 dark:text-sky-200 border border-sky-300/30",
+    icon: "text-sky-700 dark:text-sky-300",
     dot: "bg-blue-400",
     label: "INFO",
   },
@@ -172,7 +154,9 @@ export default function AlertsBanner({
   greenhouses = [],
   cycles = [],
   includeFinanceAlerts = true,
+  children,
 }) {
+  const [expanded, setExpanded] = useState(false);
   const [dismissed, setDismissed] = useState(new Set());
   const allAlerts = generateAlerts(harvests, incidents, expenses, inventoryItems, greenhouses, cycles, includeFinanceAlerts);
   const alerts = allAlerts.filter(a => !dismissed.has(a.id));
@@ -180,38 +164,40 @@ export default function AlertsBanner({
   const criticalCount = alerts.filter(a => a.priority === "critical").length;
   const highCount = alerts.filter(a => a.priority === "high").length;
 
-  if (alerts.length === 0) return null;
 
   return (
-    <div className="console-glass bg-card/85 border rounded-2xl overflow-hidden">
+    <section aria-label="Needs attention" className="console-glass bg-card/85 border rounded-xl overflow-hidden">
       {/* Banner header */}
-      <div className="flex items-center gap-3 px-5 py-3 border-b border-border/70 bg-muted/30">
+      <div className="flex flex-wrap items-center gap-3 px-5 py-3 border-b border-border/70 bg-muted/30">
         <Bell className="w-4 h-4 text-muted-foreground" />
-        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide flex-1">Smart Alerts</span>
+        <span className="text-xs font-bold text-muted-foreground uppercase tracking-wide flex-1">Needs attention</span>
         {criticalCount > 0 && (
-          <span className="text-[10px] font-bold bg-red-500 text-white px-2 py-0.5 rounded-full">{criticalCount} CRITICAL</span>
+          <span className="text-[max(0.625rem,var(--reading-font-min,0rem))] font-bold bg-danger/10 text-danger px-2 py-0.5 rounded-full">{criticalCount} CRITICAL</span>
         )}
         {highCount > 0 && (
-          <span className="text-[10px] font-bold bg-orange-400 text-white px-2 py-0.5 rounded-full">{highCount} HIGH</span>
+          <span className="text-[max(0.625rem,var(--reading-font-min,0rem))] font-bold bg-danger/10 text-danger px-2 py-0.5 rounded-full">{highCount} HIGH</span>
         )}
-        <span className="text-xs text-muted-foreground">{alerts.length} active</span>
+        <span className="text-xs text-muted-foreground">{alerts.length} alerts{dismissed.size > 0 ? ` · ${dismissed.size} hidden this visit` : ""}</span>
       </div>
 
+      {alerts.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">{dismissed.size ? "All alerts hidden for this visit. Records remain unresolved." : "No alerts in the loaded records."}</p>}
       {/* Alert list */}
       <div className="divide-y divide-border/50">
-        {alerts.map(alert => {
+        {(expanded ? alerts : alerts.slice(0, 2)).map(alert => {
           const cfg = PRIORITY_CONFIG[alert.priority] || PRIORITY_CONFIG.info;
           const Icon = alert.icon;
           return (
             <div
               key={alert.id}
+              data-alert-id={alert.id}
               className={cn("flex items-start gap-3 px-5 py-3 border-l-4 transition-colors hover:bg-muted/20", cfg.container)}
               style={{
                 borderLeftColor: {
-                  critical: "#ef4444",
-                  high: "#f97316",
-                  medium: "#eab308",
-                  info: "#60a5fa",
+                  critical: "#efa8af",
+                  high: "#efa8af",
+                  medium: "#ecd68b",
+                  info: "#aec7ef",
+                  low: "#aec7ef",
                 }[alert.priority]
               }}
             >
@@ -220,14 +206,17 @@ export default function AlertsBanner({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", cfg.badge)}>
-                    {cfg.label}
+                  <span className={cn("text-[max(0.625rem,var(--reading-font-min,0rem))] font-bold px-1.5 py-0.5 rounded", cfg.badge)}>
+                    {alert.label || cfg.label}
                   </span>
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wide">{alert.category}</span>
+                  <span className="text-[max(0.625rem,var(--reading-font-min,0rem))] text-muted-foreground uppercase tracking-wide">{alert.category}</span>
                 </div>
-                <p className="text-xs text-foreground font-medium mt-0.5 leading-snug">{alert.message}</p>
+                <p className="text-sm text-foreground font-semibold mt-1 leading-snug">{alert.message}</p>
+                {alert.detail && <p className="text-xs text-muted-foreground mt-1">{alert.detail}</p>}
+                <Link className="inline-block mt-2 text-sm font-semibold text-primary underline underline-offset-2" to={alert.href || ({ inventory: "/Inventory", performance: "/Harvests", finance: "/Expenses" }[alert.category] || "/Incidents")}> {alert.category === "incident" ? "View incident" : "View records"}</Link>
               </div>
               <button
+                aria-label={`Dismiss ${alert.category} alert`}
                 onClick={() => setDismissed(d => new Set([...d, alert.id]))}
                 className="text-muted-foreground hover:text-foreground transition-colors flex-shrink-0 mt-0.5"
               >
@@ -237,6 +226,8 @@ export default function AlertsBanner({
           );
         })}
       </div>
-    </div>
+      {alerts.length > 2 && <button aria-expanded={expanded} className="w-full text-left px-5 py-3 border-t text-sm font-medium text-primary" onClick={()=>setExpanded(v=>!v)}>{expanded ? "Show fewer alerts" : `Show all ${alerts.length} alerts`}</button>}
+      {children}
+    </section>
   );
 }

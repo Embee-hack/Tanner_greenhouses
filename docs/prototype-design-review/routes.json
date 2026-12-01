@@ -1,0 +1,1793 @@
+{
+  "report": [
+    {
+      "path": "/GreenhouseDailyLogs",
+      "width": 390,
+      "headings": [
+        "Greenhouse Daily Logs",
+        "Today's house coverage · 2/2 active houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/CropCycles",
+      "width": 390,
+      "headings": [
+        "Crop Cycles"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Harvests",
+      "width": 390,
+      "headings": [
+        "Harvest & Sales Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Inventory",
+      "width": 390,
+      "headings": [
+        "Inventory"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryBatches",
+      "width": 390,
+      "headings": [
+        "Nursery Batches"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryDailyLogs",
+      "width": 390,
+      "headings": [
+        "Nursery Daily Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Incidents",
+      "width": 390,
+      "headings": [
+        "Incident Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Treatments",
+      "width": 390,
+      "headings": [
+        "Response Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Sales",
+      "width": 390,
+      "headings": [
+        "Sales Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Expenses",
+      "width": 390,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Workers",
+      "width": 390,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerAttendance",
+      "width": 390,
+      "headings": [
+        "Attendance Sheet"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerGrievances",
+      "width": 390,
+      "headings": [
+        "Grievance Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/FarmCalendar",
+      "width": 390,
+      "headings": [
+        "Farm Calendar"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Compare",
+      "width": 390,
+      "headings": [
+        "Greenhouse Comparison"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/UserManagement",
+      "width": 390,
+      "headings": [
+        "User Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Settings",
+      "width": 390,
+      "headings": [
+        "Workspace Settings"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDetail?id=gh1",
+      "width": 390,
+      "headings": [
+        "East house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/ActivityLog",
+      "width": 390,
+      "headings": [
+        "Activity log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Debts",
+      "width": 390,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/houses",
+      "width": 390,
+      "headings": [
+        "Poultry Houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/daily-logs",
+      "width": 390,
+      "headings": [
+        "Daily Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/feed-records",
+      "width": 390,
+      "headings": [
+        "Feed Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/health-records",
+      "width": 390,
+      "headings": [
+        "Health Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/workers",
+      "width": 390,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/sales",
+      "width": 390,
+      "headings": [
+        "Sales"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/expenses",
+      "width": 390,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/analytics",
+      "width": 390,
+      "headings": [
+        "Poultry analytics",
+        "Revenue by Flock",
+        "Expenses by Flock",
+        "Profit Estimate by Flock",
+        "Flock Analytics Table"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/debts",
+      "width": 390,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/pens",
+      "width": 390,
+      "headings": [
+        "Pens"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/breeding",
+      "width": 390,
+      "headings": [
+        "Breeding"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/health-records",
+      "width": 390,
+      "headings": [
+        "Health Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/weight-logs",
+      "width": 390,
+      "headings": [
+        "Weight Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/feed-records",
+      "width": 390,
+      "headings": [
+        "Feed Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/workers",
+      "width": 390,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/sales",
+      "width": 390,
+      "headings": [
+        "Sales"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/expenses",
+      "width": 390,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/analytics",
+      "width": 390,
+      "headings": [
+        "Goat farm analytics",
+        "Herd Count by Sex",
+        "Herd Count by Status",
+        "Births by Month",
+        "Weight Trend",
+        "Sales Trend",
+        "Expense Summary"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/debts",
+      "width": 390,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDailyLogs",
+      "width": 768,
+      "headings": [
+        "Greenhouse Daily Logs",
+        "Today's house coverage · 2/2 active houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/CropCycles",
+      "width": 768,
+      "headings": [
+        "Crop Cycles"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Harvests",
+      "width": 768,
+      "headings": [
+        "Harvest & Sales Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Inventory",
+      "width": 768,
+      "headings": [
+        "Inventory"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryBatches",
+      "width": 768,
+      "headings": [
+        "Nursery Batches"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryDailyLogs",
+      "width": 768,
+      "headings": [
+        "Nursery Daily Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Incidents",
+      "width": 768,
+      "headings": [
+        "Incident Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Treatments",
+      "width": 768,
+      "headings": [
+        "Response Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Sales",
+      "width": 768,
+      "headings": [
+        "Sales Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Expenses",
+      "width": 768,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Workers",
+      "width": 768,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerAttendance",
+      "width": 768,
+      "headings": [
+        "Attendance Sheet"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerGrievances",
+      "width": 768,
+      "headings": [
+        "Grievance Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/FarmCalendar",
+      "width": 768,
+      "headings": [
+        "Farm Calendar"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Compare",
+      "width": 768,
+      "headings": [
+        "Greenhouse Comparison"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/UserManagement",
+      "width": 768,
+      "headings": [
+        "User Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Settings",
+      "width": 768,
+      "headings": [
+        "Workspace Settings"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDetail?id=gh1",
+      "width": 768,
+      "headings": [
+        "East house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/ActivityLog",
+      "width": 768,
+      "headings": [
+        "Activity log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Debts",
+      "width": 768,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/houses",
+      "width": 768,
+      "headings": [
+        "Poultry Houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/daily-logs",
+      "width": 768,
+      "headings": [
+        "Daily Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/feed-records",
+      "width": 768,
+      "headings": [
+        "Feed Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/health-records",
+      "width": 768,
+      "headings": [
+        "Health Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/workers",
+      "width": 768,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/sales",
+      "width": 768,
+      "headings": [
+        "Sales"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/expenses",
+      "width": 768,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/analytics",
+      "width": 768,
+      "headings": [
+        "Poultry analytics",
+        "Revenue by Flock",
+        "Expenses by Flock",
+        "Profit Estimate by Flock",
+        "Flock Analytics Table"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/debts",
+      "width": 768,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/pens",
+      "width": 768,
+      "headings": [
+        "Pens"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/breeding",
+      "width": 768,
+      "headings": [
+        "Breeding"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/health-records",
+      "width": 768,
+      "headings": [
+        "Health Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/weight-logs",
+      "width": 768,
+      "headings": [
+        "Weight Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/feed-records",
+      "width": 768,
+      "headings": [
+        "Feed Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/workers",
+      "width": 768,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/sales",
+      "width": 768,
+      "headings": [
+        "Sales"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/expenses",
+      "width": 768,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/analytics",
+      "width": 768,
+      "headings": [
+        "Goat farm analytics",
+        "Herd Count by Sex",
+        "Herd Count by Status",
+        "Births by Month",
+        "Weight Trend",
+        "Sales Trend",
+        "Expense Summary"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/debts",
+      "width": 768,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDailyLogs",
+      "width": 1366,
+      "headings": [
+        "Greenhouse Daily Logs",
+        "Today's house coverage · 2/2 active houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/CropCycles",
+      "width": 1366,
+      "headings": [
+        "Crop Cycles"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Harvests",
+      "width": 1366,
+      "headings": [
+        "Harvest & Sales Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Inventory",
+      "width": 1366,
+      "headings": [
+        "Inventory"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryBatches",
+      "width": 1366,
+      "headings": [
+        "Nursery Batches"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryDailyLogs",
+      "width": 1366,
+      "headings": [
+        "Nursery Daily Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Incidents",
+      "width": 1366,
+      "headings": [
+        "Incident Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Treatments",
+      "width": 1366,
+      "headings": [
+        "Response Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Sales",
+      "width": 1366,
+      "headings": [
+        "Sales Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Expenses",
+      "width": 1366,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Workers",
+      "width": 1366,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerAttendance",
+      "width": 1366,
+      "headings": [
+        "Attendance Sheet"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerGrievances",
+      "width": 1366,
+      "headings": [
+        "Grievance Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/FarmCalendar",
+      "width": 1366,
+      "headings": [
+        "Farm Calendar"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Compare",
+      "width": 1366,
+      "headings": [
+        "Greenhouse Comparison"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/UserManagement",
+      "width": 1366,
+      "headings": [
+        "User Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Settings",
+      "width": 1366,
+      "headings": [
+        "Workspace Settings"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDetail?id=gh1",
+      "width": 1366,
+      "headings": [
+        "East house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/ActivityLog",
+      "width": 1366,
+      "headings": [
+        "Activity log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Debts",
+      "width": 1366,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/houses",
+      "width": 1366,
+      "headings": [
+        "Poultry Houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/daily-logs",
+      "width": 1366,
+      "headings": [
+        "Daily Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/feed-records",
+      "width": 1366,
+      "headings": [
+        "Feed Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/health-records",
+      "width": 1366,
+      "headings": [
+        "Health Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/workers",
+      "width": 1366,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/sales",
+      "width": 1366,
+      "headings": [
+        "Sales"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/expenses",
+      "width": 1366,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/analytics",
+      "width": 1366,
+      "headings": [
+        "Poultry analytics",
+        "Revenue by Flock",
+        "Expenses by Flock",
+        "Profit Estimate by Flock",
+        "Flock Analytics Table"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/debts",
+      "width": 1366,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/pens",
+      "width": 1366,
+      "headings": [
+        "Pens"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/breeding",
+      "width": 1366,
+      "headings": [
+        "Breeding"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/health-records",
+      "width": 1366,
+      "headings": [
+        "Health Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/weight-logs",
+      "width": 1366,
+      "headings": [
+        "Weight Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/feed-records",
+      "width": 1366,
+      "headings": [
+        "Feed Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/workers",
+      "width": 1366,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/sales",
+      "width": 1366,
+      "headings": [
+        "Sales"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/expenses",
+      "width": 1366,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/analytics",
+      "width": 1366,
+      "headings": [
+        "Goat farm analytics",
+        "Herd Count by Sex",
+        "Herd Count by Status",
+        "Births by Month",
+        "Weight Trend",
+        "Sales Trend",
+        "Expense Summary"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/debts",
+      "width": 1366,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDailyLogs",
+      "width": 1920,
+      "headings": [
+        "Greenhouse Daily Logs",
+        "Today's house coverage · 2/2 active houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/CropCycles",
+      "width": 1920,
+      "headings": [
+        "Crop Cycles"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Harvests",
+      "width": 1920,
+      "headings": [
+        "Harvest & Sales Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Inventory",
+      "width": 1920,
+      "headings": [
+        "Inventory"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryBatches",
+      "width": 1920,
+      "headings": [
+        "Nursery Batches"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryDailyLogs",
+      "width": 1920,
+      "headings": [
+        "Nursery Daily Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Incidents",
+      "width": 1920,
+      "headings": [
+        "Incident Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Treatments",
+      "width": 1920,
+      "headings": [
+        "Response Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Sales",
+      "width": 1920,
+      "headings": [
+        "Sales Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Expenses",
+      "width": 1920,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Workers",
+      "width": 1920,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerAttendance",
+      "width": 1920,
+      "headings": [
+        "Attendance Sheet"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerGrievances",
+      "width": 1920,
+      "headings": [
+        "Grievance Log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/FarmCalendar",
+      "width": 1920,
+      "headings": [
+        "Farm Calendar"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Compare",
+      "width": 1920,
+      "headings": [
+        "Greenhouse Comparison"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/UserManagement",
+      "width": 1920,
+      "headings": [
+        "User Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Settings",
+      "width": 1920,
+      "headings": [
+        "Workspace Settings"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDetail?id=gh1",
+      "width": 1920,
+      "headings": [
+        "East house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/ActivityLog",
+      "width": 1920,
+      "headings": [
+        "Activity log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Debts",
+      "width": 1920,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/houses",
+      "width": 1920,
+      "headings": [
+        "Poultry Houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/daily-logs",
+      "width": 1920,
+      "headings": [
+        "Daily Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/feed-records",
+      "width": 1920,
+      "headings": [
+        "Feed Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/health-records",
+      "width": 1920,
+      "headings": [
+        "Health Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/workers",
+      "width": 1920,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/sales",
+      "width": 1920,
+      "headings": [
+        "Sales"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/expenses",
+      "width": 1920,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/analytics",
+      "width": 1920,
+      "headings": [
+        "Poultry analytics",
+        "Revenue by Flock",
+        "Expenses by Flock",
+        "Profit Estimate by Flock",
+        "Flock Analytics Table"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/debts",
+      "width": 1920,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/pens",
+      "width": 1920,
+      "headings": [
+        "Pens"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/breeding",
+      "width": 1920,
+      "headings": [
+        "Breeding"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/health-records",
+      "width": 1920,
+      "headings": [
+        "Health Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/weight-logs",
+      "width": 1920,
+      "headings": [
+        "Weight Logs"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/feed-records",
+      "width": 1920,
+      "headings": [
+        "Feed Records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/workers",
+      "width": 1920,
+      "headings": [
+        "Workers"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/sales",
+      "width": 1920,
+      "headings": [
+        "Sales"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/expenses",
+      "width": 1920,
+      "headings": [
+        "Expenses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/analytics",
+      "width": 1920,
+      "headings": [
+        "Goat farm analytics",
+        "Herd Count by Sex",
+        "Herd Count by Status",
+        "Births by Month",
+        "Weight Trend",
+        "Sales Trend",
+        "Expense Summary"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/debts",
+      "width": 1920,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/modules",
+      "width": 390,
+      "headings": [
+        "Your farm, in focus.",
+        "Greenhouse",
+        "Poultry",
+        "Goat Farm",
+        "Start your daily round"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Dashboard",
+      "width": 390,
+      "headings": [
+        "Your farm. In full view.",
+        "Explore your greenhouses",
+        "GH-01"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats",
+      "width": 390,
+      "headings": [
+        "Goat farm overview",
+        "Meet your herd",
+        "GT-001",
+        "Herd Growth",
+        "Births by Month",
+        "Weight Trend",
+        "Sales and Expense Trend",
+        "Recent Health Alerts"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry",
+      "width": 390,
+      "headings": [
+        "Poultry overview",
+        "Your flocks, at a glance",
+        "FL-001",
+        "Egg Production Trend",
+        "Mortality Trend",
+        "Feed Consumption Trend",
+        "Revenue vs Expenses",
+        "Egg Output by Flock",
+        "Recent Health Alerts",
+        "Flock Performance Snapshot"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/registry",
+      "width": 390,
+      "headings": [
+        "Goat Registry"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/flocks",
+      "width": 390,
+      "headings": [
+        "Flocks"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Greenhouses",
+      "width": 390,
+      "headings": [
+        "Greenhouses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/modules",
+      "width": 768,
+      "headings": [
+        "Your farm, in focus.",
+        "Greenhouse",
+        "Poultry",
+        "Goat Farm",
+        "Start your daily round"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Dashboard",
+      "width": 768,
+      "headings": [
+        "Your farm. In full view.",
+        "Explore your greenhouses",
+        "GH-01"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats",
+      "width": 768,
+      "headings": [
+        "Goat farm overview",
+        "Meet your herd",
+        "GT-001",
+        "Herd Growth",
+        "Births by Month",
+        "Weight Trend",
+        "Sales and Expense Trend",
+        "Recent Health Alerts"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry",
+      "width": 768,
+      "headings": [
+        "Poultry overview",
+        "Your flocks, at a glance",
+        "FL-001",
+        "Egg Production Trend",
+        "Mortality Trend",
+        "Feed Consumption Trend",
+        "Revenue vs Expenses",
+        "Egg Output by Flock",
+        "Recent Health Alerts",
+        "Flock Performance Snapshot"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/registry",
+      "width": 768,
+      "headings": [
+        "Goat Registry"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/flocks",
+      "width": 768,
+      "headings": [
+        "Flocks"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Greenhouses",
+      "width": 768,
+      "headings": [
+        "Greenhouses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/modules",
+      "width": 1366,
+      "headings": [
+        "Your farm, in focus.",
+        "Greenhouse",
+        "Poultry",
+        "Goat Farm",
+        "Start your daily round"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Dashboard",
+      "width": 1366,
+      "headings": [
+        "Your farm. In full view.",
+        "Explore your greenhouses",
+        "GH-01"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats",
+      "width": 1366,
+      "headings": [
+        "Goat farm overview",
+        "Meet your herd",
+        "GT-001",
+        "Herd Growth",
+        "Births by Month",
+        "Weight Trend",
+        "Sales and Expense Trend",
+        "Recent Health Alerts"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry",
+      "width": 1366,
+      "headings": [
+        "Poultry overview",
+        "Your flocks, at a glance",
+        "FL-001",
+        "Egg Production Trend",
+        "Mortality Trend",
+        "Feed Consumption Trend",
+        "Revenue vs Expenses",
+        "Egg Output by Flock",
+        "Recent Health Alerts",
+        "Flock Performance Snapshot"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/registry",
+      "width": 1366,
+      "headings": [
+        "Goat Registry"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/flocks",
+      "width": 1366,
+      "headings": [
+        "Flocks"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Greenhouses",
+      "width": 1366,
+      "headings": [
+        "Greenhouses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/modules",
+      "width": 1920,
+      "headings": [
+        "Your farm, in focus.",
+        "Greenhouse",
+        "Poultry",
+        "Goat Farm",
+        "Start your daily round"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Dashboard",
+      "width": 1920,
+      "headings": [
+        "Your farm. In full view.",
+        "Explore your greenhouses",
+        "GH-01"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats",
+      "width": 1920,
+      "headings": [
+        "Goat farm overview",
+        "Meet your herd",
+        "GT-001",
+        "Herd Growth",
+        "Births by Month",
+        "Weight Trend",
+        "Sales and Expense Trend",
+        "Recent Health Alerts"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry",
+      "width": 1920,
+      "headings": [
+        "Poultry overview",
+        "Your flocks, at a glance",
+        "FL-001",
+        "Egg Production Trend",
+        "Mortality Trend",
+        "Feed Consumption Trend",
+        "Revenue vs Expenses",
+        "Egg Output by Flock",
+        "Recent Health Alerts",
+        "Flock Performance Snapshot"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/registry",
+      "width": 1920,
+      "headings": [
+        "Goat Registry"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/flocks",
+      "width": 1920,
+      "headings": [
+        "Flocks"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Greenhouses",
+      "width": 1920,
+      "headings": [
+        "Greenhouses"
+      ],
+      "overflow": false,
+      "errors": []
+    }
+  ],
+  "runtimeErrors": []
+}

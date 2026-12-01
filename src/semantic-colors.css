@@ -1,0 +1,131 @@
+/* Neutral surfaces keep attention on semantic status and action colors. */
+:root {
+  --background: 210 40% 98%; --foreground: 222 47% 11%;
+  --card: 0 0% 100%; --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%; --popover-foreground: 222 47% 11%;
+  --primary: 224 76% 48%; --primary-foreground: 0 0% 100%;
+  --secondary: 214 32% 94%; --secondary-foreground: 215 25% 27%;
+  --muted: 214 32% 96%; --muted-foreground: 215 19% 35%;
+  --accent: 214 95% 93%; --accent-foreground: 224 76% 35%;
+  --border: 214 25% 84%; --input: 215 16% 47%; --ring: 224 76% 48%;
+  --success: 142 72% 29%; --success-foreground: 0 0% 100%;
+  --warning: 33 92% 29%; --warning-foreground: 0 0% 100%;
+  --danger: 0 74% 42%; --danger-foreground: 0 0% 100%;
+  --destructive: 0 74% 42%; --destructive-foreground: 0 0% 100%;
+  --chart-1: 224 76% 48%; --chart-2: 142 72% 29%; --chart-3: 43 96% 45%; --chart-4: 0 74% 42%; --chart-5: 270 75% 50%;
+}
+.dark {
+  --background: 222 47% 8%; --foreground: 210 40% 98%;
+  --card: 222 35% 13%; --card-foreground: 210 40% 98%;
+  --popover: 222 35% 13%; --popover-foreground: 210 40% 98%;
+  --primary: 213 94% 68%; --primary-foreground: 222 47% 11%;
+  --secondary: 217 33% 20%; --secondary-foreground: 214 32% 91%;
+  --muted: 217 33% 18%; --muted-foreground: 215 20% 76%;
+  --accent: 224 50% 23%; --accent-foreground: 213 94% 85%;
+  --border: 215 25% 34%; --input: 215 20% 57%; --ring: 213 94% 68%;
+  --success: 142 70% 65%; --warning: 48 96% 60%; --danger: 0 94% 76%;
+  --chart-1: 213 94% 68%; --chart-2: 142 70% 65%; --chart-3: 48 96% 60%; --chart-4: 0 94% 76%;
+}
+:where([data-tone]) { --tone: var(--muted-foreground); --tone-fill: 214 32% 91%; --tone-on: 215 25% 27%; }
+:where([data-tone=success]) { --tone: var(--success); --tone-fill: 142 72% 29%; --tone-on: 0 0% 100%; }
+:where([data-tone=danger]) { --tone: var(--danger); --tone-fill: 0 74% 42%; --tone-on: 0 0% 100%; }
+:where([data-tone=warning]) { --tone: var(--warning); --tone-fill: 48 96% 53%; --tone-on: 25 83% 14%; }
+:where([data-tone=info]) { --tone: var(--primary); --tone-fill: 224 76% 48%; --tone-on: 0 0% 100%; }
+.dark :where([data-tone=neutral]) { --tone-fill: 215 25% 27%; --tone-on: 210 40% 98%; }
+.status-badge { background: hsl(var(--tone-fill)); color: hsl(var(--tone-on)); border-color: hsl(var(--tone)); line-height: 1.5; }
+.error-banner { border-left: 5px solid hsl(var(--danger)); }
+.app-sidebar a[aria-current=page] { background: #1d4ed8; color: white; }
+.prototype-workspace .workflow-page :is(.stock-categories .selected,.roster-dates .selected,.settings-navigation nav > button.selected,.view-toggle button.selected,.theme-choice.chosen) { border-color: hsl(var(--primary)); background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+.prototype-workspace .workflow-page .theme-choice.chosen { box-shadow: 0 0 0 2px hsl(var(--primary) / .2); }
+.prototype-workspace .theme-choice > input { accent-color: hsl(var(--primary)); }
+.prototype-workspace .stock-state { background: transparent; padding: 0; }
+.prototype-workspace .workflow-page { --wf-accent: hsl(var(--primary)); --wf-text: hsl(var(--foreground)); --wf-muted: hsl(var(--muted-foreground)); --wf-line: hsl(var(--border)); --wf-surface: hsl(var(--card)); }
+.prototype-workspace .farm-stat { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 5px solid hsl(var(--tone)); }
+.prototype-workspace .farm-stat .stat-value, .prototype-workspace .farm-stat .stat-icon { color: hsl(var(--tone)); }
+.prototype-workspace .farm-stat .stat-icon { opacity: 1; stroke-width: 2; }
+.prototype-workspace .workflow-page .text-button { color: hsl(var(--primary)); font-weight: 700; }
+.prototype-workspace .workflow-page .text-button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.prototype-workspace .workflow-page :is(.cycle-banner,.nursery-banner,.daily-command,.attendance-header,.care-header,.feed-banner,.breeding-banner) {
+  background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 5px solid hsl(var(--primary));
+}
+.prototype-workspace .workflow-page :is(.cycle-banner,.nursery-banner,.daily-command,.attendance-header,.care-header,.feed-banner,.breeding-banner) p { color: hsl(var(--muted-foreground)); }
+.prototype-workspace .workflow-page .stock-banner { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 6px solid hsl(var(--tone)); }
+.prototype-workspace .workflow-page .stock-banner h2 { color: hsl(var(--tone)); }
+.prototype-workspace .workflow-page .stock-banner p { color: hsl(var(--muted-foreground)); }
+.prototype-workspace .workflow-page .triage-summary { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-left: 6px solid hsl(var(--tone)); }
+.prototype-workspace .workflow-page .triage-symbol { background: hsl(var(--tone-fill)); color: hsl(var(--tone-on)); }
+.prototype-workspace .workflow-page .triage-summary p, .prototype-workspace .workflow-page .triage-total span { color: hsl(var(--muted-foreground)); }
+.prototype-workspace .workflow-page .triage-total strong { color: hsl(var(--tone)); }
+.prototype-workspace .workflow-page .triage-column { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); }
+.prototype-workspace .triage-column.col-0 { --column-fill: 0 74% 42%; }
+.prototype-workspace .triage-column.col-1 { --column-fill: 224 76% 48%; }
+.prototype-workspace .triage-column.col-2 { --column-fill: 142 72% 29%; }
+.prototype-workspace .workflow-page .triage-column > h2 { background: hsl(var(--column-fill)); color: white; padding: 14px; margin: -14px -14px 16px; border-radius: 14px 14px 0 0; }
+.prototype-workspace .workflow-page .triage-column > h2 > i { background: white; }
+.prototype-workspace .workflow-page .triage-column > h2 > span { background: white; color: hsl(var(--column-fill)); }
+.prototype-workspace .workflow-page .triage-page-count { color: hsl(var(--muted-foreground)); margin: 0 0 14px; font-size: max(.75rem, var(--reading-font-min, 0rem)); }
+.prototype-workspace .workflow-page .case-ticket { box-shadow: none; border-color: hsl(var(--border)); border-top: 4px solid hsl(var(--tone-fill)); }
+.prototype-workspace .workflow-page .case-ticket .case-meta { gap: 12px; flex-wrap: wrap; }
+.prototype-workspace .workflow-page .case-ticket .case-meta > span:first-child { color: hsl(var(--muted-foreground)); font-weight: 600; }
+.prototype-workspace .farm-stat[data-tone=warning] { border-left-color: #eab308; }
+.prototype-workspace .farm-stat .stat-icon { box-sizing: content-box; padding: 7px; border-radius: 9px; background: hsl(var(--tone-fill)); color: hsl(var(--tone-on)); }
+/* Dialog portals are outside .prototype-workspace, so detail styles are global. */
+.record-details { color: hsl(var(--foreground)); }
+.record-details .wf-record-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; }
+.record-details .wf-record-facts > div { padding: 16px 0; border-bottom: 1px solid hsl(var(--border)); min-width: 0; }
+.record-details .wf-record-facts > .detail-wide { grid-column: 1 / -1; }
+.record-details dt { font-size: max(.75rem, var(--reading-font-min, 0rem)); font-weight: 600; color: hsl(var(--muted-foreground)); margin-bottom: 8px; }
+.record-details dd { font-size: max(.875rem, var(--reading-font-min, 0rem)); margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.record-details .wf-record-facts dd > div { max-width: none; }
+.record-details-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; }
+.record-details-actions > span { color: hsl(var(--muted-foreground)); font-size: max(.75rem, var(--reading-font-min, 0rem)); }
+@media (max-width: 639px) { .record-details .wf-record-facts { grid-template-columns: 1fr; } .record-details-actions { flex-wrap: wrap; } }
+@media (forced-colors: active) { .status-badge { forced-color-adjust: auto; border: 1px solid CanvasText; } }
+
+/* Issue severity and selection are independent in the greenhouse explorer. */
+.prototype-workspace .atlas-legend { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 18px; align-items: center; }
+.prototype-workspace .atlas-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr)); }
+html[data-reading-size=Large] .prototype-workspace .atlas-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+.prototype-workspace .atlas-legend .status-badge, .prototype-workspace .atlas-selection-key { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border-radius: 7px; font-size: max(.75rem, var(--reading-font-min, 0rem)); font-weight: 600; }
+.prototype-workspace .atlas-legend svg { width: 16px; height: 16px; flex-shrink: 0; }
+.prototype-workspace .atlas-selection-key { border: 2px solid #1d4ed8; color: hsl(var(--primary)); background: hsl(var(--card)); }
+.prototype-workspace .atlas-legend p { width: 100%; margin: 0; color: hsl(var(--muted-foreground)); font-size: max(.75rem, var(--reading-font-min, 0rem)); }
+.prototype-workspace .atlas-tile[data-tone] { position: relative; padding-top: 29px; border: 2px solid hsl(var(--tone-fill)); color: hsl(var(--tone)); background: hsl(var(--tone-fill) / .06); outline: none; }
+.prototype-workspace .atlas-tile[data-tone=warning] { color: #a16207; border-color: #eab308; background: #fef9c3; }
+.dark .prototype-workspace .atlas-tile[data-tone=warning] { color: #facc15; background: #422d0a; }
+.prototype-workspace .atlas-tile[data-tone].is-selected { background: hsl(var(--tone-fill) / .06); box-shadow: 0 0 0 3px #1d4ed8; outline: none; }
+.prototype-workspace .atlas-tile[data-tone=warning].is-selected { background: #fef9c3; }
+.dark .prototype-workspace .atlas-tile[data-tone=warning].is-selected { background: #422d0a; }
+.prototype-workspace .atlas-selected-marker { position: absolute; top: 4px; left: 4px; right: 4px; border-radius: 4px; padding: 2px; color: white; background: #1d4ed8; font-size: max(.6875rem, var(--reading-font-min, 0rem)); font-weight: 700; }
+.prototype-workspace .atlas-tile[data-tone]:focus-visible { outline: 2px dashed hsl(var(--foreground)); outline-offset: 6px; }
+.prototype-workspace .atlas-issue-indicator { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; color: hsl(var(--tone)); font-size: max(.6875rem, var(--reading-font-min, 0rem)); font-weight: 700; }
+.prototype-workspace .atlas-issue-indicator svg { width: 14px; height: 14px; flex-shrink: 0; }
+.prototype-workspace .house-inspector { display: flex; flex-direction: column; gap: 14px; align-self: start; height: fit-content; position: sticky; top: 16px; background: hsl(var(--card)); border-color: #1d4ed8; border-top: 4px solid #1d4ed8; }
+.dark .prototype-workspace .atlas-tile[data-tone] { border-color: hsl(var(--tone)); }
+.dark .prototype-workspace .atlas-tile[data-tone].is-selected { box-shadow: 0 0 0 3px #60a5fa; }
+.dark .prototype-workspace .atlas-selection-key, .dark .prototype-workspace .house-inspector { border-color: #60a5fa; }
+.prototype-workspace .house-inspector > * { min-width: 0; }
+/* Hidden chart tooltips must not keep their previous desktop coordinates in
+   the scrollable page after resizing to mobile. */
+.recharts-tooltip-wrapper[style*="visibility: hidden"] { display: none; }
+@media (max-width: 767px) { .prototype-workspace .house-inspector { position: static; } }
+
+.prototype-workspace .house-inspector-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.prototype-workspace .house-inspector-art { width: 80px; height: 64px; flex-shrink: 0; }
+
+/* Directory cards share the Overview's recorded-issue colors. */
+.greenhouse-directory-card { border: 1px solid hsl(var(--border)); border-top: 4px solid hsl(var(--tone-fill)); }
+.directory-house-art { color: hsl(var(--tone)); background: hsl(var(--tone-fill) / .08); }
+.greenhouse-directory-card[data-tone=warning] .directory-house-art { background: #fef9c3; color: #854d0e; }
+.dark .greenhouse-directory-card[data-tone=warning] .directory-house-art { background: #422d0a; color: #facc15; }
+.directory-block-heading { background: hsl(var(--muted) / .45); }
+
+.greenhouse-directory-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); align-items: start; }
+
+/* A native button opens the journal card; explicit actions stay above it. */
+.prototype-workspace .journal-entry { position: relative; }
+.prototype-workspace .journal-entry-open { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; cursor: pointer; background: transparent; }
+.prototype-workspace .journal-entry-open:hover { background: hsl(var(--primary) / .04); }
+.prototype-workspace .journal-entry-open:focus-visible { outline: 3px solid hsl(var(--primary)); outline-offset: -3px; }
+.prototype-workspace .journal-entry .text-button,
+.prototype-workspace .journal-entry .wf-record-actions { position: relative; z-index: 1; }

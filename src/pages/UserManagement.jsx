@@ -1,10 +1,12 @@
+import RecordWorkspace from '@/components/workspaces/RecordWorkspace';
+import FormField from "@/components/shared/FormField";
+import * as RadioGroup from "@radix-ui/react-radio-group";
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { UserPlus, Shield, User, Upload, Eye, EyeOff } from "lucide-react";
+import { UserPlus, Shield, User, Eye, EyeOff } from "lucide-react";
 import PageHeader from "@/components/shared/PageHeader";
 import Modal from "@/components/shared/Modal";
 import DeleteConfirmDialog from "@/components/shared/DeleteConfirmDialog.jsx";
@@ -37,6 +39,7 @@ export default function UserManagement() {
   const [loading, setLoading] = useState(true);
   const [showUserModal, setShowUserModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [userForm, setUserForm] = useState(defaultUserForm);
   const [savingUser, setSavingUser] = useState(false);
   const [formError, setFormError] = useState("");
@@ -66,24 +69,12 @@ export default function UserManagement() {
   }, []);
 
   useEffect(() => {
-    const targetUserId = new URLSearchParams(location.search).get("user");
-    if (!targetUserId || users.length === 0 || showUserModal) return;
-
-    const targetUser = users.find((item) => item.id === targetUserId);
-    if (!targetUser) return;
-
-    setEditingUser(targetUser);
-    setUserForm({
-      full_name: targetUser.full_name || "",
-      email: targetUser.email || "",
-      password: "",
-      role: targetUser.role || "farm_manager",
-    });
-    setFormError("");
-    setShowPassword(false);
-    setShowUserModal(true);
-    navigate(createPageUrl("UserManagement"), { replace: true });
-  }, [location.search, navigate, showUserModal, users]);
+    const id = new URLSearchParams(location.search).get('user');
+    const record = id && users.find(item=>item.id===id);
+    if(!record)return;
+    setInspectionRecord(record);
+    navigate(createPageUrl('UserManagement'), {replace:true});
+  }, [location.search, navigate, users]);
 
   const openCreateModal = () => {
     setEditingUser(null);
@@ -186,7 +177,7 @@ export default function UserManagement() {
 
   return (
     <div className="p-4 md:p-6 space-y-5">
-      <PageHeader
+      <PageHeader loading={loading}
         title="User Management"
         subtitle={`${users.length} user${users.length !== 1 ? "s" : ""} in the app`}
         actions={
@@ -199,117 +190,42 @@ export default function UserManagement() {
 
       <ErrorBanner message={loadError} onRetry={load} />
 
-      <div className="bg-card border border-border rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="bg-muted/40 border-b border-border text-xs">
-              <th className="px-5 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide">Name</th>
-              <th className="px-5 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide">Email</th>
-              <th className="px-5 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide hidden sm:table-cell">Role</th>
-              <th className="px-5 py-3 text-left font-semibold text-muted-foreground uppercase tracking-wide hidden sm:table-cell">Joined</th>
-              <th className="px-5 py-3 text-right font-semibold text-muted-foreground uppercase tracking-wide">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <tr key={i} className="border-t border-border/50">
-                  {Array.from({ length: 5 }).map((_, j) => (
-                    <td key={j} className="px-5 py-4">
-                      <div className="h-4 bg-muted animate-pulse rounded w-24" />
-                    </td>
-                  ))}
-                </tr>
-              ))
-            ) : (
-              users.map((u) => (
-                <tr key={u.id} className="border-t border-border/50 hover:bg-muted/20 transition-colors">
-                  <td className="px-5 py-3 font-medium text-foreground flex items-center gap-2">
-                    {u.profile_picture ? (
-                      <img src={u.profile_picture} alt={u.full_name} className="w-7 h-7 rounded-full object-cover" />
-                    ) : (
-                      <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
-                        {(u.full_name || u.email || "?")[0].toUpperCase()}
-                      </div>
-                    )}
-                    <div className="flex items-center gap-2">
-                      {u.full_name || "—"}
-                      {currentUser?.id === u.id && (
-                        <label className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors">
-                          <Upload className="w-3 h-3" />
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleProfilePictureUpload}
-                            disabled={uploading}
-                            className="hidden"
-                          />
-                        </label>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-5 py-3 text-muted-foreground">{u.email}</td>
-                  <td className="px-5 py-3 hidden sm:table-cell">
-                    <Badge variant="outline" className={`text-xs border ${roleColors[u.role] || roleColors.farm_manager}`}>
-                      {u.role === "admin" ? (
-                        <Shield className="w-3 h-3 mr-1 inline" />
-                      ) : (
-                        <User className="w-3 h-3 mr-1 inline" />
-                      )}
-                      {roleLabels[u.role] || roleLabels.farm_manager}
-                    </Badge>
-                  </td>
-                  <td className="px-5 py-3 text-muted-foreground text-xs hidden sm:table-cell">
-                    {u.created_date ? new Date(u.created_date).toLocaleDateString() : "—"}
-                  </td>
-                  <td className="px-5 py-3 text-right">
-                    <RecordActions
-                      onEdit={() => openEditModal(u)}
-                      onDelete={currentUser?.id === u.id ? undefined : () => setDeleteUser(u)}
-                      ariaLabel={`Actions for ${u.full_name || u.email}`}
-                    />
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-        </div>
-      </div>
+      <RecordWorkspace inspectRecord={inspectionRecord} data={users} loading={loading} error={loadError} onRowClick={openEditModal} columns={[
+        {key:'full_name',label:'Name',render:(_,row)=>row.full_name||row.email},
+        {key:'email',label:'Email'},
+        {key:'role',label:'Role',render:value=>roleLabels[value]||roleLabels.farm_manager},
+        {key:'created_date',label:'Joined',render:value=>value?new Date(value).toLocaleDateString():'Not recorded'},
+        {key:'actions',label:'Actions',render:(_,row)=><RecordActions onEdit={()=>openEditModal(row)} onDelete={currentUser?.id===row.id?undefined:()=>setDeleteUser(row)} ariaLabel={`Actions for ${row.full_name||row.email}`} />},
+      ]} />
 
       {showUserModal && (
-        <Modal open={showUserModal} title={editingUser ? "Edit User" : "Create User"} onClose={closeUserModal}>
+        <Modal formValue={userForm} open={showUserModal} title={editingUser ? "Edit User" : "Create User"} onClose={closeUserModal}>
           <div className="space-y-4">
+            {editingUser?.id===currentUser?.id&&<label className="block text-sm text-primary cursor-pointer">{uploading?'Uploading…':'Update profile photo'}<Input aria-label="Upload your profile photo" type="file" accept="image/*" onChange={handleProfilePictureUpload} disabled={uploading} /></label>}
             {formError && (
               <div className="text-sm rounded-lg px-3 py-2 bg-danger/10 text-danger">
                 {formError}
               </div>
             )}
 
-            <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Full name</label>
+            <FormField label="Full name">
               <Input
                 placeholder="Jane Doe"
                 value={userForm.full_name}
                 onChange={(e) => setUserForm((f) => ({ ...f, full_name: e.target.value }))}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Email address</label>
+            <FormField label="Email address" required>
               <Input
                 type="email"
                 placeholder="manager@farm.com"
                 value={userForm.email}
                 onChange={(e) => setUserForm((f) => ({ ...f, email: e.target.value }))}
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">
-                {editingUser ? "New password" : "Password"}
-              </label>
+            <FormField label={editingUser ? "New password" : "Password"} required={!editingUser}>
               <div className="relative">
                 <Input
                   type={showPassword ? "text" : "password"}
@@ -328,13 +244,11 @@ export default function UserManagement() {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-            </div>
+            </FormField>
 
-            <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Role</label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => setUserForm((f) => ({ ...f, role: "farm_manager" }))}
+            <FormField label="Role">
+              <RadioGroup.Root aria-label="Account role" value={userForm.role} onValueChange={role => setUserForm(f=>({...f,role}))} className="grid grid-cols-2 gap-3">
+                <RadioGroup.Item value="farm_manager"
                   className={`p-3 rounded-xl border-2 text-left transition-all ${
                     userForm.role === "farm_manager" ? "border-primary bg-primary/5" : "border-border"
                   }`}
@@ -342,9 +256,8 @@ export default function UserManagement() {
                   <User className="w-4 h-4 mb-1 text-muted-foreground" />
                   <div className="font-semibold text-sm">Farm Manager</div>
                   <div className="text-xs text-muted-foreground">Can manage farm operations data</div>
-                </button>
-                <button
-                  onClick={() => setUserForm((f) => ({ ...f, role: "admin" }))}
+                </RadioGroup.Item>
+                <RadioGroup.Item value="admin"
                   className={`p-3 rounded-xl border-2 text-left transition-all ${
                     userForm.role === "admin" ? "border-primary bg-primary/5" : "border-border"
                   }`}
@@ -352,9 +265,9 @@ export default function UserManagement() {
                   <Shield className="w-4 h-4 mb-1 text-primary" />
                   <div className="font-semibold text-sm">Admin</div>
                   <div className="text-xs text-muted-foreground">Full access and user management</div>
-                </button>
-              </div>
-            </div>
+                </RadioGroup.Item>
+              </RadioGroup.Root>
+            </FormField>
 
             <div className="flex gap-2 justify-end pt-1">
               <Button variant="outline" onClick={closeUserModal}>

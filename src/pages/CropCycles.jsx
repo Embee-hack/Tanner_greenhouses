@@ -1,18 +1,19 @@
+import { EditFormScope } from '@/components/shared/EditFormContext';
+import { farmToday } from "@/lib/farmDate.js";
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import StatusBadge from "@/components/shared/StatusBadge";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
-import EmptyState from "@/components/shared/EmptyState";
 import DeleteConfirmDialog from "@/components/shared/DeleteConfirmDialog.jsx";
 import RecordActions from "@/components/shared/RecordActions.jsx";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Leaf, ChevronDown, Calendar, Sprout, TrendingUp, ListTree } from "lucide-react";
+import { Plus, ChevronDown, Calendar, Sprout, TrendingUp, ListTree } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
@@ -51,6 +52,7 @@ export default function CropCycles() {
   const [editCycle, setEditCycle] = useState(null);
   const [editingCropType, setEditingCropType] = useState(null);
   const [editingVariety, setEditingVariety] = useState(null);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [form, setForm] = useState(defaultForm);
   const [cropTypeForm, setCropTypeForm] = useState(defaultCropTypeForm);
   const [varietyForm, setVarietyForm] = useState(defaultVarietyForm);
@@ -87,24 +89,12 @@ export default function CropCycles() {
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
-    const cycleId = new URLSearchParams(location.search).get("cycle");
-    if (!cycleId || cycles.length === 0 || showModal) return;
-
-    const cycle = cycles.find((item) => item.id === cycleId);
-    if (!cycle) return;
-
-    setEditCycle(cycle);
-    setForm({
-      ...defaultForm,
-      ...cycle,
-      crop_type_id: cycle.crop_type_id || "",
-      variety_id: cycle.variety_id || "",
-      plants_planted: cycle.plants_planted != null ? String(cycle.plants_planted) : "",
-    });
-    setError("");
-    setShowModal(true);
-    navigate(createPageUrl("CropCycles"), { replace: true });
-  }, [cycles, location.search, navigate, showModal]);
+    const id = new URLSearchParams(location.search).get('cycle');
+    const record = id && cycles.find(item=>item.id===id);
+    if(!record)return;
+    setInspectionRecord(record);
+    navigate(createPageUrl('CropCycles'), {replace:true});
+  }, [location.search, navigate, cycles]);
 
   const ghMap = Object.fromEntries(greenhouses.map(g => [g.id, g]));
   const cropTypeMap = Object.fromEntries(cropTypes.map(c => [c.id, c]));
@@ -147,7 +137,7 @@ export default function CropCycles() {
         crop_type: selectedCropType?.name || form.crop_type || "",
         variety: selectedVariety?.name || "",
         plants_planted: form.plants_planted ? parseInt(form.plants_planted) : null,
-        end_date: form.status === "active" ? null : editCycle?.end_date || new Date().toISOString().slice(0, 10),
+        end_date: form.status === "active" ? null : editCycle?.end_date || farmToday(),
       };
       if (editCycle) {
         await base44.entities.CropCycle.update(editCycle.id, payload);
@@ -310,7 +300,7 @@ export default function CropCycles() {
 
   const updateStatus = async (cycle, status) => {
     try {
-      await base44.entities.CropCycle.update(cycle.id, { status, end_date: status !== "active" ? new Date().toISOString().slice(0, 10) : null });
+      await base44.entities.CropCycle.update(cycle.id, { status, end_date: status !== "active" ? farmToday() : null });
       setConfirmAction(null);
       await load();
     } catch (err) {
@@ -407,14 +397,12 @@ export default function CropCycles() {
   const activeCycles = cycles.filter(c => c.status === "active");
   const completedCycles = cycles.filter(c => c.status === "completed");
   const upcomingCycles = activeCycles.filter(c => {
-    const plantDate = new Date(c.planting_date);
-    const today = new Date();
-    return plantDate > today;
+    return c.planting_date > farmToday();
   });
 
   return (
      <div className="p-4 md:p-6">
-      <PageHeader
+      <PageHeader loading={loading}
          title="Crop Cycles"
          subtitle={`${activeCycles.length} active · ${upcomingCycles.length} upcoming`}
         actions={
@@ -435,9 +423,12 @@ export default function CropCycles() {
         </div>
       )}
 
-      {!loading && cycles.length > 0 && (
+
+
+      <section aria-label="Summary and filters" className="space-y-4 mb-6">
+{!loading && cycles.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-          <div className="bg-card border border-border rounded-2xl p-4">
+          <div className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                 <TrendingUp className="w-5 h-5 text-primary" />
@@ -446,16 +437,16 @@ export default function CropCycles() {
             </div>
             <div className="text-2xl font-bold text-foreground">{activeCycles.length}</div>
           </div>
-          <div className="bg-card border border-border rounded-2xl p-4">
+          <div className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-accent" />
+                <Calendar className="w-5 h-5 text-primary" />
               </div>
               <span className="text-xs text-muted-foreground font-medium">Upcoming</span>
             </div>
             <div className="text-2xl font-bold text-foreground">{upcomingCycles.length}</div>
           </div>
-          <div className="bg-card border border-border rounded-2xl p-4">
+          <div className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center gap-3 mb-2">
               <div className="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center">
                 <Sprout className="w-5 h-5 text-success" />
@@ -466,12 +457,10 @@ export default function CropCycles() {
           </div>
         </div>
       )}
+      </section>
 
-      {!loading && cycles.length === 0 ? (
-        <EmptyState icon={Leaf} title="No crop cycles yet" description="Start your first crop cycle for a greenhouse." action={<Button onClick={openNewCycleModal}><Plus className="w-4 h-4 mr-1" />New Cycle</Button>} />
-      ) : (
-        <DataTable columns={columns} data={cycles} loading={loading} />
-      )}
+      <DataTable inspectRecord={inspectionRecord} columns={columns} data={cycles} loading={loading} error={loadError} onRowClick={openEditCycleModal} />
+
 
       <AlertDialog open={!!confirmAction} onOpenChange={open => { if (!open) setConfirmAction(null); }}>
         <AlertDialogContent>
@@ -499,7 +488,7 @@ export default function CropCycles() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Modal open={showModal} onClose={closeCycleModal} title={editCycle ? "Edit Crop Cycle" : "New Crop Cycle"}>
+      <Modal formValue={form} open={showModal} onClose={closeCycleModal} title={editCycle ? "Edit Crop Cycle" : "New Crop Cycle"}>
         <div className="space-y-4">
           {error && <div className="bg-danger/10 text-danger text-sm rounded-lg px-4 py-2">{error}</div>}
           <FormField label="Greenhouse" required>
@@ -599,6 +588,7 @@ export default function CropCycles() {
         <div className="space-y-4">
           {catalogError && <div className="bg-danger/10 text-danger text-sm rounded-lg px-4 py-2">{catalogError}</div>}
 
+          <EditFormScope value={cropTypeForm} editing={Boolean(editingCropType)} recordKey={editingCropType?.id}>
           <div className="grid grid-cols-2 gap-4">
             <FormField label={editingCropType ? "Edit Crop Type" : "New Crop Type"} required>
               <Input
@@ -619,6 +609,8 @@ export default function CropCycles() {
             </div>
           </div>
 
+          </EditFormScope>
+          <EditFormScope value={varietyForm} editing={Boolean(editingVariety)} recordKey={editingVariety?.id}>
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Crop Type for Variety" required>
               <Select
@@ -655,6 +647,7 @@ export default function CropCycles() {
             </FormField>
           </div>
 
+          </EditFormScope>
           <div className="rounded-xl border border-border divide-y divide-border">
             {cropTypes.length === 0 ? (
               <div className="px-4 py-6 text-sm text-muted-foreground text-center">

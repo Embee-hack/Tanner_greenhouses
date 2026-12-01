@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "Single attention panel: incidents appear once with recorded severities/shared-house context, resolved exclusion, real detail links, local dismissal and scheduled work retained",
+    "One greenhouse browser, no duplicate active cards, and compact content-height selected card retaining production metrics",
+    "Visible legend, severity-based red/yellow/green, shared-house incidents, resolved exclusion, and independent blue selection",
+    "Greenhouse selection, metric views, block filters and detail navigation",
+    "Keyboard page search and cross-module navigation",
+    "Animal selection, linked registry filter, card/table switching and edit prefill",
+    "Flock selection and linked record filtering",
+    "Illustrated greenhouse directory preserves detail navigation",
+    "Bundled prototype fonts render locally",
+    "Mobile search, dialog dismissal and page containment",
+    "Search hides admin pages for farm managers",
+    "Explorer remains readable in dark mode and Large text on mobile"
+  ],
+  "runtimeErrors": []
+}

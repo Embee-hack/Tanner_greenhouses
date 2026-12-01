@@ -1,0 +1,2041 @@
+{
+  "report": [
+    {
+      "path": "/modules",
+      "width": 390,
+      "headings": [
+        "Your farm, in focus.",
+        "Greenhouse",
+        "Poultry",
+        "Goat Farm",
+        "Start your daily round"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Dashboard",
+      "width": 390,
+      "headings": [
+        "Your farm. In full view.",
+        "Explore your greenhouses",
+        "GH-01"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Greenhouses",
+      "width": 390,
+      "headings": [
+        "Greenhouses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDailyLogs",
+      "width": 390,
+      "headings": [
+        "Daily operations",
+        "A house-by-house view of the day.",
+        "Field journal"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/CropCycles",
+      "width": 390,
+      "headings": [
+        "Crop cycles",
+        "Every planting has a timeline.",
+        "Bell pepper",
+        "Not recorded"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Harvests",
+      "width": 390,
+      "headings": [
+        "Harvest & sales",
+        "120 kg"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryBatches",
+      "width": 390,
+      "headings": [
+        "Nursery batches",
+        "From seed tray to greenhouse.",
+        "Bell pepper"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryDailyLogs",
+      "width": 390,
+      "headings": [
+        "Nursery daily logs",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Treatments",
+      "width": 390,
+      "headings": [
+        "Response log",
+        "Close the loop.",
+        "Response record"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Sales",
+      "width": 390,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Expenses",
+      "width": 390,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Workers",
+      "width": 390,
+      "headings": [
+        "Team directory",
+        "1people in view"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerAttendance",
+      "width": 390,
+      "headings": [
+        "Attendance",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerGrievances",
+      "width": 390,
+      "headings": [
+        "Worker issues",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/FarmCalendar",
+      "width": 390,
+      "headings": [
+        "Farm calendar"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Compare",
+      "width": 390,
+      "headings": [
+        "Compare houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Settings",
+      "width": 390,
+      "headings": [
+        "Settings",
+        "Farm profile"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDetail?id=gh1",
+      "width": 390,
+      "headings": [
+        "East house",
+        "GH-01 · East house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/ActivityLog",
+      "width": 390,
+      "headings": [
+        "Activity log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Debts",
+      "width": 390,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry",
+      "width": 390,
+      "headings": [
+        "Poultry overview",
+        "Your flocks, at a glance",
+        "FL-001",
+        "Egg Production Trend",
+        "Mortality Trend",
+        "Feed Consumption Trend",
+        "Revenue vs Expenses",
+        "Egg Output by Flock",
+        "Recent Health Alerts",
+        "Flock Performance Snapshot"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/houses",
+      "width": 390,
+      "headings": [
+        "Poultry houses",
+        "Space for every production batch.",
+        "Layer house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/workers",
+      "width": 390,
+      "headings": [
+        "Team directory",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/sales",
+      "width": 390,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/expenses",
+      "width": 390,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/analytics",
+      "width": 390,
+      "headings": [
+        "Poultry analytics",
+        "Revenue by Flock",
+        "Expenses by Flock",
+        "Profit Estimate by Flock",
+        "Flock Analytics Table"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/debts",
+      "width": 390,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats",
+      "width": 390,
+      "headings": [
+        "Goat farm overview",
+        "Meet your herd",
+        "GT-001",
+        "Herd Growth",
+        "Births by Month",
+        "Weight Trend",
+        "Sales and Expense Trend",
+        "Recent Health Alerts"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/pens",
+      "width": 390,
+      "headings": [
+        "Pens",
+        "A clear home for the herd.",
+        "Main pen"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/workers",
+      "width": 390,
+      "headings": [
+        "Team directory",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/sales",
+      "width": 390,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/expenses",
+      "width": 390,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/analytics",
+      "width": 390,
+      "headings": [
+        "Goat farm analytics",
+        "Herd Count by Sex",
+        "Herd Count by Status",
+        "Births by Month",
+        "Weight Trend",
+        "Sales Trend",
+        "Expense Summary"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/debts",
+      "width": 390,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/modules",
+      "width": 768,
+      "headings": [
+        "Your farm, in focus.",
+        "Greenhouse",
+        "Poultry",
+        "Goat Farm",
+        "Start your daily round"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Dashboard",
+      "width": 768,
+      "headings": [
+        "Your farm. In full view.",
+        "Explore your greenhouses",
+        "GH-01"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Greenhouses",
+      "width": 768,
+      "headings": [
+        "Greenhouses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDailyLogs",
+      "width": 768,
+      "headings": [
+        "Daily operations",
+        "A house-by-house view of the day.",
+        "Field journal"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/CropCycles",
+      "width": 768,
+      "headings": [
+        "Crop cycles",
+        "Every planting has a timeline.",
+        "Bell pepper",
+        "Not recorded"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Harvests",
+      "width": 768,
+      "headings": [
+        "Harvest & sales",
+        "120 kg"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryBatches",
+      "width": 768,
+      "headings": [
+        "Nursery batches",
+        "From seed tray to greenhouse.",
+        "Bell pepper"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryDailyLogs",
+      "width": 768,
+      "headings": [
+        "Nursery daily logs",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Treatments",
+      "width": 768,
+      "headings": [
+        "Response log",
+        "Close the loop.",
+        "Response record"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Sales",
+      "width": 768,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Expenses",
+      "width": 768,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Workers",
+      "width": 768,
+      "headings": [
+        "Team directory",
+        "1people in view"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerAttendance",
+      "width": 768,
+      "headings": [
+        "Attendance",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerGrievances",
+      "width": 768,
+      "headings": [
+        "Worker issues",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/FarmCalendar",
+      "width": 768,
+      "headings": [
+        "Farm calendar"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Compare",
+      "width": 768,
+      "headings": [
+        "Compare houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Settings",
+      "width": 768,
+      "headings": [
+        "Settings",
+        "Farm profile"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDetail?id=gh1",
+      "width": 768,
+      "headings": [
+        "East house",
+        "GH-01 · East house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/ActivityLog",
+      "width": 768,
+      "headings": [
+        "Activity log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Debts",
+      "width": 768,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry",
+      "width": 768,
+      "headings": [
+        "Poultry overview",
+        "Your flocks, at a glance",
+        "FL-001",
+        "Egg Production Trend",
+        "Mortality Trend",
+        "Feed Consumption Trend",
+        "Revenue vs Expenses",
+        "Egg Output by Flock",
+        "Recent Health Alerts",
+        "Flock Performance Snapshot"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/houses",
+      "width": 768,
+      "headings": [
+        "Poultry houses",
+        "Space for every production batch.",
+        "Layer house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/workers",
+      "width": 768,
+      "headings": [
+        "Team directory",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/sales",
+      "width": 768,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/expenses",
+      "width": 768,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/analytics",
+      "width": 768,
+      "headings": [
+        "Poultry analytics",
+        "Revenue by Flock",
+        "Expenses by Flock",
+        "Profit Estimate by Flock",
+        "Flock Analytics Table"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/debts",
+      "width": 768,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats",
+      "width": 768,
+      "headings": [
+        "Goat farm overview",
+        "Meet your herd",
+        "GT-001",
+        "Herd Growth",
+        "Births by Month",
+        "Weight Trend",
+        "Sales and Expense Trend",
+        "Recent Health Alerts"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/pens",
+      "width": 768,
+      "headings": [
+        "Pens",
+        "A clear home for the herd.",
+        "Main pen"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/workers",
+      "width": 768,
+      "headings": [
+        "Team directory",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/sales",
+      "width": 768,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/expenses",
+      "width": 768,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/analytics",
+      "width": 768,
+      "headings": [
+        "Goat farm analytics",
+        "Herd Count by Sex",
+        "Herd Count by Status",
+        "Births by Month",
+        "Weight Trend",
+        "Sales Trend",
+        "Expense Summary"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/debts",
+      "width": 768,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/modules",
+      "width": 1366,
+      "headings": [
+        "Your farm, in focus.",
+        "Greenhouse",
+        "Poultry",
+        "Goat Farm",
+        "Start your daily round"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Dashboard",
+      "width": 1366,
+      "headings": [
+        "Your farm. In full view.",
+        "Explore your greenhouses",
+        "GH-01"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Greenhouses",
+      "width": 1366,
+      "headings": [
+        "Greenhouses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDailyLogs",
+      "width": 1366,
+      "headings": [
+        "Daily operations",
+        "A house-by-house view of the day.",
+        "Field journal"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/CropCycles",
+      "width": 1366,
+      "headings": [
+        "Crop cycles",
+        "Every planting has a timeline.",
+        "Bell pepper",
+        "Not recorded"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Harvests",
+      "width": 1366,
+      "headings": [
+        "Harvest & sales",
+        "120 kg"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryBatches",
+      "width": 1366,
+      "headings": [
+        "Nursery batches",
+        "From seed tray to greenhouse.",
+        "Bell pepper"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryDailyLogs",
+      "width": 1366,
+      "headings": [
+        "Nursery daily logs",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Treatments",
+      "width": 1366,
+      "headings": [
+        "Response log",
+        "Close the loop.",
+        "Response record"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Sales",
+      "width": 1366,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Expenses",
+      "width": 1366,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Workers",
+      "width": 1366,
+      "headings": [
+        "Team directory",
+        "1people in view"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerAttendance",
+      "width": 1366,
+      "headings": [
+        "Attendance",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerGrievances",
+      "width": 1366,
+      "headings": [
+        "Worker issues",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/FarmCalendar",
+      "width": 1366,
+      "headings": [
+        "Farm calendar"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Compare",
+      "width": 1366,
+      "headings": [
+        "Compare houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Settings",
+      "width": 1366,
+      "headings": [
+        "Settings",
+        "Farm profile"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDetail?id=gh1",
+      "width": 1366,
+      "headings": [
+        "East house",
+        "GH-01 · East house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/ActivityLog",
+      "width": 1366,
+      "headings": [
+        "Activity log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Debts",
+      "width": 1366,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry",
+      "width": 1366,
+      "headings": [
+        "Poultry overview",
+        "Your flocks, at a glance",
+        "FL-001",
+        "Egg Production Trend",
+        "Mortality Trend",
+        "Feed Consumption Trend",
+        "Revenue vs Expenses",
+        "Egg Output by Flock",
+        "Recent Health Alerts",
+        "Flock Performance Snapshot"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/houses",
+      "width": 1366,
+      "headings": [
+        "Poultry houses",
+        "Space for every production batch.",
+        "Layer house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/workers",
+      "width": 1366,
+      "headings": [
+        "Team directory",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/sales",
+      "width": 1366,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/expenses",
+      "width": 1366,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/analytics",
+      "width": 1366,
+      "headings": [
+        "Poultry analytics",
+        "Revenue by Flock",
+        "Expenses by Flock",
+        "Profit Estimate by Flock",
+        "Flock Analytics Table"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/debts",
+      "width": 1366,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats",
+      "width": 1366,
+      "headings": [
+        "Goat farm overview",
+        "Meet your herd",
+        "GT-001",
+        "Herd Growth",
+        "Births by Month",
+        "Weight Trend",
+        "Sales and Expense Trend",
+        "Recent Health Alerts"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/pens",
+      "width": 1366,
+      "headings": [
+        "Pens",
+        "A clear home for the herd.",
+        "Main pen"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/workers",
+      "width": 1366,
+      "headings": [
+        "Team directory",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/sales",
+      "width": 1366,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/expenses",
+      "width": 1366,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/analytics",
+      "width": 1366,
+      "headings": [
+        "Goat farm analytics",
+        "Herd Count by Sex",
+        "Herd Count by Status",
+        "Births by Month",
+        "Weight Trend",
+        "Sales Trend",
+        "Expense Summary"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/debts",
+      "width": 1366,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/modules",
+      "width": 1920,
+      "headings": [
+        "Your farm, in focus.",
+        "Greenhouse",
+        "Poultry",
+        "Goat Farm",
+        "Start your daily round"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Dashboard",
+      "width": 1920,
+      "headings": [
+        "Your farm. In full view.",
+        "Explore your greenhouses",
+        "GH-01"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Greenhouses",
+      "width": 1920,
+      "headings": [
+        "Greenhouses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDailyLogs",
+      "width": 1920,
+      "headings": [
+        "Daily operations",
+        "A house-by-house view of the day.",
+        "Field journal"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/CropCycles",
+      "width": 1920,
+      "headings": [
+        "Crop cycles",
+        "Every planting has a timeline.",
+        "Bell pepper",
+        "Not recorded"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Harvests",
+      "width": 1920,
+      "headings": [
+        "Harvest & sales",
+        "120 kg"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryBatches",
+      "width": 1920,
+      "headings": [
+        "Nursery batches",
+        "From seed tray to greenhouse.",
+        "Bell pepper"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/NurseryDailyLogs",
+      "width": 1920,
+      "headings": [
+        "Nursery daily logs",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Treatments",
+      "width": 1920,
+      "headings": [
+        "Response log",
+        "Close the loop.",
+        "Response record"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Sales",
+      "width": 1920,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Expenses",
+      "width": 1920,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Workers",
+      "width": 1920,
+      "headings": [
+        "Team directory",
+        "1people in view"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerAttendance",
+      "width": 1920,
+      "headings": [
+        "Attendance",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/WorkerGrievances",
+      "width": 1920,
+      "headings": [
+        "Worker issues",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/FarmCalendar",
+      "width": 1920,
+      "headings": [
+        "Farm calendar"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Compare",
+      "width": 1920,
+      "headings": [
+        "Compare houses"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Settings",
+      "width": 1920,
+      "headings": [
+        "Settings",
+        "Farm profile"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/GreenhouseDetail?id=gh1",
+      "width": 1920,
+      "headings": [
+        "East house",
+        "GH-01 · East house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/ActivityLog",
+      "width": 1920,
+      "headings": [
+        "Activity log"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Debts",
+      "width": 1920,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry",
+      "width": 1920,
+      "headings": [
+        "Poultry overview",
+        "Your flocks, at a glance",
+        "FL-001",
+        "Egg Production Trend",
+        "Mortality Trend",
+        "Feed Consumption Trend",
+        "Revenue vs Expenses",
+        "Egg Output by Flock",
+        "Recent Health Alerts",
+        "Flock Performance Snapshot"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/houses",
+      "width": 1920,
+      "headings": [
+        "Poultry houses",
+        "Space for every production batch.",
+        "Layer house"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/workers",
+      "width": 1920,
+      "headings": [
+        "Team directory",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/sales",
+      "width": 1920,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/expenses",
+      "width": 1920,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/analytics",
+      "width": 1920,
+      "headings": [
+        "Poultry analytics",
+        "Revenue by Flock",
+        "Expenses by Flock",
+        "Profit Estimate by Flock",
+        "Flock Analytics Table"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/debts",
+      "width": 1920,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats",
+      "width": 1920,
+      "headings": [
+        "Goat farm overview",
+        "Meet your herd",
+        "GT-001",
+        "Herd Growth",
+        "Births by Month",
+        "Weight Trend",
+        "Sales and Expense Trend",
+        "Recent Health Alerts"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/pens",
+      "width": 1920,
+      "headings": [
+        "Pens",
+        "A clear home for the herd.",
+        "Main pen"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/workers",
+      "width": 1920,
+      "headings": [
+        "Team directory",
+        "No matching records"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/sales",
+      "width": 1920,
+      "headings": [
+        "Sales records",
+        "What was sold",
+        "Transaction ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/expenses",
+      "width": 1920,
+      "headings": [
+        "Expenses",
+        "Spending mix",
+        "Expense ledger"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/analytics",
+      "width": 1920,
+      "headings": [
+        "Goat farm analytics",
+        "Herd Count by Sex",
+        "Herd Count by Status",
+        "Births by Month",
+        "Weight Trend",
+        "Sales Trend",
+        "Expense Summary"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/debts",
+      "width": 1920,
+      "headings": [
+        "Debt Management"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Inventory",
+      "width": 390,
+      "headings": [
+        "Inventory",
+        "Ready for the next farm round."
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Incidents",
+      "width": 390,
+      "headings": [
+        "Incident log",
+        "The next action should be obvious.",
+        "Open0",
+        "In progress1",
+        "Resolved0"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/UserManagement",
+      "width": 390,
+      "headings": [
+        "Users & access",
+        "The right people. Clear responsibilities.",
+        "Admin",
+        "Farm Manager"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/registry",
+      "width": 390,
+      "headings": [
+        "Goat registry",
+        "Main pen",
+        "Ada",
+        "Obi"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/breeding",
+      "width": 390,
+      "headings": [
+        "Breeding",
+        "Know the pairing. Follow the outcome."
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/weight-logs",
+      "width": 390,
+      "headings": [
+        "Weight logs",
+        "Growth you can actually see.",
+        "GT-001"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/feed-records",
+      "width": 390,
+      "headings": [
+        "Feed records",
+        "Every delivery has a destination.",
+        "Forage"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/health-records",
+      "width": 390,
+      "headings": [
+        "Health records",
+        "Care is a history, not just a status.",
+        "Clinical care0",
+        "Preventive care1"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/flocks",
+      "width": 390,
+      "headings": [
+        "Flocks",
+        "Every flock has a production story.",
+        "ISA Brown"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/daily-logs",
+      "width": 390,
+      "headings": [
+        "Daily production",
+        "A daily view of your production.",
+        "26 Oct 2026",
+        "20 Oct 2026"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/feed-records",
+      "width": 390,
+      "headings": [
+        "Feed records",
+        "Every delivery has a destination.",
+        "Layer mash"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/health-records",
+      "width": 390,
+      "headings": [
+        "Health records",
+        "Care is a history, not just a status.",
+        "Clinical care0",
+        "Preventive care1"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Inventory",
+      "width": 768,
+      "headings": [
+        "Inventory",
+        "Ready for the next farm round."
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Incidents",
+      "width": 768,
+      "headings": [
+        "Incident log",
+        "The next action should be obvious.",
+        "Open0",
+        "In progress1",
+        "Resolved0"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/UserManagement",
+      "width": 768,
+      "headings": [
+        "Users & access",
+        "The right people. Clear responsibilities.",
+        "Admin",
+        "Farm Manager"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/registry",
+      "width": 768,
+      "headings": [
+        "Goat registry",
+        "Main pen",
+        "Ada",
+        "Obi"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/breeding",
+      "width": 768,
+      "headings": [
+        "Breeding",
+        "Know the pairing. Follow the outcome."
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/weight-logs",
+      "width": 768,
+      "headings": [
+        "Weight logs",
+        "Growth you can actually see.",
+        "GT-001"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/feed-records",
+      "width": 768,
+      "headings": [
+        "Feed records",
+        "Every delivery has a destination.",
+        "Forage"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/health-records",
+      "width": 768,
+      "headings": [
+        "Health records",
+        "Care is a history, not just a status.",
+        "Clinical care0",
+        "Preventive care1"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/flocks",
+      "width": 768,
+      "headings": [
+        "Flocks",
+        "Every flock has a production story.",
+        "ISA Brown"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/daily-logs",
+      "width": 768,
+      "headings": [
+        "Daily production",
+        "A daily view of your production.",
+        "26 Oct 2026",
+        "20 Oct 2026"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/feed-records",
+      "width": 768,
+      "headings": [
+        "Feed records",
+        "Every delivery has a destination.",
+        "Layer mash"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/health-records",
+      "width": 768,
+      "headings": [
+        "Health records",
+        "Care is a history, not just a status.",
+        "Clinical care0",
+        "Preventive care1"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Inventory",
+      "width": 1366,
+      "headings": [
+        "Inventory",
+        "Ready for the next farm round."
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Incidents",
+      "width": 1366,
+      "headings": [
+        "Incident log",
+        "The next action should be obvious.",
+        "Open0",
+        "In progress1",
+        "Resolved0"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/UserManagement",
+      "width": 1366,
+      "headings": [
+        "Users & access",
+        "The right people. Clear responsibilities.",
+        "Admin",
+        "Farm Manager"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/registry",
+      "width": 1366,
+      "headings": [
+        "Goat registry",
+        "Main pen",
+        "Ada",
+        "Obi"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/breeding",
+      "width": 1366,
+      "headings": [
+        "Breeding",
+        "Know the pairing. Follow the outcome."
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/weight-logs",
+      "width": 1366,
+      "headings": [
+        "Weight logs",
+        "Growth you can actually see.",
+        "GT-001"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/feed-records",
+      "width": 1366,
+      "headings": [
+        "Feed records",
+        "Every delivery has a destination.",
+        "Forage"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/health-records",
+      "width": 1366,
+      "headings": [
+        "Health records",
+        "Care is a history, not just a status.",
+        "Clinical care0",
+        "Preventive care1"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/flocks",
+      "width": 1366,
+      "headings": [
+        "Flocks",
+        "Every flock has a production story.",
+        "ISA Brown"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/daily-logs",
+      "width": 1366,
+      "headings": [
+        "Daily production",
+        "A daily view of your production.",
+        "26 Oct 2026",
+        "20 Oct 2026"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/feed-records",
+      "width": 1366,
+      "headings": [
+        "Feed records",
+        "Every delivery has a destination.",
+        "Layer mash"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/health-records",
+      "width": 1366,
+      "headings": [
+        "Health records",
+        "Care is a history, not just a status.",
+        "Clinical care0",
+        "Preventive care1"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Inventory",
+      "width": 1920,
+      "headings": [
+        "Inventory",
+        "Ready for the next farm round."
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/Incidents",
+      "width": 1920,
+      "headings": [
+        "Incident log",
+        "The next action should be obvious.",
+        "Open0",
+        "In progress1",
+        "Resolved0"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/UserManagement",
+      "width": 1920,
+      "headings": [
+        "Users & access",
+        "The right people. Clear responsibilities.",
+        "Admin",
+        "Farm Manager"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/registry",
+      "width": 1920,
+      "headings": [
+        "Goat registry",
+        "Main pen",
+        "Ada",
+        "Obi"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/breeding",
+      "width": 1920,
+      "headings": [
+        "Breeding",
+        "Know the pairing. Follow the outcome."
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/weight-logs",
+      "width": 1920,
+      "headings": [
+        "Weight logs",
+        "Growth you can actually see.",
+        "GT-001"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/feed-records",
+      "width": 1920,
+      "headings": [
+        "Feed records",
+        "Every delivery has a destination.",
+        "Forage"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/goats/health-records",
+      "width": 1920,
+      "headings": [
+        "Health records",
+        "Care is a history, not just a status.",
+        "Clinical care0",
+        "Preventive care1"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/flocks",
+      "width": 1920,
+      "headings": [
+        "Flocks",
+        "Every flock has a production story.",
+        "ISA Brown"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/daily-logs",
+      "width": 1920,
+      "headings": [
+        "Daily production",
+        "A daily view of your production.",
+        "26 Oct 2026",
+        "20 Oct 2026"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/feed-records",
+      "width": 1920,
+      "headings": [
+        "Feed records",
+        "Every delivery has a destination.",
+        "Layer mash"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "path": "/poultry/health-records",
+      "width": 1920,
+      "headings": [
+        "Health records",
+        "Care is a history, not just a status.",
+        "Clinical care0",
+        "Preventive care1"
+      ],
+      "overflow": false,
+      "errors": []
+    }
+  ],
+  "runtimeErrors": []
+}

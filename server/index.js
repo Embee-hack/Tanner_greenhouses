@@ -11,6 +11,8 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createPoultryRouter } from "./modules/poultry/router.js";
+import { createFinanceRouter } from "./finance/router.js";
+import { startDebtReminderScheduler } from "./finance/reminders.js";
 import { createGoatRouter } from "./modules/goats/router.js";
 
 const prisma = new PrismaClient();
@@ -1117,6 +1119,8 @@ app.post("/api/users/invite", requireAuth, requireAdmin, async (req, res) => {
   });
 });
 
+app.use("/api", createFinanceRouter({ prisma, requireAuth, requireAdmin, logActivitySafe, broadcastEntityEvent }));
+
 app.use(
   "/api/poultry",
   createPoultryRouter({
@@ -1216,15 +1220,15 @@ app.get("/api/dashboard/greenhouse", requireAuth, asyncHandler(async (req, res) 
   const configs = [
     { entity: "Greenhouse", sort: "code" },
     { entity: "CropCycle" },
-    { entity: "HarvestRecord", sort: "-date", limit: 500 },
+    { entity: "HarvestRecord", sort: "-date" },
     ...(isAdmin(req.user) ? [
-      { entity: "SalesRecord", sort: "-date", limit: 500 },
-      { entity: "ExpenseRecord", sort: "-date", limit: 500 },
+      { entity: "SalesRecord", sort: "-date" },
+      { entity: "ExpenseRecord", sort: "-date" },
     ] : []),
-    { entity: "PlantPopulationLog", sort: "-date", limit: 500 },
-    { entity: "Incident", sort: "-date", limit: 100 },
-    { entity: "InventoryItem", sort: "-updated_date", limit: 200 },
-    { entity: "CalendarEvent", sort: "date", limit: 120 },
+    { entity: "PlantPopulationLog", sort: "-date" },
+    { entity: "Incident", sort: "-date" },
+    { entity: "InventoryItem", sort: "-updated_date" },
+    { entity: "CalendarEvent", sort: "date" },
   ].filter((config) => canReadEntity(req.user, config.entity));
 
   const entityNames = configs.map((config) => config.entity);
@@ -1815,8 +1819,9 @@ const start = async () => {
   try {
     await prisma.$connect();
     startEventReminderScheduler();
+    startDebtReminderScheduler(prisma);
     app.listen(PORT, () => {
-      console.log(`API listening on port ${PORT}`);
+      console.log(`Tanner Greenhouse listening on port ${PORT}`);
     });
   } catch (error) {
     console.error("Failed to start API server:", error);

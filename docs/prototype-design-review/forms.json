@@ -1,0 +1,369 @@
+{
+  "forms": [
+    {
+      "path": "/Greenhouses",
+      "action": "Add Greenhouse",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Greenhouses",
+      "action": "Manage Blocks",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/GreenhouseDailyLogs",
+      "action": "Add Daily Log",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/CropCycles",
+      "action": "New Cycle",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/CropCycles",
+      "action": "Manage Crops",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Harvests",
+      "action": "Log Harvest & Sale",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Harvests",
+      "action": "Manage Grades",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Inventory",
+      "action": "Add Item",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/NurseryBatches",
+      "action": "Add Batch",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/NurseryDailyLogs",
+      "action": "Add Daily Log",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Incidents",
+      "action": "Log Incident",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Treatments",
+      "action": "Log Response",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Workers",
+      "action": "Add Worker",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Workers",
+      "action": "Manage Roles",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/WorkerAttendance",
+      "action": "Add Attendance",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/WorkerAttendance",
+      "action": "Daily Sheet",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/WorkerGrievances",
+      "action": "Log Grievance",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/FarmCalendar",
+      "action": "Add Event",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/UserManagement",
+      "action": "Create User",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Sales",
+      "action": "Record Sale",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Expenses",
+      "action": "Add Expense",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/Debts",
+      "action": "Add debt",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/poultry/houses",
+      "action": "Add Poultry House",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/poultry/flocks",
+      "action": "Add Flock",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/poultry/daily-logs",
+      "action": "Add Daily Log",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/poultry/feed-records",
+      "action": "Add Feed",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/poultry/health-records",
+      "action": "Add Health",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/poultry/workers",
+      "action": "Add Worker",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/poultry/sales",
+      "action": "Add Sale",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/poultry/expenses",
+      "action": "Add Expense",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/goats/pens",
+      "action": "Add Pen",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/goats/registry",
+      "action": "Add Goat",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/goats/breeding",
+      "action": "Add Breeding",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/goats/health-records",
+      "action": "Add Health",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/goats/weight-logs",
+      "action": "Add Weight",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/goats/feed-records",
+      "action": "Add Pen Feed",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/goats/workers",
+      "action": "Add Worker",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/goats/sales",
+      "action": "Add Sale",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    },
+    {
+      "path": "/goats/expenses",
+      "action": "Add Expense",
+      "status": "checked",
+      "focusRestored": true,
+      "unnamedFields": [],
+      "unnamedButtons": [],
+      "overflow": false
+    }
+  ],
+  "runtimeErrors": [],
+  "checks": [
+    "required fields",
+    "validation errors",
+    "retained rejected input",
+    "single submit",
+    "dialog focus trap and Escape",
+    "focus restoration",
+    "multi-product spray",
+    "mobile navigation",
+    "module switching",
+    "effective 200% viewport",
+    "appearance"
+  ]
+}

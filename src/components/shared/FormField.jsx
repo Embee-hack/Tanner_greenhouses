@@ -1,16 +1,13 @@
-import { cn } from "@/lib/utils";
-
-export default function FormField({ label, error, required, children, className }) {
-  return (
-    <div className={cn("space-y-1.5", className)}>
-      {label && (
-        <label className="text-sm font-medium text-foreground">
-          {label}
-          {required && <span className="text-danger ml-1">*</span>}
-        </label>
-      )}
-      {children}
-      {error && <p className="text-xs text-danger">{error}</p>}
-    </div>
-  );
+import { useId } from 'react';
+import { cn } from '@/lib/utils';
+import { FieldContext } from './FieldContext';
+export default function FormField({ label, error, help, required, children, className }) {
+  const id = useId();
+  const value = { id, labelId: label ? `${id}-label` : undefined, helpId: help ? `${id}-help` : undefined, errorId: error ? `${id}-error` : undefined, invalid: Boolean(error), required };
+  return <FieldContext.Provider value={value}><div className={cn('space-y-2 min-w-0', className)}>
+    {label && <label id={value.labelId} className="block text-sm font-medium text-foreground">{label}{required && <span aria-hidden="true" className="text-danger ml-1">*</span>}</label>}
+    {children}
+    {help && <p id={value.helpId} className="text-sm text-muted-foreground">{help}</p>}
+    {error && <p id={value.errorId} role="alert" className="text-sm text-danger">{error}</p>}
+  </div></FieldContext.Provider>;
 }

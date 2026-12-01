@@ -1,11 +1,11 @@
+import { farmToday } from "@/lib/farmDate.js";
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
-import EmptyState from "@/components/shared/EmptyState";
 import DeleteConfirmDialog from "@/components/shared/DeleteConfirmDialog.jsx";
 import ErrorBanner from "@/components/shared/ErrorBanner.jsx";
 import StatusBadge from "@/components/shared/StatusBadge.jsx";
@@ -50,7 +50,7 @@ const ALL_WORKERS_VALUE = "__all_workers__";
 const ALL_STATUSES_VALUE = "__all_statuses__";
 const ALL_CATEGORIES_VALUE = "__all_categories__";
 
-const getToday = () => new Date().toISOString().slice(0, 10);
+const getToday = () => farmToday();
 
 const createDefaultForm = () => ({
   worker_id: "",
@@ -84,6 +84,7 @@ export default function WorkerGrievances() {
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [form, setForm] = useState(createDefaultForm());
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -114,29 +115,12 @@ export default function WorkerGrievances() {
   }, []);
 
   useEffect(() => {
-    const grievanceId = new URLSearchParams(location.search).get("grievance");
-    if (!grievanceId || records.length === 0 || showModal) return;
-
-    const record = records.find((item) => item.id === grievanceId);
-    if (!record) return;
-
-    setEditItem(record);
-    setForm({
-      worker_id: record.worker_id || "",
-      date: record.date || getToday(),
-      category: record.category || "lateness",
-      title: record.title || "",
-      severity: record.severity || "medium",
-      surcharge_amount: record.surcharge_amount != null ? String(record.surcharge_amount) : "",
-      status: record.status || "open",
-      description: record.description || "",
-      resolution_notes: record.resolution_notes || "",
-      resolved_date: record.resolved_date || "",
-    });
-    setError("");
-    setShowModal(true);
-    navigate(createPageUrl("WorkerGrievances"), { replace: true });
-  }, [location.search, navigate, records, showModal]);
+    const id = new URLSearchParams(location.search).get('grievance');
+    const record = id && records.find(item=>item.id===id);
+    if(!record)return;
+    setInspectionRecord(record);
+    navigate(createPageUrl('WorkerGrievances'),{replace:true});
+  },[location.search,navigate,records]);
 
   const workerMap = Object.fromEntries(workers.map((worker) => [worker.id, worker]));
   const activeWorkers = [...workers]
@@ -295,7 +279,7 @@ export default function WorkerGrievances() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Grievance Log"
         subtitle={`${records.length} worker issue${records.length === 1 ? "" : "s"} recorded`}
         actions={
@@ -307,14 +291,18 @@ export default function WorkerGrievances() {
 
       <ErrorBanner message={loadError} onRetry={load} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard title="Open Issues" value={openCount} subtitle="Open and investigating cases" icon={AlertTriangle} color="warning" loading={loading} />
-        <StatCard title="Resolved" value={resolvedCount} subtitle={waivedCount > 0 ? `${waivedCount} waived` : "Closed with action"} icon={CheckCircle2} color="success" loading={loading} />
-        <StatCard title="Waived" value={waivedCount} subtitle="Resolved without surcharge" icon={CircleDashed} color="accent" loading={loading} />
-        <StatCard title="Surcharge Total" value={fmt(totalSurcharge)} subtitle="Recorded worker penalties" icon={Wallet} color="danger" loading={loading} />
-      </div>
 
-      <div className="bg-card border border-border rounded-2xl p-4">
+
+
+
+      <section aria-label="Summary and filters" className="space-y-4 mb-6">
+<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard title="Open Issues" value={openCount} subtitle="Open and investigating cases" icon={AlertTriangle} color="warning" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Resolved" value={resolvedCount} subtitle={waivedCount > 0 ? `${waivedCount} waived` : "Closed with action"} icon={CheckCircle2} color="success" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Waived" value={waivedCount} subtitle="Resolved without surcharge" icon={CircleDashed} color="accent" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Surcharge Total" value={fmt(totalSurcharge)} subtitle="Recorded worker penalties" icon={Wallet} color="danger" loading={loading} unavailable={Boolean(loadError)} />
+      </div>
+<div className="bg-card border border-border rounded-xl p-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <FormField label="Worker">
             <Select value={workerFilter} onValueChange={setWorkerFilter}>
@@ -351,19 +339,12 @@ export default function WorkerGrievances() {
           </FormField>
         </div>
       </div>
+      </section>
 
-      {!loading && filteredRecords.length === 0 ? (
-        <EmptyState
-          icon={AlertTriangle}
-          title="No grievances logged"
-          description="Track lateness, misconduct, surcharges, and how each worker issue was resolved."
-          action={<Button onClick={openCreateModal}><Plus className="w-4 h-4 mr-1" />Log Grievance</Button>}
-        />
-      ) : (
-        <DataTable columns={columns} data={filteredRecords} loading={loading} />
-      )}
+      <DataTable inspectRecord={inspectionRecord} detailColumns={columns.map(c=>["notes","additional_notes","activities","description","resolution_notes"].includes(c.key)?{...c,render:undefined}:c)} columns={columns} data={filteredRecords} loading={loading} error={loadError} />
 
-      <Modal open={showModal} onClose={closeModal} title={editItem ? "Edit Grievance" : "Log Grievance"}>
+
+      <Modal formValue={form} open={showModal} onClose={closeModal} title={editItem ? "Edit Grievance" : "Log Grievance"}>
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField label="Worker" required>

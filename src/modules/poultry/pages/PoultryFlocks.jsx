@@ -56,13 +56,14 @@ export default function PoultryFlocks() {
     return [
       { title: "Total Flocks", value: flocks.length, subtitle: "All flocks and batches", icon: Egg, color: "primary" },
       { title: "Active Flocks", value: activeFlocks, subtitle: "Currently in production", icon: Egg, color: "success" },
-      { title: "Bird Capacity", value: totalBirds.toLocaleString(), subtitle: "Initial birds received", icon: Warehouse, color: "accent" },
+      { title: "Initial birds", value: totalBirds.toLocaleString(), subtitle: "Initial birds received", icon: Warehouse, color: "accent" },
       { title: "Purpose Mix", value: purposeMix || 0, subtitle: "Egg, meat, or breeding lines", icon: Warehouse, color: "warning" },
     ];
   }, [flocks]);
 
   return (
     <RecordManagerPage
+      illustration="poultry"
       title="Flocks"
       subtitle={`${flocks.length} batches tracked across ${houses.length} houses`}
       actionLabel="Add Flock"

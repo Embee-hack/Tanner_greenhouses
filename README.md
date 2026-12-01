@@ -3,7 +3,7 @@
 This project is now independent of Base44.
 
 The platform now has three modules behind a shared auth and app shell:
-- `Greenhouse`: preserved as the approved, locked module
+- `Greenhouse`: existing operations with shared debt integration
 - `Poultry`: flock-based management
 - `Goat Farm`: individual-animal management
 
@@ -99,37 +99,19 @@ Quick test (after login as admin):
 - `POST /api/reminders/test-email` sends a test message.
 - `POST /api/reminders/run` manually runs reminder detection (`{"dry_run": true}` supported).
 
-## 3. Production Deploy (Render + Neon)
+## 3. Production deployment
 
-Use `render.yaml` as a starting blueprint.
+Deploy one Node web service for the React app, API, file uploads and reminder jobs.
+Install dependencies with `npm ci --include=dev`, build with `npm run build`, and
+start with `npm start`. The host supplies `PORT`. Set `DATABASE_URL` to the
+existing Postgres database and keep the current `JWT_SECRET`.
 
-Services:
-- `tanner-greenhouse-api` (Node web service)
-- `tanner-greenhouse-frontend` (Static site)
+## 4. Domain and storage
 
-Required env vars:
-
-API service:
-- `DATABASE_URL` (Neon connection string)
-- `JWT_SECRET`
-- `CLIENT_ORIGIN` (frontend URL, e.g. `https://app.yourdomain.com`)
-- `PUBLIC_BASE_URL` (API URL, e.g. `https://api.yourdomain.com`)
-
-Frontend service:
-- `VITE_API_BASE_URL` (API public URL)
-
-## 4. Domain Setup
-
-1. Add custom domain(s) in Render for both services (for example):
-- Frontend: `app.yourdomain.com`
-- API: `api.yourdomain.com`
-
-2. Create the DNS records Render requests (usually CNAME for subdomains).
-3. Update API env:
-- `CLIENT_ORIGIN=https://app.yourdomain.com`
-- `PUBLIC_BASE_URL=https://api.yourdomain.com`
-4. Update frontend env:
-- `VITE_API_BASE_URL=https://api.yourdomain.com`
+Use one public URL for both the app and its `/api` routes. Leave
+`VITE_API_BASE_URL` unset, set `PUBLIC_BASE_URL` and `CLIENT_ORIGIN` to the
+public origin, and point `UPLOADS_DIR` at persistent storage. See the
+[deployment guide](DEPLOYMENT.md) for migration and verification steps.
 
 ## 5. Useful Commands
 
@@ -141,3 +123,126 @@ npm run dev:client
 npm run db:generate
 npm run db:push
 ```
+
+
+## 6. Debt management
+
+Admins can open **Debts** from the header or the Finance navigation. The shared
+ledger covers Greenhouse, Poultry, Goat Farm and general farm obligations:
+
+- Receivables (money owed to the farm) and payables (money the farm owes).
+- Customer/supplier contact records, manual debts and opening balances.
+- Credit terms on all sales and expense forms (including combined Harvest & Sales): unpaid/partial status, actual
+  amount paid and due date. Credit purchases also require a supplier name.
+- Combined harvest saves and deletes update grade sales atomically; initial partial
+  payments are allocated across grade sales to the cent.
+- Linked debts update sale/expense payment status and amount paid atomically.
+  Repayments are recorded in the ledger and do not create new sales or expenses.
+- Partial payments, full settlements and payment reversals with mandatory reasons.
+  Original payments remain visible after a reversal. Repeated submissions with the
+  same payment request key are idempotent. Concurrent payments cannot overpay.
+- Due dates and overdue flags use Africa/Lagos calendar dates. Header reminders
+  show debts due within seven days or overdue. The page includes an aging report,
+  currency-separated totals and filtered CSV exports.
+- Customer/supplier statements download as standalone HTML, with all debts and
+  payments, including reversals. Open the file and choose **Print / save as PDF**.
+- Debt creation, term changes, payments, reversals and source edits have a
+  transactionally saved audit trail. Debt and payment history cannot be deleted.
+  Unlinked manual debts may be voided after all active payments are reversed.
+
+### Database setup and deployment
+
+The change is additive: `prisma/migrations/20261026120000_add_debt_management/migration.sql`
+adds ledger tables and nullable payment fields to livestock transactions. No
+historical balance is inferred from a partial-payment status.
+
+The production start command runs `prisma db push`, so the additive
+schema is applied on the next backend deployment. For local development:
+
+```bash
+npm run db:generate
+npm run db:push
+```
+
+For deployments that apply SQL migrations manually, apply the new SQL migration
+once to the existing schema instead of also running it through another migration
+workflow. This repository's original setup uses `db push`; do not switch an
+existing database to `prisma migrate deploy` without first baselining it.
+
+### Review existing balances
+
+Use **Review existing records**, select a transaction, confirm its customer or
+supplier, enter its actual amount already paid, and set its due date. Legacy
+partial/unknown transactions require an explicit paid amount. Existing expense
+payment defaults do not prove historical settlement; review them against receipts.
+Each source transaction can be linked once. Linking preserves its original
+revenue/expense total. Farm managers retain existing paid-record operations;
+credit transactions and debt management require admin access.
+
+Linked amounts, counterparties and transaction dates are protected from ordinary
+source edits. Due dates, references and notes can be updated from the debt page;
+incorrect payments are corrected through reversal. Standalone debt amounts are
+corrected by reversing payments, voiding the incorrect debt and creating its
+replacement. Linked transactions retain their source and cannot be deleted.
+
+Farm sales/expenses remain NGN. Standalone debts support NGN, USD, EUR and GBP;
+payments use the debt's currency. Totals and statements keep currencies separate
+and do not apply the header's display exchange rate.
+
+### Optional email reminders
+
+Set `DEBT_REMINDER_ENABLED=true` with the existing `SMTP_*` settings to enable a
+daily admin digest of overdue debts and debts due in the next seven days. The
+scheduler checks hourly, including a check at startup. It sends to admin users
+only; it does not contact customers or suppliers. Duplicate deliveries are
+prevented across API instances with a unique daily delivery claim. Failed or
+uncertain deliveries are logged and retained in `DebtReminderDelivery`, without
+automatic retries that could send duplicate emails. Email reminders default off.
+
+### Verification
+
+```bash
+npm run test:debt
+# Point ONLY at an isolated PostgreSQL test database with the current schema:
+DEBT_TEST_DATABASE_URL=postgresql://... npm run test:debt:integration
+# Optional: install Playwright locally or point PLAYWRIGHT_MODULE at its module:
+DEBT_TEST_DATABASE_URL=postgresql://... npm run test:debt:browser
+```
+
+Integration tests create fixtures and admin users in that test database, start a
+local API on port 55440, and verify source links, exact balances, rollback,
+authorization, simultaneous payments, idempotency, reversals, legacy imports and
+reminder deduplication. They do not send email. Browser verification also starts
+Vite on port 55441 and checks forms, statements, routes and mobile layout.
+
+
+## 7. UI refresh and review
+
+The interface now shares one farm shell, accessible field/dialog primitives,
+responsive tables, chart-data alternatives, local appearance preference and
+Africa/Lagos date helpers. The earlier debt implementation remains integrated.
+
+See [the UI review package](docs/ui-review/README.md) for before/after images,
+route and form coverage, metric definitions, checks, and remaining data-policy
+questions. This review uses anonymous fixtures; visual tests never seed or write
+live farm data.
+
+```bash
+npm run test:ui
+npm run test:ui:visual
+npm run test:ui:forms
+npm run test:ui:quality
+```
+
+Browser checks require Playwright or `PLAYWRIGHT_MODULE` pointing to its module.
+They start temporary Vite previews on ports 55442–55444 and intercept all API
+requests. Server schemas and existing farm records do not need changing for this
+UI refresh.
+
+## 8. Prototype-inspired design
+
+The supplied interactive prototype now guides the app’s shared design, illustrated farm dashboards and record cards. Existing APIs, accounting rules and permissions are retained. See [design previews and verification](docs/prototype-design-review/README.md) for 46-route/four-width coverage, 39 form checks, prototype workflow checks and isolated database persistence results. Run `npm run test:ui:prototype` for the new explorer, navigation and card/table checks.
+
+## 9. Individual prototype page layouts
+
+The second prototype pass rebuilds the individual record workspaces, including the inventory shelves, crop timelines, nursery trays and Settings editor. See [current previews, behavior and verification](docs/prototype-page-review/README.md). Run `npm run test:ui:layouts` for the additional page-specific workflow checks.

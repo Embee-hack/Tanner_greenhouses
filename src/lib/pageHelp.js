@@ -1,4 +1,15 @@
 const pageHelp = {
+  Debts: {
+    title: "Debt Management",
+    purpose: "Track customer balances and supplier debts across all farm sections, with payment history, aging and statements.",
+    steps: [
+      "Choose Money owed to us or Money we owe, then filter by section, customer, status or currency.",
+      "Credit sales and expenses create linked debts automatically. Review existing records to enter historical paid amounts accurately.",
+      "Open a debt to record a payment, reverse an incorrect payment, or update the due date and notes.",
+      "Use Customers & suppliers to manage contact details and download a complete printable account statement.",
+      "Export a filtered CSV report or open Aging report to review overdue balances. Amounts stay in each debt's original currency.",
+    ],
+  },
   Dashboard: {
     title: "Dashboard",
     purpose: "Use this as the farm command center for live KPIs, urgent issues, scheduled work, harvest trends, and greenhouse performance.",

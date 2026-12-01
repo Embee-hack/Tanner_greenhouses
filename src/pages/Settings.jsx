@@ -1,3 +1,4 @@
+import SettingsWorkspace from '@/components/workspaces/SettingsWorkspace';
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -47,10 +48,10 @@ const loadDashboardDataFallback = async (isAdmin) => {
   const [greenhouses, cycles, harvests, sales, expenses, popLogs, incidents, inventoryItems, workerRows, calendarEvents] = await Promise.all([
     base44.entities.Greenhouse.list("code"),
     base44.entities.CropCycle.list(),
-    base44.entities.HarvestRecord.list("-date", 500),
-    isAdmin ? base44.entities.SalesRecord.list("-date", 500) : Promise.resolve([]),
-    isAdmin ? base44.entities.ExpenseRecord.list("-date", 500) : Promise.resolve([]),
-    base44.entities.PlantPopulationLog.list("-date", 500),
+    base44.entities.HarvestRecord.list("-date"),
+    isAdmin ? base44.entities.SalesRecord.list("-date") : Promise.resolve([]),
+    isAdmin ? base44.entities.ExpenseRecord.list("-date") : Promise.resolve([]),
+    base44.entities.PlantPopulationLog.list("-date"),
     base44.entities.Incident.list("-date", 100),
     base44.entities.InventoryItem.list("-updated_date", 200),
     base44.entities.Worker.list(),
@@ -72,14 +73,14 @@ const loadDashboardDataFallback = async (isAdmin) => {
 };
 
 const helpSections = [
-  { label: "Overview", icon: Gauge, tone: "text-sky-300", pages: ["Dashboard"] },
+  { label: "Overview", icon: Gauge, tone: "text-sky-700 dark:text-sky-300", pages: ["Dashboard"] },
   { label: "Operations", icon: Sprout, tone: "text-primary", pages: ["Greenhouses", "GreenhouseDailyLogs", "CropCycles", "Harvests", "Inventory"] },
-  { label: "Nursery", icon: Leaf, tone: "text-lime-300", pages: ["NurseryBatches", "NurseryDailyLogs"] },
-  { label: "Plant Health", icon: FlaskConical, tone: "text-amber-300", pages: ["Incidents", "Treatments"] },
-  { label: "Finance", icon: DollarSign, tone: "text-cyan-300", pages: ["Sales", "Expenses"] },
-  { label: "Team", icon: Users, tone: "text-violet-300", pages: ["Workers", "WorkerAttendance", "WorkerGrievances"] },
+  { label: "Nursery", icon: Leaf, tone: "text-lime-700 dark:text-lime-300", pages: ["NurseryBatches", "NurseryDailyLogs"] },
+  { label: "Plant Health", icon: FlaskConical, tone: "text-amber-700 dark:text-amber-300", pages: ["Incidents", "Treatments"] },
+  { label: "Finance", icon: DollarSign, tone: "text-cyan-700 dark:text-cyan-300", pages: ["Sales", "Expenses"] },
+  { label: "Team", icon: Users, tone: "text-violet-700 dark:text-violet-300", pages: ["Workers", "WorkerAttendance", "WorkerGrievances"] },
   { label: "Planning", icon: CalendarDays, tone: "text-rose-300", pages: ["FarmCalendar", "Compare"] },
-  { label: "Administration", icon: ShieldCheck, tone: "text-emerald-300", pages: ["UserManagement", "ActivityLog", "Settings"] },
+  { label: "Administration", icon: ShieldCheck, tone: "text-emerald-700 dark:text-emerald-300", pages: ["UserManagement", "ActivityLog", "Settings"] },
 ];
 
 const pageIconMap = {
@@ -108,12 +109,12 @@ const pageIconMap = {
 function MetricTile({ label, value, caption, icon: Icon, tone = "primary" }) {
   const toneClass = {
     primary: { glow: "from-primary/20", icon: "text-primary" },
-    amber: { glow: "from-amber-400/20", icon: "text-amber-300" },
-    cyan: { glow: "from-cyan-400/20", icon: "text-cyan-300" },
+    amber: { glow: "from-amber-400/20", icon: "text-amber-700 dark:text-amber-300" },
+    cyan: { glow: "from-cyan-400/20", icon: "text-cyan-700 dark:text-cyan-300" },
   }[tone] || { glow: "from-primary/20", icon: "text-primary" };
 
   return (
-    <div className="console-surface group relative overflow-hidden rounded-2xl border px-4 py-4">
+    <div className="console-surface group relative overflow-hidden rounded-xl border px-4 py-4">
       <div className={`absolute inset-x-0 top-0 h-16 bg-gradient-to-b ${toneClass.glow} to-transparent opacity-70`} />
       <div className="flex items-center justify-between gap-3">
         <div className="relative text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">{label}</div>
@@ -143,7 +144,7 @@ function SectionHeader({ icon: Icon, title, subtitle }) {
 
 function IconFrame({ icon: Icon, className = "" }) {
   return (
-    <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary shadow-[inset_0_1px_0_hsl(140_30%_90%/0.08)] ${className}`}>
+    <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/12 text-primary  ${className}`}>
       <Icon className="h-5 w-5" />
     </span>
   );
@@ -151,7 +152,7 @@ function IconFrame({ icon: Icon, className = "" }) {
 
 function CollapsiblePanel({ icon: Icon, title, subtitle, meta, open, onToggle, children }) {
   return (
-    <section className="console-glass overflow-hidden rounded-2xl border">
+    <section className="console-glass overflow-hidden rounded-xl border">
       <button
         type="button"
         onClick={onToggle}
@@ -318,7 +319,7 @@ export default function Settings() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Workspace Settings"
         subtitle="Setup readiness, configuration tools, and in-app help links."
         actions={
@@ -331,6 +332,7 @@ export default function Settings() {
 
       <ErrorBanner message={loadError} onRetry={load} />
 
+      <SettingsWorkspace tools={configurationTools}>
       <CollapsiblePanel
         icon={SettingsIcon}
         title="Launch Readiness"
@@ -346,13 +348,13 @@ export default function Settings() {
               title="Setup Status"
               subtitle="A concise view of launch readiness. Completed setup remains here for audit and onboarding."
             />
-            <div className="mb-4 rounded-2xl border border-primary/20 bg-card/35 p-3">
+            <div className="mb-4 rounded-xl border border-primary/20 bg-card/35 p-3">
               <div className="mb-2 flex items-center justify-between text-xs font-semibold">
                 <span className="uppercase tracking-[0.14em] text-muted-foreground">Progress</span>
                 <span className="text-primary">{readyPercent}% ready</span>
               </div>
               <div className="h-3 overflow-hidden rounded-full bg-muted ring-1 ring-border/70">
-                <div className="h-full rounded-full bg-gradient-to-r from-primary via-emerald-300 to-cyan-300 shadow-[0_0_18px_hsl(var(--primary)/0.45)] transition-all" style={{ width: `${readyPercent}%` }} />
+                <div className="h-full rounded-full bg-gradient-to-r from-primary via-emerald-300 to-cyan-300  transition-all" style={{ width: `${readyPercent}%` }} />
               </div>
             </div>
             {pendingItems.length > 0 ? (
@@ -375,7 +377,7 @@ export default function Settings() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-success/35 bg-gradient-to-br from-success/14 via-success/8 to-cyan-400/8 px-4 py-4 shadow-[inset_0_1px_0_hsl(140_30%_90%/0.06)]">
+              <div className="rounded-xl border border-success/35 bg-gradient-to-br from-success/14 via-success/8 to-cyan-400/8 px-4 py-4 ">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-success/15 text-success ring-1 ring-success/30">
                     <CheckCircle2 className="h-5 w-5" />
@@ -408,7 +410,7 @@ export default function Settings() {
       <CollapsiblePanel
         icon={Wrench}
         title="Configuration Tools"
-        subtitle="Operational setup and admin controls that should live in Settings."
+        subtitle="Manage farm locations, crop catalogues, team roles, and account settings."
         meta={`${configurationTools.length} tools`}
         open={openSections.tools}
         onToggle={() => toggleSection("tools")}
@@ -417,13 +419,13 @@ export default function Settings() {
           {configurationTools.map((tool) => {
             const Icon = tool.icon;
             return (
-              <div key={tool.key} className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card/28 p-4 transition-colors hover:border-primary/45 hover:bg-muted/25">
+              <div key={tool.key} className="group relative overflow-hidden rounded-xl border border-border/80 bg-card/28 p-4 transition-colors hover:border-primary/45 hover:bg-muted/25">
                 <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/55 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <IconFrame icon={Icon} />
                     <div>
-                      <div className="text-[0.68rem] font-bold uppercase tracking-[0.16em] text-primary/85">{tool.group}</div>
+                      <div className="text-[max(0.68rem,var(--reading-font-min,0rem))] font-bold uppercase tracking-[0.16em] text-primary/85">{tool.group}</div>
                       <div className="mt-1 text-sm font-bold text-foreground">{tool.title}</div>
                     </div>
                   </div>
@@ -475,7 +477,7 @@ export default function Settings() {
             const SectionIcon = section.icon;
             const sectionOpen = helpQuery.trim() ? true : openHelpSections[section.label] !== false;
             return (
-              <div key={section.label} className="overflow-hidden rounded-2xl border border-border/80 bg-card/25">
+              <div key={section.label} className="overflow-hidden rounded-xl border border-border/80 bg-card/25">
                 <button
                   type="button"
                   onClick={() => toggleHelpSection(section.label)}
@@ -533,6 +535,8 @@ export default function Settings() {
           })}
         </div>
       </CollapsiblePanel>
+
+      </SettingsWorkspace>
 
       <Modal open={!!selectedHelp} onClose={() => setHelpPageName("")} title={`${selectedHelp?.title || "Page"} Help`} size="lg">
         {selectedHelp ? (

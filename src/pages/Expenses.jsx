@@ -1,3 +1,8 @@
+import RecordWorkspace from '@/components/workspaces/RecordWorkspace';
+import RecordActions from '@/components/shared/RecordActions';
+import { ChartData } from "@/components/shared/ChartPanel.jsx";
+import { farmToday } from "@/lib/farmDate.js";
+import PaymentTerms, { paymentDefaults } from "@/components/finance/PaymentTerms.jsx";
 import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -44,7 +49,7 @@ const PAYMENT_METHODS = [
 ];
 const COLORS = ["hsl(152,60%,32%)","hsl(38,95%,52%)","hsl(199,89%,48%)","hsl(280,65%,60%)","hsl(0,72%,51%)","hsl(340,75%,55%)","hsl(45,90%,50%)","hsl(170,60%,40%)","hsl(230,70%,60%)","hsl(90,55%,45%)"];
 
-const defaultForm = { date: new Date().toISOString().slice(0, 10), category: "labor", amount: "", payment_method: "cash", greenhouse_id: "", description: "" };
+const defaultForm = { ...paymentDefaults, date: farmToday(), category: "labor", amount: "", payment_method: "cash", greenhouse_id: "", description: "" };
 const SHARED_GREENHOUSE_VALUE = "__shared__";
 
 const formatExpenseDate = (dateStr) => {
@@ -65,13 +70,13 @@ const formatExpenseMonth = (monthKey) => {
 };
 
 const CATEGORY_COLORS = {
-  labor: "bg-sky-400/14 text-sky-200 border-sky-300/30",
-  fertilizer: "bg-lime-400/14 text-lime-200 border-lime-300/30",
-  pesticide: "bg-orange-400/14 text-orange-200 border-orange-300/30",
-  water: "bg-cyan-400/14 text-cyan-200 border-cyan-300/30",
+  labor: "bg-sky-400/14 text-sky-700 dark:text-sky-200 border-sky-300/30",
+  fertilizer: "bg-lime-400/14 text-lime-700 dark:text-lime-200 border-lime-300/30",
+  pesticide: "bg-orange-400/14 text-orange-700 dark:text-orange-200 border-orange-300/30",
+  water: "bg-cyan-400/14 text-cyan-700 dark:text-cyan-200 border-cyan-300/30",
   energy: "bg-warning/14 text-warning border-warning/30",
-  packaging: "bg-purple-400/14 text-purple-200 border-purple-300/30",
-  transport: "bg-indigo-400/14 text-indigo-200 border-indigo-300/30",
+  packaging: "bg-purple-400/14 text-purple-700 dark:text-purple-200 border-purple-300/30",
+  transport: "bg-indigo-400/14 text-indigo-700 dark:text-indigo-200 border-indigo-300/30",
   equipment: "bg-muted/70 text-muted-foreground border-border",
   seeds: "bg-success/14 text-success border-success/30",
   other: "bg-muted text-muted-foreground border-border",
@@ -88,7 +93,7 @@ const getExpenseSelectionState = (rows, selectedIds) => {
 };
 
 export default function Expenses() {
-  const { fmt, symbol } = useCurrency();
+  const { fmt } = useCurrency();
   const { user } = useAuth();
   const isAdmin = isAdminUser(user);
   const location = useLocation();
@@ -97,6 +102,7 @@ export default function Expenses() {
   const [greenhouses, setGreenhouses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [form, setForm] = useState(defaultForm);
   const [editItem, setEditItem] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -106,13 +112,16 @@ export default function Expenses() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState("");
+  const [search, setSearch] = useState("");
+  const [monthFilter, setMonthFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [expandedDates, setExpandedDates] = useState([]);
 
   const load = async () => {
     try {
       setLoading(true);
       const [ex, gh] = await Promise.all([
-        base44.entities.ExpenseRecord.list("-date", 200),
+        base44.entities.ExpenseRecord.list("-date"),
         base44.entities.Greenhouse.list("code"),
       ]);
       setRecords(ex);
@@ -128,31 +137,18 @@ export default function Expenses() {
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
-    const expenseId = new URLSearchParams(location.search).get("expense");
-    if (!expenseId || records.length === 0 || showModal) return;
-
-    const row = records.find((item) => item.id === expenseId);
-    if (!row) return;
-
-    setEditItem(row);
-    setForm({
-      ...defaultForm,
-      ...row,
-      payment_method: row.payment_method || "cash",
-      greenhouse_id: row.greenhouse_id || "",
-      amount: row.amount != null ? String(row.amount) : "",
-      description: row.description || "",
-    });
-    setError("");
-    setShowModal(true);
-    navigate(createPageUrl("Expenses"), { replace: true });
-  }, [location.search, navigate, records, showModal]);
+    const id = new URLSearchParams(location.search).get('expense');
+    const record = id && records.find(item=>item.id===id);
+    if(!record)return;
+    setInspectionRecord(record);
+    navigate(createPageUrl('Expenses'), {replace:true});
+  }, [location.search, navigate, records]);
 
   const ghMap = Object.fromEntries(greenhouses.map(g => [g.id, g]));
 
   const openCreate = () => {
     setEditItem(null);
-    setForm(defaultForm);
+    setForm({ ...defaultForm, date: farmToday() });
     setError("");
     setShowModal(true);
   };
@@ -252,7 +248,7 @@ export default function Expenses() {
   };
 
   const sortedRecords = useMemo(() => {
-    const sorted = [...records];
+    const sorted = records.filter(row=>(!search || `${row.description||""} ${row.supplier||""} ${row.id}`.toLowerCase().includes(search.toLowerCase())) && (!monthFilter || row.date?.startsWith(monthFilter)) && (categoryFilter === "all" || row.category === categoryFilter));
     sorted.sort((a, b) => {
       const dateCompare = String(b.date || "").localeCompare(String(a.date || ""));
       if (dateCompare !== 0) return dateCompare;
@@ -263,7 +259,7 @@ export default function Expenses() {
       return Number(b.amount || 0) - Number(a.amount || 0);
     });
     return sorted;
-  }, [records]);
+  }, [records, search, monthFilter, categoryFilter]);
 
   const groupedRecords = useMemo(() => {
     const groups = new Map();
@@ -353,7 +349,7 @@ export default function Expenses() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Expenses"
         subtitle={isAdmin ? `${fmt(totalExpenses)} total` : `${records.length} expense record${records.length === 1 ? "" : "s"}`}
         actions={
@@ -364,6 +360,10 @@ export default function Expenses() {
       />
 
       <ErrorBanner message={loadError} onRetry={load} />
+      <section aria-label="Summary and filters" className="space-y-5 mb-6">
+
+      <div className="rounded-xl border bg-card p-4 space-y-3"><div className="grid sm:grid-cols-3 gap-3"><FormField label="Search expenses"><Input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Supplier, description or reference" /></FormField><FormField label="Month"><Input type="month" value={monthFilter} onChange={e=>setMonthFilter(e.target.value)} /></FormField><FormField label="Category"><Select value={categoryFilter} onValueChange={setCategoryFilter}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All categories</SelectItem>{CATEGORIES.map(c=><SelectItem key={c} value={c}>{c.replaceAll('_',' ')}</SelectItem>)}</SelectContent></Select></FormField></div><p className="text-sm text-muted-foreground">{sortedRecords.length} matching records · {fmt(sortedRecords.reduce((sum,r)=>sum+Number(r.amount||0),0))}. Overview totals cover all recorded expenses.</p></div>
+
 
       {error && (
         <div className="bg-danger/10 text-danger text-sm rounded-lg px-4 py-2">{error}</div>
@@ -374,7 +374,7 @@ export default function Expenses() {
           <h3 className="font-semibold text-sm mb-4">Expense Breakdown</h3>
           <div className="flex flex-col sm:flex-row items-center gap-6">
             <div className="w-full sm:w-56 flex-shrink-0" style={{ height: 200 }}>
-              <ResponsiveContainer width="100%" height="100%">
+              <ChartData loading={loading} title="Expenses"><ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
                     data={pieData}
@@ -390,7 +390,7 @@ export default function Expenses() {
                   </Pie>
                   <Tooltip formatter={(v, name) => [fmt(v), name.charAt(0).toUpperCase() + name.slice(1)]} />
                 </PieChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer></ChartData>
             </div>
             <div className="flex-1 w-full space-y-2">
               {pieData
@@ -418,7 +418,7 @@ export default function Expenses() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {monthlyGroups.map((monthGroup) => (
-              <div key={monthGroup.month} className="rounded-2xl border border-border bg-card p-4">
+              <div key={monthGroup.month} className="rounded-xl border border-border bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold text-foreground">{formatExpenseMonth(monthGroup.month)}</div>
@@ -427,7 +427,7 @@ export default function Expenses() {
                     </div>
                   </div>
                   <div className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-right">
-                    <div className="text-[11px] text-muted-foreground">Monthly Total</div>
+                    <div className="text-[max(0.6875rem,var(--reading-font-min,0rem))] text-muted-foreground">Monthly Total</div>
                     <div className="text-sm font-semibold text-foreground whitespace-nowrap">{fmt(monthGroup.totalAmount, 2)}</div>
                   </div>
                 </div>
@@ -436,7 +436,7 @@ export default function Expenses() {
                     {monthGroup.topCategories.map((category) => {
                       const catClass = CATEGORY_COLORS[category] || CATEGORY_COLORS.other;
                       return (
-                        <span key={category} className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border capitalize ${catClass}`}>
+                        <span key={category} className={`text-[max(0.6875rem,var(--reading-font-min,0rem))] font-semibold px-2 py-0.5 rounded-full border capitalize ${catClass}`}>
                           {category.replace(/_/g, " ")}
                         </span>
                       );
@@ -449,12 +449,18 @@ export default function Expenses() {
         </section>
       )}
 
+
+      </section>
+
+      <RecordWorkspace inspectRecord={inspectionRecord} data={sortedRecords} loading={loading} error={loadError} onRowClick={openEdit} columns={[{key:'__select',label:'',render:(_,row)=><Checkbox checked={selectedIds.includes(row.id)} onCheckedChange={checked=>toggleSelectOne(row.id,checked===true)} aria-label={`Select expense ${row.id}`} />},{key:'description',label:'Description'},{key:'category',label:'Category'},{key:'greenhouse_id',label:'Allocation',render:value=>ghMap[value]?.code||'Shared'},{key:'date',label:'Date'},...(isAdmin?[{key:'amount',label:'Amount',render:value=>fmt(value)}]:[]),{key:'payment_method',label:'Payment method'},{key:'actions',label:'Actions',render:(_,row)=><RecordActions ariaLabel={`Actions for expense ${row.id}`} onEdit={()=>openEdit(row)} onDelete={()=>requestDeleteSingle(row.id)} extraActions={[{label:'Duplicate',onSelect:()=>handleDuplicate(row)}]} />}]} />
+      <section aria-label="Daily grouped expense report" className="space-y-5">
+<h2 className="text-lg font-semibold">Daily grouped expense report</h2>
       {!loading && records.length === 0 ? (
         <EmptyState icon={DollarSign} title="No expenses recorded" description="Track your farm expenses." action={<Button onClick={openCreate}><Plus className="w-4 h-4 mr-1" />Add Expense</Button>} />
       ) : (
         <Accordion type="multiple" value={expandedDates} onValueChange={setExpandedDates} className="space-y-3">
           {groupedRecords.map((group) => (
-            <AccordionItem key={group.date} value={group.date} className="rounded-2xl border border-border bg-card px-4">
+            <AccordionItem key={group.date} value={group.date} className="rounded-xl border border-border bg-card px-4">
               <div className="flex items-start gap-3">
                 <div className="pt-4" onClick={(event) => event.stopPropagation()}>
                   <Checkbox
@@ -473,7 +479,7 @@ export default function Expenses() {
                     </div>
                     <div className="flex flex-col gap-2 md:items-end">
                       <div className="rounded-xl border border-border bg-muted/30 px-3 py-2">
-                        <div className="text-[11px] text-muted-foreground">Total Spent</div>
+                        <div className="text-[max(0.6875rem,var(--reading-font-min,0rem))] text-muted-foreground">Total Spent</div>
                         <div className="text-sm font-semibold text-foreground">{fmt(group.totalAmount, 2)}</div>
                       </div>
                       {group.topCategories.length > 0 ? (
@@ -481,7 +487,7 @@ export default function Expenses() {
                           {group.topCategories.map((category) => {
                             const catClass = CATEGORY_COLORS[category] || CATEGORY_COLORS.other;
                             return (
-                              <span key={category} className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border capitalize ${catClass}`}>
+                              <span key={category} className={`text-[max(0.6875rem,var(--reading-font-min,0rem))] font-semibold px-2 py-0.5 rounded-full border capitalize ${catClass}`}>
                                 {category.replace(/_/g, " ")}
                               </span>
                             );
@@ -597,9 +603,12 @@ export default function Expenses() {
         </Accordion>
       )}
 
+
+      
+</section>
       {selectedIds.length > 0 && (
         <div className="fixed bottom-6 right-6 z-40">
-          <div className="rounded-2xl border border-border bg-card/95 backdrop-blur shadow-lg px-3 py-3 flex items-center gap-2">
+          <div className="rounded-xl border border-border bg-card/95 backdrop-blur shadow-lg px-3 py-3 flex items-center gap-2">
             <span className="text-sm text-muted-foreground pr-1">{selectedIds.length} selected</span>
             <Button variant="outline" size="sm" onClick={() => setSelectedIds([])} disabled={deleting}>Clear</Button>
             <Button size="sm" variant="destructive" onClick={requestDeleteBulk} disabled={deleting}>
@@ -610,14 +619,14 @@ export default function Expenses() {
         </div>
       )}
 
-      <Modal open={showModal} onClose={() => { setShowModal(false); setEditItem(null); }} title={editItem ? "Edit Expense" : "Add Expense"}>
+      <Modal formValue={form} open={showModal} onClose={() => { setShowModal(false); setEditItem(null); }} title={editItem ? "Edit Expense" : "Add Expense"}>
         <div className="space-y-4">
           {error && <div className="bg-danger/10 text-danger text-sm rounded-lg px-4 py-2">{error}</div>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField label="Date" required>
               <Input type="date" value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
             </FormField>
-            <FormField label={`Amount (${symbol})`} required>
+            <FormField label={`Amount (NGN)`} required>
               <Input type="number" value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder="0.00" step="0.01" />
             </FormField>
           </div>
@@ -649,6 +658,7 @@ export default function Expenses() {
               </Select>
             </FormField>
           </div>
+          <PaymentTerms form={form} setForm={setForm} expense editing={Boolean(editItem)} record={editItem} />
           <FormField label="Description">
             <Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Optional..." />
           </FormField>

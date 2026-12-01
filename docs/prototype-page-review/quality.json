@@ -1,0 +1,132 @@
+{
+  "contrast": [
+    {
+      "theme": "light",
+      "fg": "foreground",
+      "bg": "background",
+      "color": "rgb(15, 23, 41)",
+      "background": "rgb(248, 250, 252)",
+      "ratio": 17.08
+    },
+    {
+      "theme": "light",
+      "fg": "muted-foreground",
+      "bg": "card",
+      "color": "rgb(72, 86, 106)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 7.46
+    },
+    {
+      "theme": "light",
+      "fg": "primary-foreground",
+      "bg": "primary",
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(29, 79, 215)",
+      "ratio": 6.66
+    },
+    {
+      "theme": "light",
+      "fg": "warning",
+      "bg": "card",
+      "color": "rgb(142, 81, 6)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 6.31
+    },
+    {
+      "theme": "light",
+      "fg": "danger",
+      "bg": "card",
+      "color": "rgb(186, 28, 28)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 6.42
+    },
+    {
+      "theme": "light",
+      "fg": "input",
+      "bg": "card",
+      "color": "rgb(101, 117, 139)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 4.7
+    },
+    {
+      "theme": "light",
+      "fg": "ring",
+      "bg": "card",
+      "color": "rgb(29, 79, 215)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 6.66
+    },
+    {
+      "theme": "dark",
+      "fg": "foreground",
+      "bg": "background",
+      "color": "rgb(248, 250, 252)",
+      "background": "rgb(11, 17, 30)",
+      "ratio": 18.03
+    },
+    {
+      "theme": "dark",
+      "fg": "muted-foreground",
+      "bg": "card",
+      "color": "rgb(182, 192, 206)",
+      "background": "rgb(22, 29, 45)",
+      "ratio": 9.15
+    },
+    {
+      "theme": "dark",
+      "fg": "primary-foreground",
+      "bg": "primary",
+      "color": "rgb(15, 23, 41)",
+      "background": "rgb(97, 166, 250)",
+      "ratio": 7.1
+    },
+    {
+      "theme": "dark",
+      "fg": "warning",
+      "bg": "card",
+      "color": "rgb(251, 212, 55)",
+      "background": "rgb(22, 29, 45)",
+      "ratio": 11.68
+    },
+    {
+      "theme": "dark",
+      "fg": "danger",
+      "bg": "card",
+      "color": "rgb(251, 136, 136)",
+      "background": "rgb(22, 29, 45)",
+      "ratio": 7.2
+    },
+    {
+      "theme": "dark",
+      "fg": "input",
+      "bg": "card",
+      "color": "rgb(123, 142, 167)",
+      "background": "rgb(22, 29, 45)",
+      "ratio": 5.02
+    },
+    {
+      "theme": "dark",
+      "fg": "ring",
+      "bg": "card",
+      "color": "rgb(97, 166, 250)",
+      "background": "rgb(22, 29, 45)",
+      "ratio": 6.69
+    }
+  ],
+  "checks": [
+    "Lagos midnight with browser in Los Angeles",
+    "calendar today matches form date",
+    "light and dark core text contrast",
+    "reduced motion / forced colours preview",
+    "exchange failure keeps display currency",
+    "incident detail opens and cancels",
+    "stock adjustment opens and cancels",
+    "worker detail opens and cancels",
+    "25-row rendering and next page",
+    "health records remain visible in non-chart panels",
+    "edit prefill",
+    "duplicate stays a local draft with fresh tag",
+    "delete confirmation opens and cancels",
+    "manager restrictions on six admin routes"
+  ]
+}

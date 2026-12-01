@@ -1,0 +1,54 @@
+/* Workspace identity is independent of red/yellow/green operational statuses.
+   Root tokens also reach Radix portals (mobile navigation, forms and menus). */
+html[data-farm-module=greenhouse] {
+  --primary: 148 48% 30%; --ring: 148 48% 30%;
+  --accent: 145 35% 93%; --accent-foreground: 148 48% 25%;
+  --chart-1: 148 40% 43%;
+  --farm-sidebar: 154 47% 16%; --farm-sidebar-hover: 154 30% 24%;
+  --farm-sidebar-muted: 145 20% 79%;
+  --farm-mark: 91 45% 73%; --farm-mark-ink: 154 47% 16%;
+  --farm-selected: 144 38% 91%; --farm-selected-ink: 148 48% 25%;
+}
+html[data-farm-module=poultry] {
+  --primary: 216 56% 40%; --ring: 216 56% 40%;
+  --accent: 214 70% 94%; --accent-foreground: 216 56% 32%;
+  --background: 213 35% 98%; --chart-1: 216 56% 54%;
+  --farm-sidebar: 216 47% 20%; --farm-sidebar-hover: 216 34% 29%;
+  --farm-sidebar-muted: 214 35% 82%;
+  --farm-mark: 211 70% 85%; --farm-mark-ink: 216 47% 20%;
+  --farm-selected: 214 70% 94%; --farm-selected-ink: 216 56% 32%;
+}
+html[data-farm-module=goats] {
+  --primary: 286 32% 38%; --ring: 286 32% 38%;
+  --accent: 285 40% 94%; --accent-foreground: 286 32% 31%;
+  --background: 285 20% 98%; --chart-1: 286 32% 52%;
+  --farm-sidebar: 285 28% 20%; --farm-sidebar-hover: 285 24% 29%;
+  --farm-sidebar-muted: 285 22% 83%;
+  --farm-mark: 285 42% 85%; --farm-mark-ink: 285 28% 20%;
+  --farm-selected: 285 40% 94%; --farm-selected-ink: 286 32% 31%;
+}
+html[data-farm-module] { --primary-foreground: 0 0% 100%; }
+html.dark[data-farm-module=greenhouse] { --primary: 148 40% 76%; --ring: 148 40% 76%; --accent: 148 25% 23%; --accent-foreground: 148 40% 86%; --chart-1: 148 40% 76%; }
+html.dark[data-farm-module=poultry] { --primary: 214 65% 78%; --ring: 214 65% 78%; --accent: 216 32% 25%; --accent-foreground: 214 65% 88%; --background: 218 35% 9%; --chart-1: 214 65% 78%; }
+html.dark[data-farm-module=goats] { --primary: 285 40% 80%; --ring: 285 40% 80%; --accent: 285 25% 25%; --accent-foreground: 285 40% 89%; --background: 280 22% 9%; --chart-1: 285 40% 80%; }
+html.dark[data-farm-module] { --primary-foreground: 222 47% 11%; }
+html[data-farm-module] .app-sidebar {
+  background: hsl(var(--farm-sidebar));
+  --foreground: 0 0% 97%; --muted-foreground: var(--farm-sidebar-muted);
+  --primary: var(--farm-mark); --primary-foreground: var(--farm-mark-ink);
+  --muted: var(--farm-sidebar-hover);
+}
+html[data-farm-module] .app-sidebar .brand-mark { background: hsl(var(--farm-mark)); color: hsl(var(--farm-mark-ink)); }
+html[data-farm-module] .app-sidebar :is(.tanner-brand small, .module-switcher-caption, .nav-caption, .sidebar-farm-context, .sidebar-farm-summary) { color: hsl(var(--farm-sidebar-muted)); }
+html[data-farm-module] .app-sidebar .sidebar-avatar { background: #ffffff18; color: #f8fafc; }
+html[data-farm-module] .app-sidebar a[aria-current=page] { background: hsl(var(--farm-selected)); color: hsl(var(--farm-selected-ink)); }
+html[data-farm-module] .workspace-status i { background: hsl(var(--primary)); }
+/* Selection accents follow the current workspace, information badges stay blue. */
+:where([data-tone=info]) { --tone: 222 55% 36%; }
+.dark :where([data-tone=info]) { --tone: 216 75% 85%; }
+html[data-farm-module] .prototype-workspace .workflow-page { --wf-text: hsl(var(--foreground)); --wf-muted: hsl(var(--muted-foreground)); --wf-line: hsl(var(--border)); --wf-surface: hsl(var(--card)); }
+html[data-farm-module] .livestock-tile { background: hsl(var(--card)); border-color: transparent; box-shadow: var(--field-shadow); }
+html[data-farm-module] .livestock-tile.is-selected { background: hsl(var(--accent)); box-shadow: var(--surface-raised); }
+html[data-farm-module] .livestock-tile:hover { background: hsl(var(--accent)); }
+html[data-farm-module] .app-workspace { --module-accent: var(--primary); }
+html:is([data-farm-module=poultry],[data-farm-module=goats]) .prototype-workspace .workflow-page :is(.care-header,.feed-banner,.breeding-banner,.finance-balance,.team-roles,.growth-heading,.harvest-summary,.record-profile,.housing-blueprint,.herd-register-art,.feed-delivery-head,.treatment-box,.pairing,.ledger-day,.growth-animal>div,.response-guide) { background: hsl(var(--accent)); color: hsl(var(--foreground)); }

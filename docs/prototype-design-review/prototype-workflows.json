@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "Greenhouse selection, metric views, block filters and detail navigation",
+    "Keyboard page search and cross-module navigation",
+    "Animal selection, linked registry filter, card/table switching and edit prefill",
+    "Flock selection and linked record filtering",
+    "Illustrated greenhouse directory preserves detail navigation",
+    "Bundled prototype fonts render locally",
+    "Mobile search, dialog dismissal and page containment",
+    "Search hides admin pages for farm managers"
+  ],
+  "runtimeErrors": []
+}

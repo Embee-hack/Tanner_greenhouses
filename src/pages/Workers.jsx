@@ -1,3 +1,5 @@
+import RecordInfo from '@/components/shared/RecordInfo';
+import RecordWorkspace from '@/components/workspaces/RecordWorkspace';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
@@ -6,7 +8,7 @@ import { isAdminUser } from "@/lib/roles.js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Pencil, Trash2, Phone, Building2, User, Settings2, ImageIcon, Leaf } from "lucide-react";
+import { Plus, Pencil, Trash2, Building2, Settings2, ImageIcon, Leaf } from "lucide-react";
 import Modal from "@/components/shared/Modal";
 import PageHeader from "@/components/shared/PageHeader";
 import ErrorBanner from "@/components/shared/ErrorBanner.jsx";
@@ -425,7 +427,7 @@ export default function Workers() {
 
   return (
     <div className="p-4 md:p-6 space-y-5">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Workers"
         subtitle={
           isAdmin
@@ -448,92 +450,16 @@ export default function Workers() {
 
       <ErrorBanner message={loadError} onRetry={load} />
 
-      {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-24 bg-muted animate-pulse rounded-3xl" />
-          ))}
-        </div>
-      ) : workers.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-          <User className="w-10 h-10 mb-3 opacity-30" />
-          <p className="font-medium">No workers yet</p>
-          <p className="text-sm">Add your first worker to get started</p>
-        </div>
-      ) : (
-        <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-          <div className="hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1.2fr)_auto] gap-4 border-b border-border bg-muted/30 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:grid">
-            <div>Worker</div>
-            <div>Assignment</div>
-            <div>Contact</div>
-            <div className="text-right">Status</div>
-          </div>
-          <div className="divide-y divide-border">
-            {sortedWorkers.map((worker) => (
-              <div key={worker.id} className="p-3 sm:p-4">
-                <button
-                  type="button"
-                  onClick={() => openDetail(worker)}
-                  className="w-full min-w-0 rounded-2xl border border-border/70 bg-background/70 px-4 py-4 text-left transition-all hover:border-primary/30 hover:bg-muted/40 hover:shadow-sm"
-                >
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-                    <div className="flex min-w-0 items-center gap-3 lg:w-[320px]">
-                      <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-2xl border border-border bg-primary/10">
-                        {worker.profile_picture ? (
-                          <img src={worker.profile_picture} alt={worker.full_name} className="h-full w-full object-cover" />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-lg font-bold text-primary">
-                            {getWorkerInitials(worker.full_name)}
-                          </div>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="truncate text-base font-semibold text-foreground">{worker.full_name}</div>
-                        <div className="mt-1 text-sm text-muted-foreground">{roleLabel(worker.role)}</div>
-                      </div>
-                    </div>
+      <RecordWorkspace data={sortedWorkers} loading={loading} error={loadError} onInspect={openDetail} columns={[
+        {key:'full_name',label:'Name',render:(_,row)=><button className="text-left" onClick={()=>openDetail(row)}>{row.full_name}</button>},
+        {key:'role',label:'Role',render:value=>roleLabel(value)},
+        {key:'assignments',label:'Assignment',render:(_,row)=>assignmentLabel(row)},
+        {key:'phone',label:'Phone',render:value=>value||'Not recorded'},
+        ...(isAdmin?[{key:'salary',label:'Monthly salary',render:value=>value==null?'Not recorded':fmt(value)}]:[]),
+        {key:'status',label:'Status',render:value=><StatusBadge status={value} />},
+      ]} />
 
-                    <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div className="rounded-xl bg-muted/50 px-3 py-3">
-                        <div className="text-xs text-muted-foreground">Assignments</div>
-                        <div className="mt-1 flex items-center gap-1.5 text-sm font-medium text-foreground">
-                          <Building2 className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
-                          <span className="truncate">{assignmentLabel(worker)}</span>
-                        </div>
-                        {worker.blocks && (
-                          <div className="mt-0.5 text-xs text-muted-foreground truncate">Blocks: {worker.blocks}</div>
-                        )}
-                      </div>
-
-                      <div className="rounded-xl bg-muted/50 px-3 py-3">
-                        <div className="text-xs text-muted-foreground">Contact</div>
-                        <div className="mt-1 flex items-center gap-1.5 text-sm font-medium text-foreground">
-                          <Phone className="w-3.5 h-3.5 text-muted-foreground" />
-                          <span>{worker.phone || "No phone number"}</span>
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl bg-muted/50 px-3 py-3">
-                        <div className="text-xs text-muted-foreground">{isAdmin ? "Employment" : "Hire Date"}</div>
-                        <div className="mt-1 text-sm font-medium text-foreground">
-                          {isAdmin && worker.salary > 0 ? `${fmt(worker.salary)}/mo` : worker.hire_date ? `Hired ${worker.hire_date}` : "No hire date"}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-3 lg:w-[170px] lg:justify-end">
-                      <StatusBadge status={worker.status} />
-                      <span className="text-sm font-semibold text-primary">View details</span>
-                    </div>
-                  </div>
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <Modal open={showModal} title={editing ? "Edit Worker" : "Add Worker"} onClose={() => setShowModal(false)}>
+      <Modal formValue={form} open={showModal} title={editing ? "Edit Worker" : "Add Worker"} onClose={() => setShowModal(false)}>
         <div className="space-y-3">
           <div className="flex items-center gap-3 pb-2 border-b border-border">
             <input
@@ -546,6 +472,7 @@ export default function Workers() {
 
             <button
               type="button"
+              aria-label="Choose worker profile photo"
               onClick={openPhotoPicker}
               className="relative w-24 h-20 rounded-xl bg-primary/10 flex items-center justify-center overflow-hidden ring-2 ring-border hover:ring-primary/40 transition-all"
             >
@@ -560,7 +487,7 @@ export default function Workers() {
 
             <div className="flex-1">
               <div className="text-sm font-medium text-foreground">Profile Photo</div>
-              <div className="text-xs text-muted-foreground">Rectangular photo upload. No crop step.</div>
+              <div className="text-xs text-muted-foreground">Add a clear photo to help your team identify this worker.</div>
               <div className="flex items-center gap-2 mt-2">
                 <Button type="button" variant="outline" size="sm" onClick={openPhotoPicker} disabled={uploadingPhoto}>
                   {uploadingPhoto ? "Uploading..." : form.profile_picture ? "Change Photo" : "Upload Photo"}
@@ -653,6 +580,7 @@ export default function Workers() {
             <div>
               <div className="text-xs text-muted-foreground mb-1">Blocks <span className="text-muted-foreground/60">(optional)</span></div>
               <Input
+                aria-label="Assigned blocks"
                 placeholder="e.g. Block A, Block B"
                 value={form.blocks || ""}
                 onChange={(e) => setForm((prev) => ({ ...prev, blocks: e.target.value }))}
@@ -716,9 +644,9 @@ export default function Workers() {
                 Loading full worker record...
               </div>
             ) : null}
-            <div className="rounded-2xl border border-border bg-muted/20 p-4">
+            <div className="rounded-xl border border-border bg-muted/20 p-4">
               <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                <div className="h-28 w-28 flex-shrink-0 overflow-hidden rounded-2xl border border-border bg-primary/10">
+                <div className="h-28 w-28 flex-shrink-0 overflow-hidden rounded-xl border border-border bg-primary/10">
                   {detailWorker.profile_picture ? (
                     <img src={detailWorker.profile_picture} alt={detailWorker.full_name} className="h-full w-full object-cover" />
                   ) : (
@@ -748,65 +676,17 @@ export default function Workers() {
                     {!normalizeGreenhouseIds(detailWorker).length && !detailWorker.nursery_assigned && (
                       <span className="rounded-full border border-border bg-card px-2.5 py-1">No assignments</span>
                     )}
-                    <span className="rounded-full border border-border bg-card px-2.5 py-1">
-                      {detailWorker.phone || "No phone number"}
-                    </span>
+                    {detailWorker.phone&&<span className="rounded-full border border-border bg-card px-2.5 py-1">{detailWorker.phone}</span>}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Role</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{roleLabel(detailWorker.role)}</div>
-              </div>
-
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Phone Number</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailWorker.phone || "—"}</div>
-              </div>
-
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Assigned Houses</div>
-                <div className="mt-1 text-sm font-medium text-foreground">
-                  {normalizeGreenhouseIds(detailWorker).map((id) => ghName(id) || id).join(", ") || "—"}
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nursery / Blocks</div>
-                <div className="mt-1 text-sm font-medium text-foreground">
-                  {[detailWorker.nursery_assigned ? "Nursery" : null, detailWorker.blocks || null].filter(Boolean).join(" · ") || "—"}
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Hire Date</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailWorker.hire_date || "—"}</div>
-              </div>
-
-              {isAdmin ? (
-                <div className="rounded-xl border border-border p-4">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Monthly Salary</div>
-                  <div className="mt-1 text-sm font-medium text-foreground">
-                    {detailWorker.salary > 0 ? `${fmt(detailWorker.salary)}/mo` : "—"}
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</div>
-                <div className="mt-2">
-                  <StatusBadge status={detailWorker.status} size="md" />
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-border p-4 md:col-span-2">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Notes</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailWorker.notes || "No notes added."}</div>
-              </div>
-            </div>
+            <RecordInfo fields={[
+              {label:'Phone number',value:detailWorker.phone},{label:'Assigned houses',value:normalizeGreenhouseIds(detailWorker).map(id=>ghName(id)).filter(Boolean).join(', ')},
+              {label:'Nursery / blocks',value:[detailWorker.nursery_assigned?'Nursery':null,detailWorker.blocks].filter(Boolean).join(' · ')},{label:'Hire date',value:detailWorker.hire_date},
+              {label:'Monthly salary',value:isAdmin&&detailWorker.salary!=null?`${fmt(detailWorker.salary)}/mo`:null},{label:'Notes',value:detailWorker.notes}
+            ]} />
 
             <div className="flex justify-end gap-2 pt-1">
               <Button variant="outline" onClick={() => setDetailWorker(null)}>
@@ -836,11 +716,11 @@ export default function Workers() {
         ) : null}
       </Modal>
 
-      <Modal open={showRoleModal && isAdmin} title="Manage Worker Roles" onClose={() => setShowRoleModal(false)}>
+      <Modal formValue={newRoleName} isEditing={Boolean(editingRole)} editKey={editingRole?.id} open={showRoleModal && isAdmin} title="Manage Worker Roles" onClose={() => setShowRoleModal(false)}>
         <div className="space-y-4">
           {roleError && <div className="text-sm rounded-lg px-3 py-2 bg-danger/10 text-danger">{roleError}</div>}
           <div className="flex gap-2">
-            <Input placeholder="e.g. Quality Supervisor" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} />
+            <FormField label="Role name" className="flex-1"><Input placeholder="e.g. Quality Supervisor" value={newRoleName} onChange={(e) => setNewRoleName(e.target.value)} /></FormField>
             {editingRole ? (
               <Button variant="outline" onClick={() => { setEditingRole(null); setNewRoleName(""); setRoleError(""); }}>
                 Cancel

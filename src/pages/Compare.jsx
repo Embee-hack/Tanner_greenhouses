@@ -1,3 +1,6 @@
+import { saleValue } from "@/lib/greenhouseMetrics.js";
+import { ChartData } from "@/components/shared/ChartPanel.jsx";
+import { greenhouseProduction } from "@/lib/greenhouseMetrics.js";
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/shared/PageHeader";
@@ -16,6 +19,7 @@ export default function Compare() {
   const [harvests, setHarvests] = useState([]);
   const [sales, setSales] = useState([]);
   const [expenses, setExpenses] = useState([]);
+  const [cycles, setCycles] = useState([]);
   const [popLogs, setPopLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -23,18 +27,20 @@ export default function Compare() {
   const load = async () => {
     try {
       setLoading(true);
-      const [gh, ha, sa, ex, po] = await Promise.all([
+      const [gh, ha, sa, ex, po, cy] = await Promise.all([
         base44.entities.Greenhouse.list("code"),
-        base44.entities.HarvestRecord.list("-date", 500),
-        base44.entities.SalesRecord.list("-date", 500),
-        base44.entities.ExpenseRecord.list("-date", 500),
-        base44.entities.PlantPopulationLog.list("-date", 500),
+        base44.entities.HarvestRecord.list("-date"),
+        base44.entities.SalesRecord.list("-date"),
+        base44.entities.ExpenseRecord.list("-date"),
+        base44.entities.PlantPopulationLog.list("-date"),
+        base44.entities.CropCycle.list(),
       ]);
       setGreenhouses(gh);
       setHarvests(ha);
       setSales(sa);
       setExpenses(ex);
       setPopLogs(po);
+      setCycles(cy);
       setLoadError("");
     } catch (err) {
       setLoadError(getErrorMessage(err, "Failed to load greenhouse comparison data."));
@@ -65,15 +71,16 @@ export default function Compare() {
     const ghSales = sales.filter(s => s.greenhouse_id === gh.id);
     const ghExpenses = expenses.filter(e => e.greenhouse_id === gh.id);
     const ghKg = ghHarvests.reduce((s, h) => s + (h.kg_harvested || 0), 0);
-    const ghRevenue = ghSales.reduce((s, r) => s + (r.revenue || r.kg_sold * r.price_per_kg || 0), 0);
+    const ghRevenue = ghSales.reduce((s, r) => s + (saleValue(r)), 0);
     const ghCost = ghExpenses.reduce((s, e) => s + (e.amount || 0), 0);
-    const plants = latestPop[gh.id]?.active_plants || 0;
+    const production = greenhouseProduction(gh.id,cycles,popLogs,harvests);
+    const plants = production.plants.value;
     return {
       id: gh.id,
       code: gh.code,
       name: gh.name,
-      yield_per_plant: plants > 0 ? parseFloat((ghKg / plants).toFixed(2)) : 0,
-      cost_per_kg: ghKg > 0 ? parseFloat((ghCost / ghKg).toFixed(2)) : 0,
+      yield_per_plant: production.yield_per_plant == null ? null : Number(production.yield_per_plant.toFixed(2)),
+      cost_per_kg: ghKg > 0 ? Number((ghCost / ghKg).toFixed(2)) : null,
       profit: parseFloat((ghRevenue - ghCost).toFixed(2)),
       total_kg: parseFloat(ghKg.toFixed(1)),
       revenue: parseFloat(ghRevenue.toFixed(2)),
@@ -88,13 +95,13 @@ export default function Compare() {
     yield: m.yield_per_plant,
     cost: m.cost_per_kg,
   }));
-  const ranked = [...displayMetrics].sort((a, b) => b.yield_per_plant - a.yield_per_plant);
+  const ranked = [...displayMetrics].sort((a, b) => (b.yield_per_plant ?? -Infinity) - (a.yield_per_plant ?? -Infinity));
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Greenhouse Comparison"
-        subtitle="Select up to 8 greenhouses to compare, or view all"
+        subtitle="Ranked by active-cycle harvest kg per current plant count. Cost/kg and margins use all recorded house transactions; shared costs are excluded. Select up to 8 houses."
       />
 
       <ErrorBanner message={loadError} onRetry={load} />
@@ -106,6 +113,7 @@ export default function Compare() {
           {greenhouses.map(gh => (
             <button
               key={gh.id}
+              aria-pressed={selected.includes(gh.id)}
               onClick={() => toggleGh(gh.id)}
               className={cn(
                 "px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all",
@@ -132,25 +140,25 @@ export default function Compare() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Combined Yield vs Cost bar chart — matching the screenshot style */}
         <div className="bg-card rounded-xl border border-border p-5">
-          <h3 className="font-semibold text-sm mb-4">Yield vs Cost Comparison</h3>
-          <ResponsiveContainer width="100%" height={240}>
+          <h3 className="font-semibold text-sm mb-4">Active-cycle productivity & recorded cost</h3>
+          <ChartData loading={loading} title="Compare"><ResponsiveContainer width="100%" height={240}>
             <BarChart data={combinedChart} barCategoryGap="30%" barGap={3}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,90%)" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis yAxisId="left" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} label={{ value: "Yield (kg/plant)", angle: -90, position: "insideLeft", offset: 10, style: { fontSize: 10, fill: "#22c55e" } }} />
-              <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} axisLine={false} tickLine={false} label={{ value: "Cost/kg (₦)", angle: 90, position: "insideRight", offset: 10, style: { fontSize: 10, fill: "#ef4444" } }} />
-              <Tooltip formatter={(v, name) => [name === "yield" ? `${v} kg` : fmt(v), name === "yield" ? "Yield (kg)" : "Cost (₦)"]} />
-              <Legend iconType="circle" iconSize={9} wrapperStyle={{ fontSize: 12 }} formatter={n => n === "yield" ? "Yield (kg)" : "Cost (₦)"} />
+              <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" vertical={false} />
+              <XAxis dataKey="name" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} />
+              <YAxis yAxisId="left" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} label={{ value: "Yield (kg/plant)", angle: -90, position: "insideLeft", offset: 10, style: { fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))', fill: "hsl(var(--muted-foreground))" } }} />
+              <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} axisLine={false} tickLine={false} label={{ value: "Cost/kg (₦)", angle: 90, position: "insideRight", offset: 10, style: { fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))', fill: "hsl(var(--muted-foreground))" } }} />
+              <Tooltip formatter={(v, name) => [name === "yield" ? `${v} kg/plant` : fmt(v), name === "yield" ? "Yield (kg/plant)" : "Cost/kg (₦)"]} />
+              <Legend iconType="circle" iconSize={9} wrapperStyle={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} formatter={n => n === "yield" ? "Yield (kg/plant)" : "Cost/kg (₦)"} />
               <Bar yAxisId="left" dataKey="yield" name="yield" fill="#22c55e" radius={[4, 4, 0, 0]} />
               <Bar yAxisId="right" dataKey="cost" name="cost" fill="#ef4444" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer></ChartData>
         </div>
 
-        {/* Performance Ranking table styled as per screenshot */}
+        {/* Ranking · active-cycle kg per plant table styled as per screenshot */}
         <div className="bg-card rounded-xl border border-border overflow-hidden">
           <div className="px-5 py-4 border-b border-border">
-            <h3 className="font-semibold text-sm">Performance Ranking</h3>
+            <h3 className="font-semibold text-sm">Ranking · active-cycle kg per plant</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -174,10 +182,10 @@ export default function Compare() {
                     <tr key={m.id} className="border-t border-border/50 hover:bg-muted/30 transition-colors">
                       <td className="px-5 py-3 font-bold text-foreground">{m.code}</td>
                       <td className={cn("px-4 py-3 text-right font-semibold", top ? "text-emerald-600" : bottom ? "text-red-500" : "text-foreground")}>
-                        {m.yield_per_plant > 0 ? `${m.yield_per_plant}kg` : "—"}
+                        {m.yield_per_plant != null ? `${m.yield_per_plant} kg/plant` : "—"}
                       </td>
                       <td className={cn("px-4 py-3 text-right", bottom ? "text-red-500 font-semibold" : "text-foreground")}>
-                        {m.cost_per_kg > 0 ? fmt(m.cost_per_kg, 0) : "—"}
+                        {m.cost_per_kg != null ? fmt(m.cost_per_kg, 0) : "—"}
                       </td>
                       <td className="px-5 py-3 text-right">
                         {m.profit !== 0 || m.revenue > 0 ? (

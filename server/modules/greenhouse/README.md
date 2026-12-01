@@ -1,3 +1,7 @@
-The greenhouse module remains on the existing legacy entity-based routes in `server/index.js`.
+The greenhouse module continues to use the legacy entity-based routes in `server/index.js`.
 
-It is intentionally left functionally unchanged and treated as the locked module while poultry and goat modules use dedicated Prisma-backed routers under `server/modules/`.
+Financial writes for `SalesRecord`, `ExpenseRecord` and the combined `HarvestRecord`
+workflow pass through `server/finance/router.js` before the generic entity handlers.
+This keeps source records, grade sales, debt balances and payments in one database
+transaction. Other greenhouse operations retain the existing entity CRUD behavior.
+Poultry and goat modules continue to use dedicated Prisma-backed routers.

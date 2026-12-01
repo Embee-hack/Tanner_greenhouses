@@ -1,11 +1,11 @@
+import { farmToday, addFarmDays } from "@/lib/farmDate.js";
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
-import EmptyState from "@/components/shared/EmptyState";
 import DeleteConfirmDialog from "@/components/shared/DeleteConfirmDialog.jsx";
 import ErrorBanner from "@/components/shared/ErrorBanner.jsx";
 import StatusBadge from "@/components/shared/StatusBadge.jsx";
@@ -42,13 +42,8 @@ const NO_GREENHOUSE_VALUE = "__none__";
 const UNMARKED_STATUS = "__unmarked__";
 const ATTENDANCE_WINDOW_DAYS = 60;
 
-const getToday = () => new Date().toISOString().slice(0, 10);
-const getDateDaysAgo = (days) => {
-  const date = new Date();
-  date.setHours(0, 0, 0, 0);
-  date.setDate(date.getDate() - Math.max(0, Number(days) || 0));
-  return date.toISOString().slice(0, 10);
-};
+const getToday = () => farmToday();
+const getDateDaysAgo = days => addFarmDays(farmToday(), -Math.max(0,Number(days)||0));
 
 const createDefaultForm = () => ({
   worker_id: "",
@@ -84,6 +79,7 @@ export default function WorkerAttendance() {
   const [showSheetModal, setShowSheetModal] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [form, setForm] = useState(createDefaultForm());
   const [sheetDate, setSheetDate] = useState(getToday());
   const [sheetRows, setSheetRows] = useState([]);
@@ -131,18 +127,7 @@ export default function WorkerAttendance() {
         const record = await base44.entities.WorkerAttendance.get(attendanceId);
         if (cancelled) return;
 
-        setEditItem(record);
-        setForm({
-          worker_id: record.worker_id || "",
-          greenhouse_id: record.greenhouse_id || NO_GREENHOUSE_VALUE,
-          date: record.date || getToday(),
-          status: record.status || "present",
-          check_in_time: record.check_in_time || "",
-          check_out_time: record.check_out_time || "",
-          notes: record.notes || "",
-        });
-        setError("");
-        setShowModal(true);
+        setInspectionRecord(record);
         setLoadError("");
       } catch (err) {
         if (cancelled) return;
@@ -266,8 +251,8 @@ export default function WorkerAttendance() {
     setError("");
   };
 
-  const openSheetModal = () => {
-    const initialDate = getToday();
+  const openSheetModal = (date) => {
+    const initialDate = typeof date === 'string' ? date : getToday();
     setSheetDate(initialDate);
     setError("");
     setShowSheetModal(true);
@@ -462,7 +447,7 @@ export default function WorkerAttendance() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Attendance Sheet"
         subtitle={`${records.length} attendance entries in the current window`}
         actions={
@@ -479,14 +464,18 @@ export default function WorkerAttendance() {
 
       <ErrorBanner message={loadError} onRetry={() => load()} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard title="Marked Today" value={todayRecords.length} subtitle="Workers recorded today" icon={Users} color="primary" loading={loading} />
-        <StatCard title="On Duty Today" value={todayOnDuty} subtitle={todayLate > 0 ? `${todayLate} late arrival${todayLate === 1 ? "" : "s"}` : "Present and late combined"} icon={CheckCircle2} color="success" loading={loading} />
-        <StatCard title="Off Today" value={todayOff} subtitle="Off days, leave, and excused" icon={CircleDashed} color="accent" loading={loading} />
-        <StatCard title="Issues Logged Today" value={todayIssues} subtitle="Attendance-linked worker issues" icon={AlertTriangle} color="warning" loading={loading} />
-      </div>
 
-      <div className="bg-card border border-border rounded-2xl p-4">
+
+
+
+      <section aria-label="Summary and filters" className="space-y-4 mb-6">
+<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard title="Marked Today" value={todayRecords.length} subtitle="Workers recorded today" icon={Users} color="primary" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="On Duty Today" value={todayOnDuty} subtitle={todayLate > 0 ? `${todayLate} late arrival${todayLate === 1 ? "" : "s"}` : "Present and late combined"} icon={CheckCircle2} color="success" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Off Today" value={todayOff} subtitle="Off days, leave, and excused" icon={CircleDashed} color="accent" loading={loading} unavailable={Boolean(loadError)} />
+        <StatCard title="Issues Logged Today" value={todayIssues} subtitle="Attendance-linked worker issues" icon={AlertTriangle} color="warning" loading={loading} unavailable={Boolean(loadError)} />
+      </div>
+<div className="bg-card border border-border rounded-xl p-4">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <FormField label="Worker">
             <Select value={workerFilter} onValueChange={setWorkerFilter}>
@@ -518,19 +507,12 @@ export default function WorkerAttendance() {
           </FormField>
         </div>
       </div>
+      </section>
 
-      {!loading && filteredRecords.length === 0 ? (
-        <EmptyState
-          icon={CalendarDays}
-          title="No attendance records yet"
-          description="Use the daily sheet to mark workers present, absent, off, or on leave."
-          action={<Button onClick={openSheetModal}><CalendarDays className="w-4 h-4 mr-1" />Mark Daily Sheet</Button>}
-        />
-      ) : (
-        <DataTable columns={columns} data={filteredRecords} loading={loading} />
-      )}
+      <DataTable inspectRecord={inspectionRecord} detailColumns={columns.map(c=>["notes","additional_notes","activities","description","resolution_notes"].includes(c.key)?{...c,render:undefined}:c)} columns={columns} data={filteredRecords} loading={loading} error={loadError} onMarkDailySheet={openSheetModal} onAttendanceDateChange={date=>{setFromDate(current=>date<current?date:current);setToDate(current=>date>current?date:current);}} />
 
-      <Modal open={showModal} onClose={closeModal} title={editItem ? "Edit Attendance" : "Add Attendance"}>
+
+      <Modal formValue={form} open={showModal} onClose={closeModal} title={editItem ? "Edit Attendance" : "Add Attendance"}>
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField label="Worker" required>

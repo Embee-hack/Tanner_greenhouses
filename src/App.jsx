@@ -1,3 +1,4 @@
+import Debts from "@/pages/Debts.jsx";
 import { Fragment } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -40,7 +41,7 @@ import ActivityLogPage from "@/pages/ActivityLog.jsx";
 
 const GreenhouseLayout = greenhouseLayout;
 const greenhouseMainPageKey = greenhouseMainPage ?? Object.keys(greenhousePages)[0];
-const adminOnlyGreenhousePages = new Set(["Compare", "UserManagement", "ActivityLog"]);
+const adminOnlyGreenhousePages = new Set(["Compare", "UserManagement", "ActivityLog", "Debts"]);
 
 const GreenhouseLayoutWrapper = ({ children, currentPageName }) =>
   GreenhouseLayout ? <GreenhouseLayout currentPageName={currentPageName}>{children}</GreenhouseLayout> : <>{children}</>;
@@ -72,7 +73,7 @@ const AuthenticatedApp = () => {
     if (authError.type === "unknown") {
       return (
         <div className="min-h-screen flex items-center justify-center bg-background px-4">
-          <div className="console-glass w-full max-w-lg border rounded-2xl bg-card/90 p-6 space-y-4">
+          <div className="console-glass w-full max-w-lg border rounded-xl bg-card/90 p-6 space-y-4">
             <h2 className="text-lg font-semibold text-foreground">Unable to load app</h2>
             <p className="text-sm text-muted-foreground">{authError.message || "The frontend cannot reach the API right now."}</p>
             <p className="text-xs text-muted-foreground">
@@ -108,6 +109,7 @@ const AuthenticatedApp = () => {
         <Route path="workers" element={<PoultryWorkers />} />
         <Route path="sales" element={<PoultrySales />} />
         <Route path="expenses" element={<PoultryExpenses />} />
+        <Route path="debts" element={<Debts />} />
         <Route path="analytics" element={isAdminUser(user) ? <PoultryAnalytics /> : <AccessDenied />} />
       </Route>
 
@@ -122,9 +124,12 @@ const AuthenticatedApp = () => {
         <Route path="workers" element={<GoatWorkers />} />
         <Route path="sales" element={<GoatSales />} />
         <Route path="expenses" element={<GoatExpenses />} />
+        <Route path="debts" element={<Debts />} />
         <Route path="analytics" element={isAdminUser(user) ? <GoatAnalytics /> : <AccessDenied />} />
       </Route>
 
+      <Route path="/Debts" element={<GreenhouseRouteElement pageName="Debts" Page={Debts} user={user} />} />
+      <Route path="/greenhouse/Debts" element={<GreenhouseRouteElement pageName="Debts" Page={Debts} user={user} />} />
       <Route
         path="/ActivityLog"
         element={<GreenhouseRouteElement pageName="ActivityLog" Page={ActivityLogPage} user={user} />}

@@ -4,7 +4,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, ""
 
 const buildUrl = (path) => `${API_BASE_URL}${path}`;
 
-const request = async (path, { method = "GET", data } = {}) => {
+export const request = async (path, { method = "GET", data } = {}) => {
   const headers = {
     "Content-Type": "application/json",
   };
@@ -90,3 +90,18 @@ export const goatsClient = createModuleClient("/api/goats", [
   ["sales", "/sales"],
   ["expenses", "/expenses"],
 ]);
+
+
+export const financeClient = {
+  debts: () => request('/api/finance/debts'),
+  parties: () => request('/api/finance/parties'),
+  saveParty: (data, id) => request(`/api/finance/parties${id ? `/${id}` : ''}`, { method: id ? 'PATCH' : 'POST', data }),
+  createDebt: data => request('/api/finance/debts', { method: 'POST', data }),
+  updateDebt: (id, data) => request(`/api/finance/debts/${id}`, { method: 'PATCH', data }),
+  pay: (id, data) => request(`/api/finance/debts/${id}/payments`, { method: 'POST', data }),
+  reverse: (id, reason) => request(`/api/finance/payments/${id}/reverse`, { method: 'POST', data: { reason } }),
+  voidDebt: (id, reason) => request(`/api/finance/debts/${id}/void`, { method: 'POST', data: { reason } }),
+  sources: () => request('/api/finance/sources'),
+  importDebt: data => request('/api/finance/import', { method: 'POST', data }),
+  reminders: () => request('/api/finance/reminders'),
+};

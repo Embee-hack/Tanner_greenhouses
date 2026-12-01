@@ -67,7 +67,7 @@ export default function GoatFeedRecords() {
         { key: "pen", label: "Pen", render: (_value, row) => row.pen?.name || "—" },
         { key: "feed_type", label: "Feed Type" },
         { key: "quantity", label: "Quantity", render: (value, row) => `${value || 0} ${row.unit || ""}`.trim() },
-        { key: "cost", label: "Cost", render: (value) => (value ? fmt(value) : "—") },
+        { key: "cost", label: "Cost (NGN)", render: (value) => (value ? fmt(value) : "—") },
       ]}
       records={records}
       loading={loading}
@@ -86,7 +86,7 @@ export default function GoatFeedRecords() {
         { key: "feed_type", label: "Feed type", required: true, placeholder: "Hay" },
         { key: "quantity", label: "Quantity", type: "number", required: true, min: 0, step: "0.01" },
         { key: "unit", label: "Unit", required: true, placeholder: "kg" },
-        { key: "cost", label: "Cost", type: "number", min: 0, step: "0.01" },
+        { key: "cost", label: "Cost (NGN)", type: "number", min: 0, step: "0.01" },
         { key: "notes", label: "Notes", type: "textarea", fullWidth: true, placeholder: "Optional feed notes" },
       ]}
       mapToForm={(row) => ({

@@ -1,12 +1,13 @@
+import RecordInfo from '@/components/shared/RecordInfo';
+import { farmToday } from "@/lib/farmDate.js";
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import StatusBadge from "@/components/shared/StatusBadge";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
-import EmptyState from "@/components/shared/EmptyState";
 import DeleteConfirmDialog from "@/components/shared/DeleteConfirmDialog.jsx";
 import ErrorBanner from "@/components/shared/ErrorBanner.jsx";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Plus, AlertTriangle, Pencil, Trash2, MoreHorizontal, Eye } from "lucide-react";
+import { Plus, Pencil, Trash2, MoreHorizontal, Eye } from "lucide-react";
 import { getCreatedByText } from "@/lib/createdBy.js";
 import { getErrorMessage } from "@/lib/errors.js";
 import { formatIncidentAffectedPlants, getIncidentTitle, getIncidentTypeLabel, isIncidentActive, isIncidentInProgress } from "@/lib/incidents.js";
@@ -48,7 +49,7 @@ const AFFECTED_SCOPE_OPTIONS = [
 const createDefaultForm = () => ({
   greenhouse_id: "",
   cycle_id: "",
-  date: new Date().toISOString().slice(0, 10),
+  date: farmToday(),
   incident_type: "pest",
   name: "",
   trigger: "",
@@ -513,8 +514,8 @@ export default function Incidents() {
               <button
                 type="button"
                 onClick={(event) => event.stopPropagation()}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                aria-label="Open incident actions"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label={`Actions for ${getIncidentTitle(row)}`}
               >
                 <MoreHorizontal className="w-4 h-4" />
               </button>
@@ -555,7 +556,7 @@ export default function Incidents() {
 
   return (
     <div className="p-4 md:p-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Incident Log"
         subtitle={`${activeIncidentsCount} active incidents`}
         actions={
@@ -567,7 +568,10 @@ export default function Incidents() {
 
       <ErrorBanner message={loadError} onRetry={load} />
 
-      <div className="bg-card border border-border rounded-2xl p-4 md:p-5 space-y-4 mb-6">
+
+
+      <section aria-label="Summary and filters" className="space-y-4 mb-6">
+<div className="bg-card border border-border rounded-xl p-4 md:p-5 space-y-4 mb-6">
         <div className="grid md:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
           <FormField label="Year">
             <Select value={yearFilter} onValueChange={setYearFilter}>
@@ -624,19 +628,12 @@ export default function Incidents() {
           </Button>
         </div>
       </div>
+      </section>
 
-      {!loading && records.length === 0 ? (
-        <EmptyState
-          icon={AlertTriangle}
-          title="No incidents logged"
-          description="Log pest issues, disease outbreaks, structural damage, or other greenhouse incidents."
-          action={<Button onClick={openCreateModal}><Plus className="w-4 h-4 mr-1" />Log Incident</Button>}
-        />
-      ) : (
-        <DataTable columns={columns} data={sortedRecords} loading={loading} onRowClick={setDetailItem} />
-      )}
+      <DataTable columns={columns} data={sortedRecords} loading={loading} error={loadError} onInspect={setDetailItem} />
 
-      <Modal open={showModal} onClose={closeModal} title={editItem ? "Edit Incident" : "Log Incident"}>
+
+      <Modal formValue={form} open={showModal} onClose={closeModal} title={editItem ? "Edit Incident" : "Log Incident"}>
         <div className="space-y-4">
           {showTargetModeSelector ? (
             <FormField label="Applies To" required>
@@ -893,7 +890,7 @@ export default function Incidents() {
       <Modal open={!!detailItem} onClose={() => setDetailItem(null)} title="Incident Details" size="lg">
         {detailItem ? (
           <div className="space-y-5">
-            <div className="rounded-2xl border border-border bg-muted/20 p-4">
+            <div className="rounded-xl border border-border bg-muted/20 p-4">
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div>
                   <div className="text-lg font-semibold text-foreground">{getIncidentTitle(detailItem)}</div>
@@ -935,53 +932,11 @@ export default function Incidents() {
               </div>
             ) : null}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Greenhouse</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{ghMap[detailItem.greenhouse_id]?.code ?? "—"}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Incident Date</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailItem.date || "—"}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Incident Type</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{getIncidentTypeLabel(detailItem.incident_type)}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Logged On</div>
-                <div className="mt-1 text-sm font-medium text-foreground">
-                  {detailItem.created_date ? new Date(detailItem.created_date).toLocaleString() : "—"}
-                </div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Affected Plants</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{formatIncidentAffectedPlants(detailItem) || "—"}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Cause / Trigger</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailItem.trigger || "—"}</div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Affected Area / Component</div>
-                <div className="mt-1 text-sm font-medium text-foreground">{detailItem.affected_area || "—"}</div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What Happened</div>
-                <div className="mt-2 text-sm text-foreground whitespace-pre-wrap">
-                  {detailItem.description || "No detailed narrative recorded yet."}
-                </div>
-              </div>
-              <div className="rounded-xl border border-border p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Damage / Symptoms Observed</div>
-                <div className="mt-2 text-sm text-foreground whitespace-pre-wrap">
-                  {detailItem.impact_summary || "No damage or symptom notes recorded yet."}
-                </div>
-              </div>
-            </div>
+            <RecordInfo fields={[
+              {label:'Greenhouse',value:ghMap[detailItem.greenhouse_id]?.code},{label:'Incident date',value:detailItem.date},{label:'Type',value:detailItem.incident_type?getIncidentTypeLabel(detailItem.incident_type):null},
+              {label:'Logged on',value:detailItem.created_date?new Date(detailItem.created_date).toLocaleString():null},{label:'Affected plants',value:formatIncidentAffectedPlants(detailItem)},
+              {label:'Cause / trigger',value:detailItem.trigger},{label:'Affected area / component',value:detailItem.affected_area},{label:'What happened',value:detailItem.description},{label:'Damage / symptoms observed',value:detailItem.impact_summary}
+            ]} />
 
             <div className="rounded-xl border border-border p-4">
               <div className="flex items-center justify-between gap-3">

@@ -1,11 +1,11 @@
+import { farmToday } from "@/lib/farmDate.js";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
-import EmptyState from "@/components/shared/EmptyState";
 import DeleteConfirmDialog from "@/components/shared/DeleteConfirmDialog.jsx";
 import ErrorBanner from "@/components/shared/ErrorBanner.jsx";
 import RecordActions from "@/components/shared/RecordActions.jsx";
@@ -17,7 +17,7 @@ import { Activity, CalendarDays, Droplets, Plus, Sprout } from "lucide-react";
 import { getErrorMessage } from "@/lib/errors.js";
 import { createPageUrl } from "@/utils";
 
-const getToday = () => new Date().toISOString().slice(0, 10);
+const getToday = () => farmToday();
 
 const createDefaultForm = () => ({
   log_date: getToday(),
@@ -80,6 +80,7 @@ export default function NurseryDailyLogs() {
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
+  const [inspectionRecord,setInspectionRecord] = useState(null);
   const [form, setForm] = useState(createDefaultForm());
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -106,30 +107,12 @@ export default function NurseryDailyLogs() {
   }, []);
 
   useEffect(() => {
-    const logId = new URLSearchParams(location.search).get("log");
-    if (!logId || records.length === 0 || showModal) return;
-
-    const logRecord = records.find((item) => item.id === logId);
-    if (!logRecord) return;
-
-    setEditItem(logRecord);
-    setForm({
-      log_date: logRecord.log_date || getToday(),
-      pesticide_applied: logRecord.pesticide_applied || "",
-      fungicide_applied: logRecord.fungicide_applied || "",
-      nutrients_applied: logRecord.nutrients_applied || "",
-      fertigation_intervals: logRecord.fertigation_intervals != null ? String(logRecord.fertigation_intervals) : "",
-      fertigation_minutes_per_interval:
-        logRecord.fertigation_minutes_per_interval != null ? String(logRecord.fertigation_minutes_per_interval) : "",
-      irrigation_intervals: logRecord.irrigation_intervals != null ? String(logRecord.irrigation_intervals) : "",
-      irrigation_minutes_per_interval:
-        logRecord.irrigation_minutes_per_interval != null ? String(logRecord.irrigation_minutes_per_interval) : "",
-      activities: logRecord.activities || "",
-    });
-    setError("");
-    setShowModal(true);
-    navigate(createPageUrl("NurseryDailyLogs"), { replace: true });
-  }, [location.search, navigate, records, showModal]);
+    const id = new URLSearchParams(location.search).get('log');
+    const record = id && records.find(item=>item.id===id);
+    if(!record)return;
+    setInspectionRecord(record);
+    navigate(createPageUrl('NurseryDailyLogs'), {replace:true});
+  }, [location.search, navigate, records]);
 
   const filteredRecords = records.filter((record) => {
     if (fromDate && String(record.log_date || "") < fromDate) return false;
@@ -294,7 +277,7 @@ export default function NurseryDailyLogs() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Nursery Daily Logs"
         subtitle={`${records.length} log${records.length === 1 ? "" : "s"} captured for nursery operations`}
         actions={
@@ -307,40 +290,7 @@ export default function NurseryDailyLogs() {
 
       <ErrorBanner message={loadError} onRetry={load} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Logs"
-          value={records.length.toLocaleString()}
-          subtitle={`${filteredRecords.length.toLocaleString()} in current view`}
-          icon={Activity}
-          color="primary"
-          loading={loading}
-        />
-        <StatCard
-          title="Today's Log"
-          value={todayRecord ? "Recorded" : "Not yet"}
-          subtitle={todayRecord ? `Logged on ${today}` : "No entry for today"}
-          icon={CalendarDays}
-          color="success"
-          loading={loading}
-        />
-        <StatCard
-          title="Fertigation Today"
-          value={todayFertigationIntervals.toLocaleString()}
-          subtitle="Total fertigation intervals logged"
-          icon={Droplets}
-          color="warning"
-          loading={loading}
-        />
-        <StatCard
-          title="Irrigation Today"
-          value={todayIrrigationIntervals.toLocaleString()}
-          subtitle="Total irrigation intervals logged"
-          icon={Sprout}
-          color="accent"
-          loading={loading}
-        />
-      </div>
+
 
       <div className="bg-card rounded-xl border border-border p-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -354,18 +304,47 @@ export default function NurseryDailyLogs() {
         </div>
       </div>
 
-      {!loading && filteredRecords.length === 0 ? (
-        <EmptyState
-          icon={CalendarDays}
-          title="No nursery daily logs found"
-          description="Capture pesticide, fungicide, nutrient, irrigation, fertigation, and activity notes for each house."
-          action={<Button onClick={openCreateModal}>Add Daily Log</Button>}
+      <section aria-label="Summary and filters" className="space-y-4 mb-6">
+<div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Logs"
+          value={records.length.toLocaleString()}
+          subtitle={`${filteredRecords.length.toLocaleString()} in current view`}
+          icon={Activity}
+          color="primary"
+          loading={loading} unavailable={Boolean(loadError)}
         />
-      ) : (
-        <DataTable columns={columns} data={filteredRecords} loading={loading} onRowClick={openEditModal} />
-      )}
+        <StatCard
+          title="Today's Log"
+          value={todayRecord ? "Recorded" : "Not yet"}
+          subtitle={todayRecord ? `Logged on ${today}` : "No entry for today"}
+          icon={CalendarDays}
+          color="success"
+          loading={loading} unavailable={Boolean(loadError)}
+        />
+        <StatCard
+          title="Fertigation Today"
+          value={todayFertigationIntervals.toLocaleString()}
+          subtitle="Total fertigation intervals logged"
+          icon={Droplets}
+          color="warning"
+          loading={loading} unavailable={Boolean(loadError)}
+        />
+        <StatCard
+          title="Irrigation Today"
+          value={todayIrrigationIntervals.toLocaleString()}
+          subtitle="Total irrigation intervals logged"
+          icon={Sprout}
+          color="accent"
+          loading={loading} unavailable={Boolean(loadError)}
+        />
+      </div>
+      </section>
 
-      <Modal
+      <DataTable inspectRecord={inspectionRecord} detailColumns={columns.map(c=>["notes","additional_notes","activities","description","resolution_notes"].includes(c.key)?{...c,render:undefined}:c)} columns={columns} data={filteredRecords} loading={loading} error={loadError} onRowClick={openEditModal} />
+
+
+      <Modal formValue={form}
         open={showModal}
         onClose={closeModal}
         title={editItem ? "Edit Nursery Daily Log" : "Add Nursery Daily Log"}

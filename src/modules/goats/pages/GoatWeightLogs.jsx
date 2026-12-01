@@ -49,7 +49,7 @@ export default function GoatWeightLogs() {
 
     return [
       { title: "Weight Logs", value: records.length, subtitle: "Weight checkpoints captured", icon: Scale, color: "primary" },
-      { title: "Average Weight", value: `${averageWeight} kg`, subtitle: "Across all recorded weigh-ins", icon: Scale, color: "success" },
+      { title: "Historical weigh-in average", value: `${averageWeight} kg`, subtitle: "Across all recorded weigh-ins", icon: Scale, color: "success" },
       { title: "Goats Measured", value: goatsMeasured, subtitle: "Distinct goats with weight logs", icon: Scale, color: "accent" },
       { title: "Latest Log", value: latestDate ? formatDateLabel(latestDate) : "—", subtitle: "Most recent weigh-in date", icon: Scale, color: "warning" },
     ];

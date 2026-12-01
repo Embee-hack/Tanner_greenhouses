@@ -66,12 +66,13 @@ export default function GoatRegistry() {
       { title: "Registered Goats", value: goats.length, subtitle: "All goats in the registry", icon: PawPrint, color: "primary" },
       { title: "Active Herd", value: activeGoats, subtitle: "Goats currently on farm", icon: PawPrint, color: "success" },
       { title: "Female / Male", value: `${femaleGoats} / ${maleGoats}`, subtitle: "Active herd composition", icon: PawPrint, color: "accent" },
-      { title: "Average Weight", value: `${avgWeight} kg`, subtitle: "Across goats with recorded weight", icon: Scale, color: "warning" },
+      { title: "Average Weight", value: `${avgWeight} kg`, subtitle: "Registry weights · measurement dates unavailable", icon: Scale, color: "warning" },
     ];
   }, [goats]);
 
   return (
     <RecordManagerPage
+      illustration="goats"
       title="Goat Registry"
       subtitle={`${goats.length} goats tracked`}
       actionLabel="Add Goat"

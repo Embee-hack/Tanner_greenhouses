@@ -1,103 +1,24 @@
-import { useState, useRef, useEffect } from "react";
-import { LayoutGrid, LogOut, ChevronDown } from "lucide-react";
-import { Link } from "react-router-dom";
-import CurrencySelector from "@/components/navigation/CurrencySelector.jsx";
-import NotificationPanel from "@/components/shared/NotificationPanel.jsx";
-import { useAuth } from "@/lib/AuthContext";
-import { isAdminUser } from "@/lib/roles.js";
-import { cn } from "@/lib/utils";
-
-const getInitials = (name) =>
-  String(name || "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() || "")
-    .join("") || "?";
-
+import { useWorkspacePreferences, previewWorkspaceTheme, saveWorkspaceTheme } from '@/lib/workspacePreferences';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { LogOut, LayoutGrid, Moon, Sun, ChevronDown } from 'lucide-react';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import CurrencySelector from './CurrencySelector';
+import NotificationPanel from '@/components/shared/NotificationPanel';
+import DebtReminderLink from '@/components/finance/DebtReminderLink';
+import { useAuth } from '@/lib/AuthContext';
+import { isAdminUser } from '@/lib/roles';
 export default function HeaderControls({ showNotifications = true }) {
-  const { logout, user } = useAuth();
-  const isAdmin = isAdminUser(user);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handler = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [menuOpen]);
-
-  const displayName = user?.full_name || user?.email || "User";
-
-  return (
-    <div className="flex items-center gap-2">
-      {/* Live indicator */}
-      <div className="flex items-center gap-1.5">
-        <div className="w-2 h-2 rounded-full bg-success animate-pulse flex-shrink-0" />
-        <span className="text-xs text-muted-foreground hidden md:block">Live</span>
-      </div>
-
-      {/* Currency — admin only */}
-      {isAdmin && <CurrencySelector />}
-
-      {/* Notifications — admin only */}
-      {showNotifications && isAdmin && <NotificationPanel />}
-
-      {/* User account button — always visible, opens dropdown */}
-      <div className="relative" ref={menuRef}>
-        <button
-          onClick={() => setMenuOpen((v) => !v)}
-          className="flex items-center gap-2 rounded-full border border-border/80 bg-muted/45 hover:bg-muted/70 px-2 py-1.5 transition-colors shadow-[inset_0_1px_0_hsl(140_30%_90%/0.05)]"
-          aria-label="Account menu"
-        >
-          {/* Avatar initials */}
-          <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-            <span className="text-[10px] font-bold text-primary-foreground leading-none">
-              {getInitials(displayName)}
-            </span>
-          </div>
-          {/* Name — truncated, always shown */}
-          <span className="text-xs font-medium text-foreground max-w-[100px] truncate hidden xs:block sm:block">
-            {displayName.split(" ")[0]}
-          </span>
-          <ChevronDown className={cn("w-3 h-3 text-muted-foreground transition-transform flex-shrink-0", menuOpen && "rotate-180")} />
-        </button>
-
-        {menuOpen && (
-          <div className="console-glass absolute right-0 top-full mt-1.5 z-50 bg-card/95 border border-border/80 rounded-2xl py-1.5 min-w-[180px]">
-            {/* Full name header */}
-            <div className="px-4 py-2 border-b border-border/70 mb-1">
-              <div className="text-xs font-semibold text-foreground truncate">{displayName}</div>
-              {user?.email && user.full_name && (
-                <div className="text-xs text-muted-foreground truncate">{user.email}</div>
-              )}
-            </div>
-
-            <Link
-              to="/modules"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2 text-xs text-foreground hover:bg-muted/70 transition-colors"
-            >
-              <LayoutGrid className="w-3.5 h-3.5 text-muted-foreground" />
-              Switch Modules
-            </Link>
-
-            <button
-              onClick={() => { setMenuOpen(false); logout(false); }}
-              className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-danger hover:bg-danger/10 transition-colors"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              Sign out
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+  const { user, logout } = useAuth();
+  const preferences=useWorkspacePreferences();
+  const [dark,setDark] = useState(()=>document.documentElement.classList.contains('dark'));
+  useEffect(()=>{const update=()=>setDark(document.documentElement.classList.contains('dark'));window.addEventListener('tanner:appearance-updated',update);return()=>window.removeEventListener('tanner:appearance-updated',update);},[]);
+  useEffect(()=>{previewWorkspaceTheme(preferences.theme);},[preferences.theme]);
+  const admin = isAdminUser(user), name = user?.full_name || user?.email || 'Account';
+  const initials = name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
+  return <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+    <button aria-label={dark ? 'Use light appearance' : 'Use dark appearance'} title="Change appearance" onClick={()=>saveWorkspaceTheme(dark?'light':'dark')} className="w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground hover:bg-muted">{dark?<Sun className="w-5 h-5" />:<Moon className="w-5 h-5" />}</button>
+    {admin && showNotifications && preferences.notificationsVisible && <NotificationPanel />}
+    <DropdownMenu.Root><DropdownMenu.Trigger aria-label={`Account menu for ${name}`} className="flex items-center gap-2 h-11 px-1.5 sm:px-2 rounded-lg hover:bg-muted"><span className="rounded-full w-8 h-8 flex items-center justify-center bg-primary/10 text-primary text-xs font-semibold">{initials}</span><span className="hidden xl:block text-left ml-1 mr-2"><span className="block text-xs font-medium">{name}</span><span className="block text-[max(0.625rem,var(--reading-font-min,0rem))] text-muted-foreground mt-0.5">{admin?'Farm administrator':'Farm manager'}</span></span><ChevronDown className="w-3.5 h-3.5 text-muted-foreground hidden sm:block" /></DropdownMenu.Trigger><DropdownMenu.Portal><DropdownMenu.Content align="end" sideOffset={8} className="z-[70] min-w-56 rounded-xl border bg-popover text-popover-foreground p-1.5 shadow-lg"><div className="px-3 py-3 border-b mb-1"><p className="font-semibold text-sm">{name}</p><p className="text-xs text-muted-foreground">{admin?'Administrator':'Farm manager'}</p></div><DropdownMenu.Item asChild><Link to="/modules" className="flex items-center gap-3 p-3 text-sm rounded-lg outline-none focus:bg-muted"><LayoutGrid className="h-4 w-4" />All farm sections</Link></DropdownMenu.Item><DropdownMenu.Separator className="h-px bg-border my-1" />{admin&&<div className="flex flex-wrap items-center gap-2 p-2"><CurrencySelector /><DebtReminderLink /></div>}<DropdownMenu.Item onSelect={()=>logout(false)} className="flex items-center gap-3 p-3 text-sm text-danger rounded-lg outline-none focus:bg-muted cursor-pointer"><LogOut className="h-4 w-4" />Sign out</DropdownMenu.Item></DropdownMenu.Content></DropdownMenu.Portal></DropdownMenu.Root>
+  </div>;
 }

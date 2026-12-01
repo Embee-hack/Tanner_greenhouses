@@ -81,7 +81,7 @@ export default function LoginScreen({ onSuccess }) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4">
       <div className="flex flex-col items-center gap-2 mb-6">
-        <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center shadow-[0_0_34px_hsl(var(--primary)/0.28)]">
+        <div className="w-16 h-16 rounded-xl bg-primary flex items-center justify-center ">
           <Sprout className="w-9 h-9 text-primary-foreground" />
         </div>
         <div className="text-center">
@@ -90,7 +90,7 @@ export default function LoginScreen({ onSuccess }) {
         </div>
       </div>
 
-      <div className="console-glass w-full max-w-md bg-card/90 border rounded-2xl p-6 space-y-5">
+      <div className="console-glass w-full max-w-md bg-card/90 border rounded-xl p-6 space-y-5">
         <div className="text-center">
           <h2 className="text-lg font-semibold text-foreground">{hasUsers ? "Sign In" : "Set Up Admin Account"}</h2>
           <p className="text-sm text-muted-foreground mt-1">

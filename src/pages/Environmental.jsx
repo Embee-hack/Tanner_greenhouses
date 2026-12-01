@@ -1,7 +1,9 @@
+import { ChartData } from "@/components/shared/ChartPanel.jsx";
+import { farmToday } from "@/lib/farmDate.js";
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/shared/PageHeader";
-import DataTable from "@/components/shared/DataTable";
+import DataTable from "@/components/workspaces/RecordWorkspace";
 import Modal from "@/components/shared/Modal";
 import FormField from "@/components/shared/FormField";
 import EmptyState from "@/components/shared/EmptyState";
@@ -15,7 +17,7 @@ import { Plus, Thermometer } from "lucide-react";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 import { getErrorMessage } from "@/lib/errors.js";
 
-const defaultForm = { greenhouse_id: "", date: new Date().toISOString().slice(0, 10), time: "", temperature_c: "", humidity_pct: "", co2_ppm: "", light_lux: "", notes: "" };
+const defaultForm = { greenhouse_id: "", date: farmToday(), time: "", temperature_c: "", humidity_pct: "", co2_ppm: "", light_lux: "", notes: "" };
 const ALL_GREENHOUSES_VALUE = "__all__";
 
 export default function Environmental() {
@@ -55,7 +57,7 @@ export default function Environmental() {
 
   const openCreateModal = () => {
     setEditItem(null);
-    setForm(defaultForm);
+    setForm({ ...defaultForm, date: farmToday() });
     setError("");
     setShowModal(true);
   };
@@ -77,7 +79,7 @@ export default function Environmental() {
   const closeModal = () => {
     setShowModal(false);
     setEditItem(null);
-    setForm(defaultForm);
+    setForm({ ...defaultForm, date: farmToday() });
     setError("");
   };
 
@@ -155,7 +157,7 @@ export default function Environmental() {
 
   return (
     <div className="p-4 md:p-6 space-y-6">
-      <PageHeader
+      <PageHeader loading={loading}
         title="Environmental Logs"
         subtitle={`${records.length} readings`}
         actions={
@@ -179,28 +181,28 @@ export default function Environmental() {
       {chartData.length > 1 && (
         <div className="bg-card rounded-xl border border-border p-5">
           <h3 className="font-semibold text-sm mb-4">Temperature & Humidity Trend</h3>
-          <ResponsiveContainer width="100%" height={200}>
+          <ChartData loading={loading} title="Environmental"><ResponsiveContainer width="100%" height={200}>
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(150,12%,88%)" />
-              <XAxis dataKey="date" tick={{ fontSize: 10 }} />
-              <YAxis yAxisId="left" tick={{ fontSize: 10 }} label={{ value: "Temp (°C)", angle: -90, position: "insideLeft", offset: 10, style: { fontSize: 10, fill: "hsl(0,72%,51%)" } }} />
-              <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 10 }} label={{ value: "Humidity (%)", angle: 90, position: "insideRight", offset: 10, style: { fontSize: 10, fill: "hsl(199,89%,48%)" } }} />
+              <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" />
+              <XAxis dataKey="date" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} />
+              <YAxis yAxisId="left" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} label={{ value: "Temp (°C)", angle: -90, position: "insideLeft", offset: 10, style: { fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))', fill: "hsl(var(--muted-foreground))" } }} />
+              <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} label={{ value: "Humidity (%)", angle: 90, position: "insideRight", offset: 10, style: { fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))', fill: "hsl(var(--muted-foreground))" } }} />
               <Tooltip />
               <Legend />
-              <Line yAxisId="left" type="monotone" dataKey="temp" stroke="hsl(0,72%,51%)" strokeWidth={2} name="Temp (°C)" dot={false} />
-              <Line yAxisId="right" type="monotone" dataKey="humidity" stroke="hsl(199,89%,48%)" strokeWidth={2} name="Humidity (%)" dot={false} />
+              <Line yAxisId="left" type="linear" dataKey="temp" stroke="hsl(var(--chart-3))" strokeWidth={2} name="Temp (°C)" dot={false} />
+              <Line yAxisId="right" type="linear" dataKey="humidity" stroke="hsl(var(--chart-2))" strokeWidth={2} name="Humidity (%)" dot={false} />
             </LineChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer></ChartData>
         </div>
       )}
 
       {!loading && records.length === 0 ? (
         <EmptyState icon={Thermometer} title="No environmental logs" description="Log readings from your greenhouses." action={<Button onClick={openCreateModal}><Plus className="w-4 h-4 mr-1" />Log Reading</Button>} />
       ) : (
-        <DataTable columns={columns} data={filtered} loading={loading} />
+        <DataTable columns={columns} data={filtered} loading={loading} error={loadError} />
       )}
 
-      <Modal open={showModal} onClose={closeModal} title={editItem ? "Edit Environmental Reading" : "Log Environmental Reading"}>
+      <Modal formValue={form} open={showModal} onClose={closeModal} title={editItem ? "Edit Environmental Reading" : "Log Environmental Reading"}>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Greenhouse" required>

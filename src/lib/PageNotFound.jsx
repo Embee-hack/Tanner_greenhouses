@@ -21,7 +21,7 @@ export default function PageNotFound({}) {
     
     return (
         <div className="min-h-screen flex items-center justify-center p-6">
-            <div className="console-glass max-w-md w-full rounded-2xl border bg-card/90 p-8">
+            <div className="console-glass max-w-md w-full rounded-xl border bg-card/90 p-8">
                 <div className="text-center space-y-6">
                     {/* 404 Error Code */}
                     <div className="space-y-2">

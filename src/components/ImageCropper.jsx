@@ -63,7 +63,7 @@ export default function ImageCropper({ imageUrl, onCropComplete, onCancel }) {
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="bg-card rounded-2xl shadow-2xl max-w-lg w-full">
+      <div className="bg-card rounded-xl shadow-2xl max-w-lg w-full">
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h3 className="font-semibold">Crop Image</h3>
           <button onClick={onCancel} className="text-muted-foreground hover:text-foreground">
