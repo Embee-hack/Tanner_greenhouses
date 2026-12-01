@@ -18,7 +18,8 @@ const app = express();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadsDir = path.resolve(__dirname, "../uploads");
+const distDir = path.resolve(__dirname, "../dist");
+const uploadsDir = process.env.UPLOADS_DIR || path.resolve(__dirname, "../uploads");
 fs.mkdirSync(uploadsDir, { recursive: true });
 
 const PORT = Number(process.env.PORT || 3001);
@@ -131,7 +132,13 @@ app.use(
   })
 );
 app.use(express.json({ limit: "10mb" }));
-app.use("/uploads", express.static(uploadsDir));
+app.use("/uploads", express.static(uploadsDir, {
+  setHeaders(res) {
+    res.setHeader("Content-Security-Policy", "sandbox; default-src 'none'");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+  },
+}));
+app.use("/uploads", (_req, res) => res.sendStatus(404));
 
 const isObject = (v) => v != null && typeof v === "object" && !Array.isArray(v);
 
@@ -1781,6 +1788,17 @@ app.get("/api/events", async (req, res) => {
     res.status(401).json({ error: "Authentication required" });
   }
 });
+
+app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route" }));
+if (fs.existsSync(path.join(distDir, "index.html"))) {
+  app.use(express.static(distDir));
+  app.get("*", (req, res, next) => {
+    if (path.extname(req.path) || !req.accepts("html")) return next();
+    res.sendFile(path.join(distDir, "index.html"));
+  });
+} else if (process.env.NODE_ENV === "production") {
+  throw new Error("Missing frontend build. Run npm run build before starting the service.");
+}
 
 app.use((err, req, res, _next) => {
   console.error(`Request failed: ${req.method} ${req.originalUrl}`, err);

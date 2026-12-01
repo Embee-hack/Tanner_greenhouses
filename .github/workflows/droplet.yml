@@ -1,0 +1,75 @@
+name: Build Tanner for the Droplet
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tanner-production-build
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-test-only
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Test the production server against a temporary database
+        env:
+          DATABASE_URL: postgresql://postgres:ci-test-only@127.0.0.1:5432/postgres
+          NODE_ENV: production
+          JWT_SECRET: ci-only-key-for-isolated-database-tests
+          EVENT_REMINDER_ENABLED: "false"
+          PORT: 3001
+        run: |
+          npm run db:push
+          node server/index.js &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:3001/api/health | jq -e '.ok == true'
+          curl -fsS http://127.0.0.1:3001/ | cmp - dist/index.html
+          curl -fsS http://127.0.0.1:3001/Dashboard | cmp - dist/index.html
+      - name: Publish the tested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="droplet-$GITHUB_SHA"
+          tar -czf tanner.tar.gz dist server prisma package.json package-lock.json
+          sha256sum tanner.tar.gz > tanner.tar.gz.sha256
+          if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
+            echo "Release already published."
+          else
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Tanner ${GITHUB_SHA:0:7}" --notes "Production build for commit $GITHUB_SHA."
+            fi
+            gh release upload "$tag" tanner.tar.gz tanner.tar.gz.sha256 --clobber
+            gh release edit "$tag" --draft=false --latest=false
+          fi
