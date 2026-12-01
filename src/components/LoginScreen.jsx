@@ -1,3 +1,4 @@
+import { farmHome } from '@/lib/farmAvailability.js';
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export default function LoginScreen({ onSuccess }) {
     try {
       await base44.auth.login(email, password);
       await onSuccess?.();
-      navigate("/modules", { replace: true });
+      navigate(farmHome, { replace: true });
     } catch (err) {
       setError(err?.message || "Login failed");
     } finally {
@@ -62,7 +63,7 @@ export default function LoginScreen({ onSuccess }) {
         full_name: fullName || undefined,
       });
       await onSuccess?.();
-      navigate("/modules", { replace: true });
+      navigate(farmHome, { replace: true });
     } catch (err) {
       setError(err?.message || "Setup failed");
     } finally {

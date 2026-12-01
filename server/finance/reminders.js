@@ -1,3 +1,4 @@
+import { activeFinanceKeys } from '../../src/lib/farmAvailability.js';
 import nodemailer from 'nodemailer';
 import { includeDebt, presentDebt, today } from './core.js';
 
@@ -5,7 +6,7 @@ import { includeDebt, presentDebt, today } from './core.js';
 export const runDebtReminders = async (prisma, transport, from) => {
   const day = today();
   const due = new Date(`${day}T00:00:00Z`); due.setUTCDate(due.getUTCDate() + 7);
-  const debts = (await prisma.debt.findMany({ where: { voided_at: null, due_date: { lte: due.toISOString().slice(0, 10) } }, include: includeDebt })).map(d => presentDebt(d)).filter(d => d.status !== 'settled');
+  const debts = (await prisma.debt.findMany({ where: { module: { in: activeFinanceKeys }, voided_at: null, due_date: { lte: due.toISOString().slice(0, 10) } }, include: includeDebt })).map(d => presentDebt(d)).filter(d => d.status !== 'settled');
   if (!debts.length) return;
   const admins = await prisma.user.findMany({ where: { role: 'admin' } });
   for (const admin of admins) {

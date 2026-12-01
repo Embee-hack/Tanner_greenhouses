@@ -1,3 +1,4 @@
+import { farmHome, livestockEnabled } from '@/lib/farmAvailability.js';
 import { useLocation } from 'react-router-dom';
 import { getWorkspacePage } from '@/components/workspaces/config';
 import { farmToday, farmDateLabel } from '@/lib/farmDate';
@@ -23,8 +24,8 @@ export default function AppShell({ moduleKey, pageName, navigation, footer, chil
   const { pathname }=useLocation();
   const label = getWorkspacePage(pathname)?.title || String(pageName || 'Overview').replace(/([a-z])([A-Z])/g,'$1 $2').replace('Dashboard','Overview');
   const sidebar = close => <>
-    <div className="sidebar-brand-header"><Link to="/modules" className="tanner-brand flex flex-1 items-center gap-2.5"><span className="brand-mark"><module.icon className="h-6 w-6" /></span><span className="brand-copy"><strong>Tanner</strong><small>Farm operations</small></span></Link>{close && <button onClick={close} aria-label="Close navigation" className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>}</div>
-    <div className="sidebar-workspace"><ModuleSwitcher moduleKey={moduleKey} /></div>
+    <div className="sidebar-brand-header"><Link to={farmHome} className="tanner-brand flex flex-1 items-center gap-2.5"><span className="brand-mark"><module.icon className="h-6 w-6" /></span><span className="brand-copy"><strong>Tanner</strong><small>{livestockEnabled ? 'Farm operations' : 'Greenhouse'}</small></span></Link>{close && <button onClick={close} aria-label="Close navigation" className="w-11 h-11 flex items-center justify-center rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>}</div>
+    {livestockEnabled && <div className="sidebar-workspace"><ModuleSwitcher moduleKey={moduleKey} /></div>}
     <nav aria-label={`${module.shortLabel} navigation`} className="flex-1 overflow-y-auto pb-5 space-y-1"><p className="nav-caption">{moduleKey === 'greenhouse' ? 'Crop' : moduleKey === 'goats' ? 'Herd' : 'Poultry'} operations</p>{navigation(() => setOpen(false))}</nav>
     <div className="sidebar-profile"><span className="sidebar-avatar" aria-hidden="true">{preferences.farmName?.trim().slice(0,1) || 'T'}</span><p className="sidebar-farm-name" title={preferences.farmName}>{preferences.farmName}</p><div className="sidebar-farm-context"><span>{preferences.location}</span><span>{preferences.timezone || 'Africa/Lagos'}</span></div>{footer && <p className="sidebar-farm-summary">{footer}</p>}</div>
   </>;

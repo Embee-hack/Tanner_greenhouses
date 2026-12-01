@@ -1,3 +1,4 @@
+import { activeFarmKeys, farmHome } from '@/lib/farmAvailability.js';
 import { Beef, Egg, Sprout } from "lucide-react";
 
 export const MODULE_STORAGE_KEY = "tgh_last_module";
@@ -47,9 +48,9 @@ export const moduleRegistry = {
   },
 };
 
-export const moduleList = Object.values(moduleRegistry);
+export const moduleList = activeFarmKeys.map(key => moduleRegistry[key]);
 
-export const isModuleKey = (value) => Object.prototype.hasOwnProperty.call(moduleRegistry, value);
+export const isModuleKey = (value) => activeFarmKeys.includes(value);
 
 export const getStoredModuleKey = () => {
   if (typeof window === "undefined") return null;
@@ -63,6 +64,6 @@ export const setStoredModuleKey = (value) => {
 };
 
 export const getModuleOpenPath = (value) => {
-  const moduleItem = moduleRegistry[value];
-  return moduleItem?.openPath || "/modules";
+  const moduleItem = isModuleKey(value) && moduleRegistry[value];
+  return moduleItem?.openPath || farmHome;
 };

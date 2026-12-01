@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { PrismaClient } from '@prisma/client';
 import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
+import { livestockEnabled } from '../src/lib/farmAvailability.js';
 import { runDebtReminders } from '../server/finance/reminders.js';
 
 const url = process.env.DEBT_TEST_DATABASE_URL;
@@ -85,7 +86,7 @@ test('concurrent payments cannot overpay and duplicate request keys cannot doubl
   await Promise.all([ok(`/api/finance/debts/${debt.id}/payments`, 'POST', p), ok(`/api/finance/debts/${debt.id}/payments`, 'POST', p)]);
   assert.equal((await linkedDebt('greenhouse_sale', source.id)).outstanding, '200.00');
 });
-test('supplier debts and both livestock sale/expense routes link and synchronize', async () => {
+test('active farm transactions synchronize and paused farm endpoints are unavailable', async () => {
   const goat = await db.goat.create({ data: { tag_number: `test-${randomUUID()}`, breed: 'Test', sex: 'female' } });
   const cases = [
     ['greenhouse_expense', '/api/entities/ExpenseRecord', { date: issue, category: 'equipment', amount: 1000, payment_method: 'bank', supplier: 'Supplier A' }],
@@ -95,6 +96,11 @@ test('supplier debts and both livestock sale/expense routes link and synchronize
     ['goats_expense', '/api/goats/expenses', { expense_date: issue, category: 'feed', amount: 1000, payment_method: 'cash', supplier: 'Goat supplier' }],
   ];
   for (const [type, path, data] of cases) {
+    if (!livestockEnabled && !type.startsWith('greenhouse_')) {
+      assert.equal((await request(path, 'POST', data)).status, 404);
+      assert.equal((await request(path)).status, 404);
+      continue;
+    }
     const source = await ok(path, 'POST', { ...data, payment_status: 'pending', amount_paid: 0, due_date: due });
     const debt = await linkedDebt(type, source.id);
     assert.equal(debt.direction, type.endsWith('expense') ? 'payable' : 'receivable'); assert.equal(debt.outstanding, '1000.00');
@@ -105,6 +111,21 @@ test('supplier debts and both livestock sale/expense routes link and synchronize
     assert.equal((await ok(`${path}/${source.id}`)).due_date, '2026-03-01');
   }
 });
+test('paused debts stay stored and cannot be imported, paid or reversed', { skip: livestockEnabled }, async () => {
+  const party = await ok('/api/finance/parties', 'POST', { name: 'Livestock fixture' });
+  const fields = { party_id: party.id, module: 'goats', direction: 'payable', currency: 'NGN', principal: '100', issued_date: issue, due_date: due };
+  assert.equal((await request('/api/finance/debts', 'POST', fields)).status, 400);
+  const debt = await db.debt.create({ data: { ...fields, created_by: 'fixture' } });
+  const existing = await db.debtPayment.create({ data: { ...payment('10'), debt_id: debt.id, created_by: 'fixture' } });
+  for (const path of ['/api/finance/debts', '/api/finance/reminders']) {
+    assert.ok((await ok(path)).every(row => row.id !== debt.id));
+  }
+  assert.equal((await request('/api/finance/import', 'POST', { source_type: 'poultry_sale', source_id: 'fixture', amount_paid: '0', due_date: due })).status, 400);
+  assert.equal((await request(`/api/finance/debts/${debt.id}/payments`, 'POST', payment('5'))).status, 404);
+  assert.equal((await request(`/api/finance/payments/${existing.id}/reverse`, 'POST', { reason: 'Fixture reversal' })).status, 404);
+  assert.equal((await db.debtPayment.findUniqueOrThrow({ where: { id: existing.id } })).reversed_at, null);
+});
+
 test('invalid credit creation rolls back source and debt together; paid records stay unlinked', async () => {
   const before = await db.entityRecord.count({ where: { entity: 'SalesRecord' } });
   assert.equal((await request('/api/entities/SalesRecord', 'POST', { ...sale, buyer: '' })).status, 400);

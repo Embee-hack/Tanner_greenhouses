@@ -1,3 +1,4 @@
+import { activeFinanceKeys, livestockEnabled } from '@/lib/farmAvailability.js';
 import { useFieldControl } from "@/components/shared/FieldContext.jsx";
 import { farmToday } from "@/lib/farmDate.js";
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -19,7 +20,7 @@ import { decimal, cents, exportDebts, exportStatement, formatMoney, totals } fro
 
 const day = farmToday;
 const selectStyle = 'w-full h-10 rounded-md border border-input bg-background px-3 text-sm';
-const moduleOptions = [['all', 'All farm sections'], ['greenhouse', 'Greenhouse'], ['poultry', 'Poultry'], ['goats', 'Goat Farm'], ['shared', 'Shared / general']];
+const moduleOptions = [['all', 'All farm sections'], ['greenhouse', 'Greenhouse'], ['poultry', 'Poultry'], ['goats', 'Goat Farm'], ['shared', 'Shared / general']].filter(([key]) => key === 'all' || activeFinanceKeys.includes(key));
 function Choice({ value, onChange, options, label }) {
   const field = useFieldControl({ 'aria-label': label });
   return <select {...field} aria-label={label} className={selectStyle} value={value} onChange={e => onChange(e.target.value)}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>;
@@ -111,7 +112,7 @@ function DebtWorkspace() {
     setBusy(true);
     try { setSources(await financeClient.sources()); } catch (err) { setError(err.message); } finally { setBusy(false); }
   };
-  const newDebt = () => open('new', { party_id: '', direction, module: module === 'all' ? 'shared' : module, currency: 'NGN', principal: '', amount_paid: '0', issued_date: day(), due_date: day(), reference: '', notes: '' });
+  const newDebt = () => open('new', { party_id: '', direction, module: module === 'all' ? (livestockEnabled ? 'shared' : 'greenhouse') : module, currency: 'NGN', principal: '', amount_paid: '0', issued_date: day(), due_date: day(), reference: '', notes: '' });
   const partyOptions = [['', 'Choose customer / supplier'], ...parties.map(p => [p.id, p.name])];
   const modalTitles = { party: form.id ? 'Edit customer / supplier' : 'Add customer / supplier', new: 'Add debt / opening balance', edit: 'Update debt terms', payment: 'Record payment', reverse: 'Reverse payment', void: 'Void debt', import: 'Review and link an existing transaction' };
 

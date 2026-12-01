@@ -1,11 +1,13 @@
+import { activeFinanceKeys } from '../../src/lib/farmAvailability.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { actorName, balance, dateOnly, event, fail, financeTransaction, includeDebt, money, presentDebt, today } from './core.js';
 import { createLinkedDebt, findParty, readSource, removeFinancialSources, sources, syncSource, writeFinancialSource, writeHarvest, removeHarvests } from './sources.js';
 
+const activeSources = Object.entries(sources).filter(([, source]) => activeFinanceKeys.includes(source.module));
 const text = z.string().trim().max(2000).optional().nullable();
 const partySchema = z.object({ name: z.string().trim().min(1).max(200), email: z.union([z.string().trim().email(), z.literal('')]).optional().nullable(), phone: z.string().max(80).optional().nullable(), address: text, notes: text });
-const debtSchema = z.object({ party_id: z.string().min(1), direction: z.enum(['receivable', 'payable']), module: z.enum(['greenhouse', 'poultry', 'goats', 'shared']), currency: z.enum(['NGN', 'USD', 'EUR', 'GBP']), principal: z.union([z.string(), z.number()]), amount_paid: z.union([z.string(), z.number()]).optional(), issued_date: z.string(), due_date: z.string(), reference: text, notes: text });
+const debtSchema = z.object({ party_id: z.string().min(1), direction: z.enum(['receivable', 'payable']), module: z.enum(activeFinanceKeys), currency: z.enum(['NGN', 'USD', 'EUR', 'GBP']), principal: z.union([z.string(), z.number()]), amount_paid: z.union([z.string(), z.number()]).optional(), issued_date: z.string(), due_date: z.string(), reference: text, notes: text });
 const paymentSchema = z.object({ amount: z.union([z.string(), z.number()]), payment_date: z.string(), method: z.enum(['cash', 'bank', 'other']), reference: text, notes: text, request_key: z.string().min(8).max(100) });
 const parse = (schema, body) => {
   const result = schema.safeParse(body);
@@ -20,7 +22,7 @@ const handle = fn => async (req, res, next) => {
     next(error);
   }
 };
-const getDebt = async (tx, id) => await tx.debt.findUnique({ where: { id }, include: includeDebt }) || fail('Debt not found', 404);
+const getDebt = async (tx, id) => await tx.debt.findUnique({ where: { id, module: { in: activeFinanceKeys } }, include: includeDebt }) || fail('Debt not found', 404);
 
 export const createFinanceRouter = ({ prisma, requireAuth, requireAdmin, logActivitySafe, broadcastEntityEvent }) => {
   const router = Router();
@@ -77,12 +79,12 @@ export const createFinanceRouter = ({ prisma, requireAuth, requireAdmin, logActi
     res.json(party);
   }));
   router.get('/finance/debts', handle(async (_req, res) => {
-    const rows = await prisma.debt.findMany({ include: includeDebt, orderBy: [{ due_date: 'asc' }, { created_at: 'desc' }] });
+    const rows = await prisma.debt.findMany({ where: { module: { in: activeFinanceKeys } }, include: includeDebt, orderBy: [{ due_date: 'asc' }, { created_at: 'desc' }] });
     res.json(rows.map(row => presentDebt(row)));
   }));
   router.get('/finance/reminders', handle(async (_req, res) => {
     const limit = new Date(`${today()}T00:00:00Z`); limit.setUTCDate(limit.getUTCDate() + 7);
-    const rows = await prisma.debt.findMany({ where: { voided_at: null, due_date: { lte: limit.toISOString().slice(0, 10) } }, include: includeDebt, orderBy: { due_date: 'asc' } });
+    const rows = await prisma.debt.findMany({ where: { module: { in: activeFinanceKeys }, voided_at: null, due_date: { lte: limit.toISOString().slice(0, 10) } }, include: includeDebt, orderBy: { due_date: 'asc' } });
     res.json(rows.map(row => presentDebt(row)).filter(d => d.status !== 'settled'));
   }));
   router.post('/finance/debts', handle(async (req, res) => {
@@ -141,7 +143,7 @@ export const createFinanceRouter = ({ prisma, requireAuth, requireAdmin, logActi
   router.post('/finance/payments/:id/reverse', handle(async (req, res) => {
     const { reason } = parse(z.object({ reason: z.string().trim().min(3).max(1000) }), req.body);
     const result = await financeTransaction(prisma, async tx => {
-      const payment = await tx.debtPayment.findUnique({ where: { id: req.params.id } });
+      const payment = await tx.debtPayment.findUnique({ where: { id: req.params.id, debt: { module: { in: activeFinanceKeys } } } });
       if (!payment) fail('Payment not found', 404);
       if (payment.reversed_at) fail('Payment has already been reversed', 409);
       const actor = actorName(req.user);
@@ -169,7 +171,7 @@ export const createFinanceRouter = ({ prisma, requireAuth, requireAdmin, logActi
   router.get('/finance/sources', handle(async (_req, res) => {
     const linked = new Set((await prisma.debt.findMany({ select: { source_key: true } })).map(d => d.source_key));
     const result = [];
-    for (const [type, c] of Object.entries(sources)) {
+    for (const [type, c] of activeSources) {
       const rows = c.entity ? (await prisma.entityRecord.findMany({ where: { entity: c.entity } })).map(r => ({ ...r.data, id: r.id })) : await prisma[c.delegate].findMany();
       for (const row of rows) {
         if (linked.has(`${type}:${row.id}`)) continue;
@@ -179,7 +181,7 @@ export const createFinanceRouter = ({ prisma, requireAuth, requireAdmin, logActi
     res.json(result);
   }));
   router.post('/finance/import', handle(async (req, res) => {
-    const input = parse(z.object({ source_type: z.enum(Object.keys(sources)), source_id: z.string().min(1), amount_paid: z.union([z.string(), z.number()]), due_date: z.string(), party_id: z.string().optional(), party_name: z.string().max(200).optional(), notes: text }), req.body);
+    const input = parse(z.object({ source_type: z.enum(activeSources.map(([type]) => type)), source_id: z.string().min(1), amount_paid: z.union([z.string(), z.number()]), due_date: z.string(), party_id: z.string().optional(), party_name: z.string().max(200).optional(), notes: text }), req.body);
     const debt = await financeTransaction(prisma, async tx => {
       const row = await readSource(tx, input.source_type, input.source_id);
       return createLinkedDebt(tx, input.source_type, row, input, actorName(req.user));

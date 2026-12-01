@@ -1,3 +1,4 @@
+import { farmHome, livestockEnabled } from '@/lib/farmAvailability.js';
 import Debts from "@/pages/Debts.jsx";
 import { Fragment } from "react";
 import { Toaster } from "@/components/ui/toaster";
@@ -95,10 +96,11 @@ const AuthenticatedApp = () => {
 
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/modules" replace />} />
-      <Route path="/modules" element={<ModuleSelector />} />
+      <Route path="/" element={<Navigate to={farmHome} replace />} />
+      <Route path="/modules" element={livestockEnabled ? <ModuleSelector /> : <Navigate to={farmHome} replace />} />
       <Route path="/greenhouse" element={<Navigate to={`/${greenhouseMainPageKey}`} replace />} />
 
+      {livestockEnabled ? <>
       <Route path="/poultry" element={<ModuleShell moduleKey="poultry" navItems={poultryNavItems} />}>
         <Route index element={<PoultryDashboard />} />
         <Route path="houses" element={<PoultryHouses />} />
@@ -127,6 +129,11 @@ const AuthenticatedApp = () => {
         <Route path="debts" element={<Debts />} />
         <Route path="analytics" element={isAdminUser(user) ? <GoatAnalytics /> : <AccessDenied />} />
       </Route>
+
+      </> : <>
+        <Route path="/poultry/*" element={<Navigate to={farmHome} replace />} />
+        <Route path="/goats/*" element={<Navigate to={farmHome} replace />} />
+      </>}
 
       <Route path="/Debts" element={<GreenhouseRouteElement pageName="Debts" Page={Debts} user={user} />} />
       <Route path="/greenhouse/Debts" element={<GreenhouseRouteElement pageName="Debts" Page={Debts} user={user} />} />

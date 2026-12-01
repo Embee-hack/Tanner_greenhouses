@@ -1,3 +1,4 @@
+import { livestockEnabled } from '../src/lib/farmAvailability.js';
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -1118,6 +1119,10 @@ app.post("/api/users/invite", requireAuth, requireAdmin, async (req, res) => {
     message: "User invited. Share the temporary password securely.",
   });
 });
+
+if (!livestockEnabled) {
+  app.use(["/api/poultry", "/api/goats"], (_req, res) => res.status(404).json({ error: "Farm section is disabled" }));
+}
 
 app.use("/api", createFinanceRouter({ prisma, requireAuth, requireAdmin, logActivitySafe, broadcastEntityEvent }));
 
