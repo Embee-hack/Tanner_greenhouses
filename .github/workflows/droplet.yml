@@ -91,6 +91,15 @@ jobs:
           node prisma/deploy-migrations.cjs
           test "$(psql "$DATABASE_URL" -Atc 'SELECT principal FROM "Debt"')" = 123.45
           node_modules/.bin/prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
+          echo "$GITHUB_SHA" > dist/tanner-release.txt
+          tar -czf tanner.tar.gz dist server prisma src/lib package.json package-lock.json
+          sha256sum tanner.tar.gz > tanner.tar.gz.sha256
+          # Start the extracted artifact with the same dependency set as the Droplet.
+          release_dir=$(mktemp -d "$RUNNER_TEMP/tanner.XXXXXXXX")
+          tar -xzf tanner.tar.gz -C "$release_dir"
+          cd "$release_dir"
+          npm ci --omit=dev --no-audit --no-fund
+          npm run db:generate
           node server/index.js &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
@@ -104,9 +113,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           tag="droplet-db-$GITHUB_SHA"
-          echo "$GITHUB_SHA" > dist/tanner-release.txt
-          tar -czf tanner.tar.gz dist server prisma package.json package-lock.json
-          sha256sum tanner.tar.gz > tanner.tar.gz.sha256
           if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
             echo "Release already published."
           else
