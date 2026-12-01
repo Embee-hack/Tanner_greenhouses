@@ -261,7 +261,7 @@ export default function GreenhouseDetail() {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis dataKey="month" tick={chartTick} tickFormatter={monthTick} minTickGap={32} interval="preserveStartEnd" padding={{ left: 8, right: 24 }} tickMargin={10} axisLine={false} tickLine={false} height={40} />
                 <YAxis tick={chartTick} tickFormatter={compactNumber} width={66} tickMargin={8} axisLine={false} tickLine={false} />
-                <Tooltip formatter={v => [`${v} kg`, "Harvest"]} />
+                <Tooltip labelFormatter={monthTick} formatter={v => [`${v} kg`, "Harvest"]} />
                 <Bar dataKey="kg" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer></ChartData>
@@ -277,7 +277,7 @@ export default function GreenhouseDetail() {
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis dataKey={isAdmin ? "month" : "date"} tick={chartTick} tickFormatter={isAdmin ? monthTick : value => farmDateLabel(value)} minTickGap={32} interval="preserveStartEnd" padding={{ left: 8, right: 24 }} tickMargin={10} axisLine={false} tickLine={false} height={40} />
                 <YAxis tick={chartTick} tickFormatter={value => compactNumber(isAdmin ? value * rate : value)} width={66} tickMargin={8} axisLine={false} tickLine={false} />
-                <Tooltip formatter={(value) => [isAdmin ? fmt(value) : value, isAdmin ? "Revenue" : "Active Plants"]} />
+                <Tooltip labelFormatter={isAdmin ? monthTick : farmDateLabel} formatter={(value) => [isAdmin ? fmt(value) : value, isAdmin ? "Revenue" : "Active Plants"]} />
                 <Line type="linear" dataKey={isAdmin ? "revenue" : "active_plants"} stroke="hsl(var(--chart-3))" strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer></ChartData>
@@ -305,7 +305,7 @@ export default function GreenhouseDetail() {
                 <div key={c.id} className="px-5 py-3 flex items-center justify-between">
                   <div>
                     <div className="text-sm font-semibold">{c.crop_type || "Pepper"} {c.variety ? `· ${c.variety}` : ""}</div>
-                    <div className="text-xs text-muted-foreground">{c.planting_date} → {c.end_date || "ongoing"} · {c.plants_planted?.toLocaleString()} plants</div>
+                    <div className="text-xs text-muted-foreground">{farmDateLabel(c.planting_date)} → {c.end_date ? farmDateLabel(c.end_date) : "ongoing"} · {c.plants_planted?.toLocaleString()} plants</div>
                   </div>
                   <span className={cn("px-2 py-0.5 rounded-full text-xs font-medium border", {
                     active: "bg-success/14 text-success border-success/35",
@@ -341,7 +341,7 @@ export default function GreenhouseDetail() {
                       <span className={cn("px-2 py-0.5 rounded text-xs font-medium border", sev.bg, sev.text, sev.border)}>{inc.severity}</span>
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {[inc.date, getIncidentTypeLabel(inc.incident_type), formatIncidentAffectedPlants(inc)].filter(Boolean).join(" · ")}
+                      {[inc.date && farmDateLabel(inc.date), getIncidentTypeLabel(inc.incident_type), formatIncidentAffectedPlants(inc)].filter(Boolean).join(" · ")}
                     </div>
                     {inc.description && <div className="text-xs text-muted-foreground mt-0.5 truncate">{inc.description}</div>}
                   </div>
@@ -362,7 +362,7 @@ export default function GreenhouseDetail() {
                   <div key={s.id} className="px-5 py-2.5 flex items-center justify-between">
                     <div>
                       <div className="text-sm font-medium">{s.buyer}</div>
-                      <div className="text-xs text-muted-foreground">{s.date} · {s.kg_sold} kg</div>
+                      <div className="text-xs text-muted-foreground">{farmDateLabel(s.date)} · {s.kg_sold} kg</div>
                     </div>
                     <span className="text-sm font-semibold text-emerald-600">{fmt(s.revenue || s.kg_sold * s.price_per_kg)}</span>
                   </div>
@@ -379,7 +379,7 @@ export default function GreenhouseDetail() {
                   <div key={e.id} className="px-5 py-2.5 flex items-center justify-between">
                     <div>
                       <div className="text-sm font-medium capitalize">{e.category?.replace(/_/g, " ")}</div>
-                      <div className="text-xs text-muted-foreground">{e.date} {e.description ? `· ${e.description}` : ""}</div>
+                      <div className="text-xs text-muted-foreground">{farmDateLabel(e.date)} {e.description ? `· ${e.description}` : ""}</div>
                     </div>
                     <span className="text-sm font-semibold text-amber-600">{fmt(e.amount)}</span>
                   </div>
@@ -413,12 +413,12 @@ export default function GreenhouseDetail() {
                         {batch.variety ? ` · ${batch.variety}` : ""}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {[batch.date_planted, `${Number(batch.seeds_planted || 0).toLocaleString()} seeds`, `${Number(batch.trays_used || 0).toLocaleString()} trays`]
+                        {[batch.date_planted && farmDateLabel(batch.date_planted), `${Number(batch.seeds_planted || 0).toLocaleString()} seeds`, `${Number(batch.trays_used || 0).toLocaleString()} trays`]
                           .filter(Boolean)
                           .join(" · ")}
                       </div>
                       {batch.date_transplanted ? (
-                        <div className="text-xs text-muted-foreground mt-0.5">Transplanted: {batch.date_transplanted}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">Transplanted: {farmDateLabel(batch.date_transplanted)}</div>
                       ) : null}
                     </div>
                     <StatusBadge status={batch.status || "active"} />
@@ -445,7 +445,7 @@ export default function GreenhouseDetail() {
                 .map((log) => (
                   <div key={log.id} className="px-5 py-3">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="text-sm font-semibold">{log.log_date || "Date not set"}</div>
+                      <div className="text-sm font-semibold">{log.log_date ? farmDateLabel(log.log_date) : "Date not set"}</div>
                       <div className="text-xs text-muted-foreground">{getNurseryWateringSummary(log)}</div>
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">{getNurseryApplicationsSummary(log)}</div>
@@ -468,7 +468,7 @@ export default function GreenhouseDetail() {
           <div><span className="text-muted-foreground block text-xs">Cycles</span><span className="font-semibold">{cycles.length}</span></div>
           <div><span className="text-muted-foreground block text-xs">Responses</span><span className="font-semibold">{treatments.length}</span></div>
           <div><span className="text-muted-foreground block text-xs">Active Nursery Batches</span><span className="font-semibold">{activeNurseryBatches.length}</span></div>
-          <div><span className="text-muted-foreground block text-xs">Latest Nursery Log</span><span className="font-semibold">{latestNurseryLog?.log_date || "—"}</span></div>
+          <div><span className="text-muted-foreground block text-xs">Latest Nursery Log</span><span className="font-semibold">{farmDateLabel(latestNurseryLog?.log_date)}</span></div>
         </div>
       </div>
     </div>

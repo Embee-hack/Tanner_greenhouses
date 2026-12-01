@@ -62,8 +62,8 @@ const getEventRange = (event) => {
 const formatEventRange = (event) => {
   const range = getEventRange(event);
   if (!range) return "Date not set";
-  if (isSameDay(range.start, range.end)) return format(range.start, "MMM d, yyyy");
-  return `${format(range.start, "MMM d")} - ${format(range.end, "MMM d, yyyy")}`;
+  if (isSameDay(range.start, range.end)) return format(range.start, "do MMMM yyyy");
+  return `${format(range.start, "do MMMM yyyy")} - ${format(range.end, "do MMMM yyyy")}`;
 };
 
 export default function FarmCalendar() {
@@ -240,11 +240,11 @@ export default function FarmCalendar() {
                     !isSelected && "hover:bg-muted/40"
                   )}
                 >
-                  <button type="button" aria-label={format(day, 'EEEE d MMMM yyyy')} aria-current={todayDay ? 'date' : undefined} aria-pressed={Boolean(isSelected)} onClick={event=>{event.stopPropagation();setSelectedDay(isSelected ? null : day);}} className={cn(
+                  <button type="button" aria-label={format(day, 'EEEE do MMMM yyyy')} aria-current={todayDay ? 'date' : undefined} aria-pressed={Boolean(isSelected)} onClick={event=>{event.stopPropagation();setSelectedDay(isSelected ? null : day);}} className={cn(
                     "w-9 h-9 flex items-center justify-center text-xs font-semibold rounded-full mb-1",
                     todayDay ? "bg-primary text-primary-foreground" : "text-foreground"
                   )}>
-                    {format(day, "d")}
+                    {format(day, "do")}
                   </button>
                   <div className="space-y-0.5">
                     {dayEvents.slice(0, 2).map(ev => (
@@ -271,7 +271,7 @@ export default function FarmCalendar() {
           {selectedDay ? (
             <>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-sm">{format(selectedDay, "EEEE, MMM d")}</h3>
+                <h3 className="font-semibold text-sm">{format(selectedDay, "EEEE, do MMMM yyyy")}</h3>
                 <button onClick={() => openAdd(selectedDay)} className="text-xs text-primary hover:underline flex items-center gap-0.5">
                   <Plus className="w-3 h-3" /> Add
                 </button>

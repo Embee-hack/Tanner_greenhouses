@@ -1,5 +1,5 @@
 import RecordInfo from '@/components/shared/RecordInfo';
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel, farmDateTimeLabel } from '@/lib/farmDate.js';
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -933,8 +933,8 @@ export default function Incidents() {
             ) : null}
 
             <RecordInfo fields={[
-              {label:'Greenhouse',value:ghMap[detailItem.greenhouse_id]?.code},{label:'Incident date',value:detailItem.date},{label:'Type',value:detailItem.incident_type?getIncidentTypeLabel(detailItem.incident_type):null},
-              {label:'Logged on',value:detailItem.created_date?new Date(detailItem.created_date).toLocaleString():null},{label:'Affected plants',value:formatIncidentAffectedPlants(detailItem)},
+              {label:'Greenhouse',value:ghMap[detailItem.greenhouse_id]?.code},{label:'Incident date',value:detailItem.date && farmDateLabel(detailItem.date)},{label:'Type',value:detailItem.incident_type?getIncidentTypeLabel(detailItem.incident_type):null},
+              {label:'Logged on',value:detailItem.created_date?farmDateTimeLabel(detailItem.created_date):null},{label:'Affected plants',value:formatIncidentAffectedPlants(detailItem)},
               {label:'Cause / trigger',value:detailItem.trigger},{label:'Affected area / component',value:detailItem.affected_area},{label:'What happened',value:detailItem.description},{label:'Damage / symptoms observed',value:detailItem.impact_summary}
             ]} />
 
@@ -965,7 +965,7 @@ export default function Incidents() {
                         ) : null}
                         <div className="text-sm font-medium text-foreground capitalize">{response.treatment_type || "Response"}</div>
                         <StatusBadge status={response.outcome || "pending"} />
-                        <div className="text-xs text-muted-foreground">{response.date || "—"}</div>
+                        <div className="text-xs text-muted-foreground">{farmDateLabel(response.date)}</div>
                       </div>
                       <div className="mt-1 text-sm text-muted-foreground">
                         {[response.chemical_name, response.dose, response.applicator].filter(Boolean).join(" • ") || "No response detail captured."}

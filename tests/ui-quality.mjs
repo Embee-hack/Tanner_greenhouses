@@ -17,7 +17,7 @@ try{
  const go=async path=>{await page.goto('http://127.0.0.1:55444'+path);await page.waitForFunction(()=>document.querySelector('main')?.innerText.trim().length>30);await page.waitForTimeout(100);};
  await go('/GreenhouseDailyLogs');await page.getByRole('button',{name:'Add Daily Log',exact:true}).first().click();
  assert.equal(await page.getByRole('dialog').getByLabel('Log Date',{exact:false}).inputValue(),'2026-10-26');await page.keyboard.press('Escape');
- await go('/FarmCalendar');assert.equal(await page.locator('[aria-current=date]').getAttribute('aria-label'),'Monday 26 October 2026');
+ await go('/FarmCalendar');assert.equal(await page.locator('[aria-current=date]').getAttribute('aria-label'),'Monday 26th October 2026');
  await go('/Dashboard');const contrast=[];
  for(const theme of ['light','dark']){
   if(theme==='dark')await page.getByRole('button',{name:'Use dark appearance',exact:true}).click();

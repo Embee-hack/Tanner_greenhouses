@@ -1,7 +1,7 @@
 import RecordWorkspace from '@/components/workspaces/RecordWorkspace';
 import RecordActions from '@/components/shared/RecordActions';
 import { ChartData } from "@/components/shared/ChartPanel.jsx";
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel } from '@/lib/farmDate.js';
 import PaymentTerms, { paymentDefaults } from "@/components/finance/PaymentTerms.jsx";
 import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
@@ -54,8 +54,7 @@ const SHARED_GREENHOUSE_VALUE = "__shared__";
 
 const formatExpenseDate = (dateStr) => {
   if (!dateStr || dateStr === "__undated__") return "Undated";
-  try { return format(parseISO(String(dateStr)), "d MMM yyyy"); }
-  catch { return dateStr || "—"; }
+  return farmDateLabel(dateStr);
 };
 
 const getExpenseMonthKey = (dateStr) => {

@@ -1,3 +1,4 @@
+import { farmDateLabel } from '@/lib/farmDate.js';
 import { Link } from 'react-router-dom';
 import FormField from '@/components/shared/FormField';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,7 @@ export default function PaymentTerms({ form, setForm, expense = false, editing =
   const set = (key, value) => setForm(current => ({ ...current, [key]: value }));
   if (editing) return <div className="rounded-xl border border-border p-4 space-y-2">
     <p className="text-sm font-semibold">Payment terms · NGN</p>
-    <p className="text-sm capitalize">{form.payment_status || 'Payment history requires review'}{form.due_date ? ` · Due ${form.due_date}` : ''}</p>
+    <p className="text-sm capitalize">{form.payment_status || 'Payment history requires review'}{form.due_date ? ` · Due ${farmDateLabel(form.due_date)}` : ''}</p>
     <p className="text-xs text-muted-foreground">{record?.amount_paid == null ? 'The amount already paid needs review.' : `Amount paid: NGN ${Number(record.amount_paid).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`} Manage payments and due dates on the <Link className="text-primary underline" to="/Debts">Debts page</Link>. Use “Review existing records” to link an older transaction.</p>
   </div>;
   return <div className="rounded-xl border border-border p-4 space-y-3">

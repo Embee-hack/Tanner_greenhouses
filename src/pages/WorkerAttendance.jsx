@@ -1,4 +1,4 @@
-import { farmToday, addFarmDays } from "@/lib/farmDate.js";
+import { farmToday, addFarmDays, farmDateLabel } from '@/lib/farmDate.js';
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -439,7 +439,7 @@ export default function WorkerAttendance() {
         <RecordActions
           onEdit={() => openEditModal(row)}
           onDelete={() => setDeleteItem(row)}
-          ariaLabel={`Actions for attendance on ${row.date}`}
+          ariaLabel={`Actions for attendance on ${farmDateLabel(row.date)}`}
         />
       ),
     },

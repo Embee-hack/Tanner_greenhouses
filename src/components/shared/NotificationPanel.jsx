@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import {
   subscribeToNotifications, markAllRead, markRead, clearNotifications, removeNotification
 } from "@/components/shared/NotificationStore.jsx";
-import { formatDistanceToNow } from "date-fns";
+import { farmDateTimeLabel } from "@/lib/farmDate.js";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 
@@ -163,7 +163,7 @@ export default function NotificationPanel() {
                           {ps.label}
                         </span>
                         <span className="text-[max(0.625rem,var(--reading-font-min,0rem))] text-muted-foreground">
-                          {formatDistanceToNow(new Date(n.timestamp), { addSuffix: true })}
+                          {farmDateTimeLabel(n.timestamp)}
                         </span>
                         {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary ml-auto flex-shrink-0" />}
                       </div>

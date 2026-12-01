@@ -1,5 +1,5 @@
 import { ChartData } from "@/components/shared/ChartPanel.jsx";
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel } from '@/lib/farmDate.js';
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/shared/PageHeader";
@@ -149,7 +149,7 @@ export default function Environmental() {
         <RecordActions
           onEdit={() => openEditModal(row)}
           onDelete={() => setDeleteItem(row)}
-          ariaLabel={`Actions for environmental reading on ${row.date}`}
+          ariaLabel={`Actions for environmental reading on ${farmDateLabel(row.date)}`}
         />
       ),
     },
@@ -184,10 +184,10 @@ export default function Environmental() {
           <ChartData loading={loading} title="Environmental"><ResponsiveContainer width="100%" height={200}>
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="0" stroke="hsl(var(--chart-1))" />
-              <XAxis dataKey="date" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} />
+              <XAxis dataKey="date" tickFormatter={farmDateLabel} minTickGap={24} tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} />
               <YAxis yAxisId="left" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} label={{ value: "Temp (°C)", angle: -90, position: "insideLeft", offset: 10, style: { fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))', fill: "hsl(var(--muted-foreground))" } }} />
               <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} label={{ value: "Humidity (%)", angle: 90, position: "insideRight", offset: 10, style: { fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))', fill: "hsl(var(--muted-foreground))" } }} />
-              <Tooltip />
+              <Tooltip labelFormatter={farmDateLabel} />
               <Legend />
               <Line yAxisId="left" type="linear" dataKey="temp" stroke="hsl(var(--chart-3))" strokeWidth={2} name="Temp (°C)" dot={false} />
               <Line yAxisId="right" type="linear" dataKey="humidity" stroke="hsl(var(--chart-2))" strokeWidth={2} name="Humidity (%)" dot={false} />

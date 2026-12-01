@@ -1,3 +1,4 @@
+import { farmDateLabel } from '@/lib/farmDate.js';
 import RecordWorkspace from '@/components/workspaces/RecordWorkspace';
 import FormField from "@/components/shared/FormField";
 import * as RadioGroup from "@radix-ui/react-radio-group";
@@ -194,7 +195,7 @@ export default function UserManagement() {
         {key:'full_name',label:'Name',render:(_,row)=>row.full_name||row.email},
         {key:'email',label:'Email'},
         {key:'role',label:'Role',render:value=>roleLabels[value]||roleLabels.farm_manager},
-        {key:'created_date',label:'Joined',render:value=>value?new Date(value).toLocaleDateString():'Not recorded'},
+        {key:'created_date',label:'Joined',render:value=>value?farmDateLabel(value):'Not recorded'},
         {key:'actions',label:'Actions',render:(_,row)=><RecordActions onEdit={()=>openEditModal(row)} onDelete={currentUser?.id===row.id?undefined:()=>setDeleteUser(row)} ariaLabel={`Actions for ${row.full_name||row.email}`} />},
       ]} />
 

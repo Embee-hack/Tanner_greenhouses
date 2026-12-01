@@ -1,4 +1,4 @@
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel } from '@/lib/farmDate.js';
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
@@ -268,7 +268,7 @@ export default function NurseryDailyLogs() {
         <RecordActions
           onEdit={() => openEditModal(row)}
           onDelete={() => setDeleteItem(row)}
-          ariaLabel={`Actions for nursery log on ${row.log_date}`}
+          ariaLabel={`Actions for nursery log on ${farmDateLabel(row.log_date)}`}
         />
       ),
     },

@@ -1,6 +1,6 @@
 import { chartTick, compactNumber, monthTick } from '@/lib/chartFormatting';
 import { ChartData } from "@/components/shared/ChartPanel.jsx";
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel } from '@/lib/farmDate.js';
 import PaymentTerms, { paymentDefaults } from "@/components/finance/PaymentTerms.jsx";
 import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
@@ -488,7 +488,7 @@ export default function Harvests() {
         <RecordActions
           onEdit={() => openEditModal(row)}
           onDelete={() => setDeleteItem(row)}
-          ariaLabel={`Actions for harvest on ${row.date}`}
+          ariaLabel={`Actions for harvest on ${farmDateLabel(row.date)}`}
         />
       ),
     },
@@ -560,7 +560,7 @@ export default function Harvests() {
                 }}
               >
                 <SelectTrigger><SelectValue placeholder="Active cycle" /></SelectTrigger>
-                <SelectContent>{availableCycles.map(c => <SelectItem key={c.id} value={c.id}>{c.variety || c.crop_type} ({c.planting_date})</SelectItem>)}</SelectContent>
+                <SelectContent>{availableCycles.map(c => <SelectItem key={c.id} value={c.id}>{c.variety || c.crop_type} ({farmDateLabel(c.planting_date)})</SelectItem>)}</SelectContent>
               </Select>
             </FormField>
           </div>

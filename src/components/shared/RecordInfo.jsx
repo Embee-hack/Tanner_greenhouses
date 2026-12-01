@@ -1,3 +1,4 @@
+import { displayDateField } from '@/lib/farmDate.js';
 import { actionText } from './EditFormContext';
 export function isRecorded(value) {
   if(value==null)return false;
@@ -6,7 +7,7 @@ export function isRecorded(value) {
 }
 export function infoFields(row, columns) {
   return columns.filter(c=>c.label&&!['actions','__actions','select','__select'].includes(c.key)).flatMap(c=>{
-    const value=c.render?c.render(row[c.key],row):row[c.key];
+    const value=displayDateField(c.key, c.render ? c.render(row[c.key],row) : row[c.key]);
     if(!isRecorded(value)||(typeof value!=='boolean'&&!isRecorded(actionText(value))))return [];
     if(!c.render&&(/_ids?$/.test(c.key)||/^[a-f0-9]{8}-[a-f0-9-]{27,}$/i.test(String(value))))return [];
     return [{label:c.label,value}];

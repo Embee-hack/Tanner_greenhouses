@@ -10,7 +10,7 @@ const buildMonthSeries = (months) => {
     const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
     return {
       key,
-      label: new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(date),
+      label: new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(date),
     };
   });
 };

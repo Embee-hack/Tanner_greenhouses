@@ -1,5 +1,6 @@
+import { Input } from '@/components/ui/input';
 import { Check, Plus } from 'lucide-react';
-import { farmDateLabel } from '@/lib/farmDate';
+import { farmDateLabel, ordinalDay } from '@/lib/farmDate.js';
 import StatusBadge from '@/components/shared/StatusBadge';
 
 export default function AttendanceRoster({ dates, date, onDateChange, rows, shown, workerName, recordButton, rowActions, cardProps, onMarkDailySheet }) {
@@ -17,9 +18,9 @@ export default function AttendanceRoster({ dates, date, onDateChange, rows, show
     <div className="roster-dates" aria-label="Attendance dates">
       {dates.map(value => <button key={value} type="button" aria-label={`Attendance for ${farmDateLabel(value)}`} aria-pressed={date === value} className={date === value ? 'selected' : ''} onClick={() => onDateChange(value)}>
         <small>{new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short' })}</small>
-        <strong>{Number(value.slice(8, 10))}</strong><span>{farmDateLabel(value).split(' ').slice(1).join(' ')}</span>
+        <strong>{ordinalDay(Number(value.slice(8, 10)))}</strong><span>{farmDateLabel(value).split(' ').slice(1).join(' ')}</span>
       </button>)}
-      <label>Choose date<input type="date" value={date} onChange={event => { if(event.target.value) onDateChange(event.target.value); }} /></label>
+      <label>Choose date<Input type="date" value={date} onChange={event => { if(event.target.value) onDateChange(event.target.value); }} /></label>
     </div>
     <div className="attendance-summary" aria-label="Attendance totals for selected date">
       {[['present', 'present'], ['absent', 'absent'], ['other', 'other statuses']].map(([key, label]) => <div className="wf-number" key={key}><strong>{counts[key]}</strong><span>{label}</span></div>)}

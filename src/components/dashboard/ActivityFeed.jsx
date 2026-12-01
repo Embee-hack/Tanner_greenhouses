@@ -1,3 +1,4 @@
+import { farmDateTimeLabel } from '@/lib/farmDate.js';
 import { exportRecords } from '@/components/workspaces/RecordWorkspace';
 import { Button } from '@/components/ui/button';
 import { Download, Search, ArrowRight } from 'lucide-react';
@@ -19,7 +20,7 @@ import {
   Upload,
   User,
 } from "lucide-react";
-import { format, isToday, isYesterday, parseISO } from "date-fns";
+
 import { createPageUrl } from "@/utils";
 
 const ENTITY_CONFIG = {
@@ -57,24 +58,6 @@ const ACTION_BADGE = {
   test_email: "bg-pink-400/14 text-pink-200 border-pink-300/30",
 };
 
-const formatDayLabel = (isoDate) => {
-  try {
-    const parsed = parseISO(String(isoDate));
-    if (isToday(parsed)) return "TODAY";
-    if (isYesterday(parsed)) return "YESTERDAY";
-    return format(parsed, "MMM d, yyyy").toUpperCase();
-  } catch {
-    return "UNKNOWN DATE";
-  }
-};
-
-const formatTimeLabel = (isoDate) => {
-  try {
-    return format(parseISO(String(isoDate)), "hh:mm a");
-  } catch {
-    return String(isoDate || "");
-  }
-};
 
 const normalizeAction = (action) =>
   String(action || "activity")
@@ -166,5 +149,5 @@ export default function ActivityFeed() {
     return unsubscribe;
   },[]);
   const filtered=logs.filter(log=>JSON.stringify(log).toLowerCase().includes(query.toLowerCase()));
-  return <div className="workflow-page activity-workspace"><div className="wf-toolbar"><label className="search-field"><Search className="icon" /><input aria-label="Search activity" placeholder="Find farm activity…" value={query} onChange={e=>setQuery(e.target.value)} /></label><span className="toolbar-spacer" /><Button variant="outline" size="sm" onClick={()=>exportRecords(filtered,[{key:'created_date',label:'Date'},{key:'summary',label:'Activity'},{key:'entity',label:'Record type'},{key:'action',label:'Action'},{key:'actor_name',label:'Actor'}],'Activity_history')}><Download className="w-4 h-4" />Export history</Button></div><section className="panel"><div className="activity-scope"><span>{pulse?'Refreshing…':'Recorded activity'}</span><small>Latest {logs.length} loaded events · source links open the existing record</small></div>{loading?<p role="status" className="p-6 text-muted-foreground">Loading activity…</p>:error?<p role="alert" className="p-6 text-danger">{error}</p>:filtered.length===0?<p className="p-8 text-muted-foreground">No matching activity recorded.</p>:<div className="activity-timeline">{filtered.map(log=>{const source=getActivitySource(log);return <article key={log.id} className="activity-timeline-item"><div className="page-eyebrow">{formatDayLabel(log.created_date)} · {formatTimeLabel(log.created_date)}</div><h3>{log.summary||'Activity recorded'}</h3><p>{ENTITY_CONFIG[log.entity]?.label||log.entity} · {normalizeAction(log.action)} · By {log.actor_name||log.actor_email||'System'}</p>{log.details&&<p>{log.details}</p>}{source&&<button className="text-button mt-3" onClick={()=>navigate(source.href)}>Open record<ArrowRight className="icon" /></button>}</article>;})}</div>}</section></div>;
+  return <div className="workflow-page activity-workspace"><div className="wf-toolbar"><label className="search-field"><Search className="icon" /><input aria-label="Search activity" placeholder="Find farm activity…" value={query} onChange={e=>setQuery(e.target.value)} /></label><span className="toolbar-spacer" /><Button variant="outline" size="sm" onClick={()=>exportRecords(filtered,[{key:'created_date',label:'Date'},{key:'summary',label:'Activity'},{key:'entity',label:'Record type'},{key:'action',label:'Action'},{key:'actor_name',label:'Actor'}],'Activity_history')}><Download className="w-4 h-4" />Export history</Button></div><section className="panel"><div className="activity-scope"><span>{pulse?'Refreshing…':'Recorded activity'}</span><small>Latest {logs.length} loaded events · source links open the existing record</small></div>{loading?<p role="status" className="p-6 text-muted-foreground">Loading activity…</p>:error?<p role="alert" className="p-6 text-danger">{error}</p>:filtered.length===0?<p className="p-8 text-muted-foreground">No matching activity recorded.</p>:<div className="activity-timeline">{filtered.map(log=>{const source=getActivitySource(log);return <article key={log.id} className="activity-timeline-item"><div className="page-eyebrow">{farmDateTimeLabel(log.created_date)}</div><h3>{log.summary||'Activity recorded'}</h3><p>{ENTITY_CONFIG[log.entity]?.label||log.entity} · {normalizeAction(log.action)} · By {log.actor_name||log.actor_email||'System'}</p>{log.details&&<p>{log.details}</p>}{source&&<button className="text-button mt-3" onClick={()=>navigate(source.href)}>Open record<ArrowRight className="icon" /></button>}</article>;})}</div>}</section></div>;
 }

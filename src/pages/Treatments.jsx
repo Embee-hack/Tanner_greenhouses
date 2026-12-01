@@ -1,5 +1,5 @@
 import RecordInfo from '@/components/shared/RecordInfo';
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel, farmDateTimeLabel } from '@/lib/farmDate.js';
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -741,7 +741,7 @@ const buildResponsePayload = ({ greenhouseId, incidentId, outcome = form.outcome
                   <SelectItem value={NO_INCIDENT_VALUE}>None</SelectItem>
                   {openIncidents.map((incident) => (
                     <SelectItem key={incident.id} value={incident.id}>
-                      {getIncidentTitle(incident)} ({incident.date})
+                      {getIncidentTitle(incident)} ({farmDateLabel(incident.date)})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -891,10 +891,10 @@ const buildResponsePayload = ({ greenhouseId, incidentId, outcome = form.outcome
             ) : null}
 
             <RecordInfo fields={[
-              {label:'Greenhouse',value:ghMap[detailItem.greenhouse_id]?.code},{label:'Response date',value:detailItem.date},{label:'Response type',value:detailItem.treatment_type?getResponseTypeLabel(detailItem.treatment_type):null},
-              {label:'Logged on',value:detailItem.created_date?new Date(detailItem.created_date).toLocaleString():null},{label:'Current result',value:detailItem.outcome?<StatusBadge status={detailItem.outcome} />:null},
+              {label:'Greenhouse',value:ghMap[detailItem.greenhouse_id]?.code},{label:'Response date',value:detailItem.date && farmDateLabel(detailItem.date)},{label:'Response type',value:detailItem.treatment_type?getResponseTypeLabel(detailItem.treatment_type):null},
+              {label:'Logged on',value:detailItem.created_date?farmDateTimeLabel(detailItem.created_date):null},{label:'Current result',value:detailItem.outcome?<StatusBadge status={detailItem.outcome} />:null},
               {label:'Material / action',value:detailItem.chemical_name},{label:'Rate / amount',value:detailItem.dose},{label:'Handled by',value:detailItem.applicator},
-              {label:'Related incident',value:detailIncident?`${getIncidentTitle(detailIncident)}${detailIncident.date?` (${detailIncident.date})`:''}`:null},{label:'Notes',value:detailItem.notes}
+              {label:'Related incident',value:detailIncident?`${getIncidentTitle(detailIncident)}${detailIncident.date?` (${farmDateLabel(detailIncident.date)})`:''}`:null},{label:'Notes',value:detailItem.notes}
             ]} />
 
             <div className="flex flex-wrap justify-end gap-2 pt-1">

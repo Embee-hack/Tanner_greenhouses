@@ -289,3 +289,14 @@ select:not([multiple]):is(:not([size]), [size="1"]) {
     background-image: none !important;
   }
 }
+
+/* Keep the native date picker and keyboard editor, with a readable resting label. */
+.farm-date-field { display: inline-grid; position: relative; width: 100%; min-width: 0; }
+.farm-date-field input { min-width: 0; }
+.farm-date-label {
+  position: absolute; inset-inline: .75rem 2rem; top: 50%; transform: translateY(-50%);
+  pointer-events: none; color: hsl(var(--foreground)); white-space: nowrap;
+}
+.farm-date-field input:not(:focus) { color: transparent; }
+.farm-date-field input:not(:focus)::-webkit-datetime-edit { opacity: 0; }
+.farm-date-field input:focus + .farm-date-label { visibility: hidden; }

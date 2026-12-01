@@ -1,3 +1,4 @@
+import { farmDateLabel } from '@/lib/farmDate.js';
 import RecordInfo from '@/components/shared/RecordInfo';
 import RecordWorkspace from '@/components/workspaces/RecordWorkspace';
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -684,7 +685,7 @@ export default function Workers() {
 
             <RecordInfo fields={[
               {label:'Phone number',value:detailWorker.phone},{label:'Assigned houses',value:normalizeGreenhouseIds(detailWorker).map(id=>ghName(id)).filter(Boolean).join(', ')},
-              {label:'Nursery / blocks',value:[detailWorker.nursery_assigned?'Nursery':null,detailWorker.blocks].filter(Boolean).join(' · ')},{label:'Hire date',value:detailWorker.hire_date},
+              {label:'Nursery / blocks',value:[detailWorker.nursery_assigned?'Nursery':null,detailWorker.blocks].filter(Boolean).join(' · ')},{label:'Hire date',value:detailWorker.hire_date && farmDateLabel(detailWorker.hire_date)},
               {label:'Monthly salary',value:isAdmin&&detailWorker.salary!=null?`${fmt(detailWorker.salary)}/mo`:null},{label:'Notes',value:detailWorker.notes}
             ]} />
 

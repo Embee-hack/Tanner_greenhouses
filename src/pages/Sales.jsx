@@ -1,9 +1,10 @@
+import { monthTick } from '@/lib/chartFormatting';
 import RecordWorkspace from '@/components/workspaces/RecordWorkspace';
 import RecordActions from '@/components/shared/RecordActions';
 import { saleValue } from "@/lib/greenhouseMetrics.js";
 import { ChartData } from "@/components/shared/ChartPanel.jsx";
 import FinancialScope from "@/components/shared/FinancialScope.jsx";
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel } from '@/lib/farmDate.js';
 import PaymentTerms, { paymentDefaults, paymentFields } from "@/components/finance/PaymentTerms.jsx";
 import { useState, useEffect, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
@@ -38,19 +39,12 @@ import {
 import { Plus, ShoppingCart, Copy, Pencil, Trash2, MoreHorizontal } from "lucide-react";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 import { useCurrency } from "@/components/shared/CurrencyProvider.jsx";
-import { format, parseISO } from "date-fns";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getCreatedByText } from "@/lib/createdBy.js";
 import { getErrorMessage } from "@/lib/errors.js";
 import { createPageUrl } from "@/utils";
 
-const formatSaleDate = (dateStr) => {
-  try {
-    return format(parseISO(String(dateStr)), "d MMM yyyy");
-  } catch {
-    return dateStr || "—";
-  }
-};
+const formatSaleDate = farmDateLabel;
 
 const SHARED_GREENHOUSE_VALUE = "__shared__";
 
@@ -74,21 +68,7 @@ const getItemLabel = (row) => {
   return row.sale_grade ? `${cropLabel} · ${row.sale_grade}` : cropLabel;
 };
 
-const formatMonthLabel = (monthKey) => {
-  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || "Unknown";
-  const [year, month] = monthKey.split("-").map(Number);
-  const date = new Date(year, month - 1, 1);
-  if (Number.isNaN(date.getTime())) return monthKey;
-  return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(date);
-};
 
-const formatMonthTick = (monthKey) => {
-  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || "";
-  const [year, month] = monthKey.split("-").map(Number);
-  const date = new Date(year, month - 1, 1);
-  if (Number.isNaN(date.getTime())) return monthKey;
-  return new Intl.DateTimeFormat("en-US", { month: "short", year: "2-digit" }).format(date);
-};
 
 const getLast12MonthKeys = () => {
   const keys = [];
@@ -477,7 +457,7 @@ export default function Sales() {
       last12MonthKeys.map((monthKey) => {
         const point = {
           month: monthKey,
-          monthLabel: formatMonthLabel(monthKey),
+          monthLabel: monthTick(monthKey),
           salesCount: 0,
           totalKg: 0,
           totalRevenue: 0,
@@ -657,7 +637,7 @@ export default function Sales() {
           <ChartData loading={loading} title="Monthly sales by product" data={monthlyItemChart.map(p=>({ Month: p.monthLabel, "Total kg": p.salesCount ? p.totalKg : null, "Sale value (NGN)": p.salesCount ? p.totalRevenue : null, ...Object.fromEntries(itemSeries.map(item=>[item.label, p[chartMetric === "kg" ? item.dataKeyKg : item.dataKeyRevenue]])) }))}><ResponsiveContainer width="100%" height={260}>
             <LineChart data={monthlyItemChart}>
               <CartesianGrid vertical={false} strokeDasharray="0" stroke="hsl(var(--chart-1))" />
-              <XAxis dataKey="month" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} tickFormatter={formatMonthTick} />
+              <XAxis dataKey="month" tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }} tickFormatter={monthTick} />
               <YAxis
                 tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }}
                 tickFormatter={(value) => chartMetric === "kg" ? Number(value).toFixed(0) : fmt(value, 0)}
@@ -677,7 +657,7 @@ export default function Sales() {
                 }
                 labelFormatter={(label, payload) => {
                   const point = payload?.[0]?.payload;
-                  if (!point) return formatMonthLabel(label);
+                  if (!point) return monthTick(label);
                   return `${point.monthLabel} · ${point.totalKg.toFixed(1)} kg total · ${fmt(point.totalRevenue, 2)} revenue`;
                 }}
               />

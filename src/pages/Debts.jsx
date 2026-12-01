@@ -1,6 +1,6 @@
 import { activeFinanceKeys, livestockEnabled } from '@/lib/farmAvailability.js';
 import { useFieldControl } from "@/components/shared/FieldContext.jsx";
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel, farmDateTimeLabel } from '@/lib/farmDate.js';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import { Plus, RefreshCw, Download, Wallet } from 'lucide-react';
@@ -34,9 +34,9 @@ const paymentMethod = method => ({ bank: 'Bank transfer', cash: 'Cash', other: '
 const auditDetail = (entry, currency) => {
   const d = entry.details || {};
   if (entry.action === 'created') return `Original amount ${formatMoney(d.principal, currency)}. Opening payment ${formatMoney(d.opening_paid, currency)}.`;
-  if (entry.action === 'payment_recorded') return `${formatMoney(d.amount, currency)} · ${paymentMethod(d.method)} · Payment date ${d.payment_date}.`;
+  if (entry.action === 'payment_recorded') return `${formatMoney(d.amount, currency)} · ${paymentMethod(d.method)} · Payment date ${farmDateLabel(d.payment_date)}.`;
   if (entry.action === 'payment_reversed') return `${formatMoney(d.amount, currency)} reversed. Reason: ${d.reason}`;
-  if (entry.action === 'terms_updated') return `Due date: ${d.before?.due_date} → ${d.after?.due_date}. Reference: ${d.after?.reference || '—'}. Notes: ${d.after?.notes || '—'}`;
+  if (entry.action === 'terms_updated') return `Due date: ${farmDateLabel(d.before?.due_date)} → ${farmDateLabel(d.after?.due_date)}. Reference: ${d.after?.reference || '—'}. Notes: ${d.after?.notes || '—'}`;
   if (entry.action === 'voided') return `Reason: ${d.reason}`;
   if (entry.action === 'source_updated') return 'The linked sale or expense was updated.';
   return '';
@@ -154,7 +154,7 @@ function DebtWorkspace() {
     </>}
     {selected && !modal && <Modal open title={`${selected.party.name} · ${selected.direction === 'receivable' ? 'Owed to us' : 'We owe'}`} size="xl" onClose={() => setParams({})}>
       <div className="space-y-5">
-        <div className="rounded-xl bg-muted/40 p-4 space-y-2"><p className="text-2xl font-bold">{formatMoney(selected.outstanding, selected.currency)} outstanding</p><p>Original {formatMoney(selected.principal, selected.currency)} · Paid {formatMoney(selected.amount_paid, selected.currency)}</p><p className="text-sm">Issued {selected.issued_date} · Due {selected.due_date} · <span className={selected.overdue ? 'text-danger' : ''}>{selected.status}{selected.overdue ? ` · ${selected.days_overdue} days overdue` : ''}</span></p><p className="text-sm">{selected.module} · Reference {selected.reference || '—'}</p>{selected.notes && <p className="text-sm whitespace-pre-wrap">{selected.notes}</p>}{selected.source_type && <Link className="text-sm underline text-primary" to={sourcePath(selected)}>View linked {selected.source_type.endsWith('sale') ? 'sale' : 'expense'}</Link>}{selected.void_reason && <p className="text-danger">Voided: {selected.void_reason}</p>}</div>
+        <div className="rounded-xl bg-muted/40 p-4 space-y-2"><p className="text-2xl font-bold">{formatMoney(selected.outstanding, selected.currency)} outstanding</p><p>Original {formatMoney(selected.principal, selected.currency)} · Paid {formatMoney(selected.amount_paid, selected.currency)}</p><p className="text-sm">Issued {farmDateLabel(selected.issued_date)} · Due {farmDateLabel(selected.due_date)} · <span className={selected.overdue ? 'text-danger' : ''}>{selected.status}{selected.overdue ? ` · ${selected.days_overdue} days overdue` : ''}</span></p><p className="text-sm">{selected.module} · Reference {selected.reference || '—'}</p>{selected.notes && <p className="text-sm whitespace-pre-wrap">{selected.notes}</p>}{selected.source_type && <Link className="text-sm underline text-primary" to={sourcePath(selected)}>View linked {selected.source_type.endsWith('sale') ? 'sale' : 'expense'}</Link>}{selected.void_reason && <p className="text-danger">Voided: {selected.void_reason}</p>}</div>
         <div className="flex flex-wrap gap-2">
           {!['void', 'settled'].includes(selected.status) && <Button onClick={() => open('payment', { amount: selected.outstanding, payment_date: day(), method: 'bank', reference: '', notes: '', request_key: crypto.randomUUID() })}><Wallet className="w-4 h-4 mr-2" />Record payment</Button>}
           {selected.status !== 'void' && <Button variant="outline" onClick={() => open('edit', { due_date: selected.due_date, reference: selected.reference || '', notes: selected.notes || '' })}>Edit terms</Button>}
@@ -166,7 +166,7 @@ function DebtWorkspace() {
           { key: 'method', label: 'Method', render: paymentMethod }, { key: 'reference', label: 'Reference' }, { key: 'created_by', label: 'Recorded by' },
           { key: 'reversed_at', label: 'Status', render: (_, p) => p.reversed_at ? <span className="text-danger">Reversed: {p.reversal_reason}</span> : <Button variant="outline" size="sm" onClick={() => open('reverse', { payment_id: p.id, reason: '' })}>Reverse</Button> },
         ]} /></div>
-        <div><h3 className="font-semibold mb-3">Audit trail</h3><div className="max-h-60 overflow-y-auto space-y-3">{selected.events.map(e => <div key={e.id} className="border-b pb-2 text-xs"><p className="font-medium">{e.action.replaceAll('_', ' ')} · {e.actor} · {new Date(e.created_at).toLocaleString('en-GB', { timeZone: 'Africa/Lagos' })}</p><p className="mt-1 whitespace-pre-wrap text-muted-foreground">{auditDetail(e, selected.currency)}</p></div>)}</div></div>
+        <div><h3 className="font-semibold mb-3">Audit trail</h3><div className="max-h-60 overflow-y-auto space-y-3">{selected.events.map(e => <div key={e.id} className="border-b pb-2 text-xs"><p className="font-medium">{e.action.replaceAll('_', ' ')} · {e.actor} · {farmDateTimeLabel(e.created_at)}</p><p className="mt-1 whitespace-pre-wrap text-muted-foreground">{auditDetail(e, selected.currency)}</p></div>)}</div></div>
       </div>
     </Modal>}
     <Modal formValue={form} isEditing={modal==='edit'||(modal==='party'&&Boolean(form.id))} open={Boolean(modal)} onClose={close} title={modalTitles[modal] || ''} size="lg">
@@ -187,7 +187,7 @@ function DebtWorkspace() {
         </>}
         {modal === 'import' && <>
           <p className="text-sm text-muted-foreground">Select a historical sale or expense, confirm the customer / supplier and enter the actual amount paid. Original revenue and expense totals stay the same. Partial and unknown statuses need review.</p>
-          <FormField label="Existing transaction" required><Choice label="Existing transaction" value={form.source_type && `${form.source_type}:${form.source_id}`} options={ [['', 'Choose a transaction'], ...sources.map(s => [`${s.type}:${s.id}`, `${s.date?.slice(0, 10) || 'Undated'} · ${s.module} ${s.direction === 'receivable' ? 'sale' : 'expense'} · ${s.party_name || 'Unnamed'} · NGN ${s.amount} · ${s.payment_status} · ${s.id.slice(0, 8)}`])] } onChange={v => {
+          <FormField label="Existing transaction" required><Choice label="Existing transaction" value={form.source_type && `${form.source_type}:${form.source_id}`} options={ [['', 'Choose a transaction'], ...sources.map(s => [`${s.type}:${s.id}`, `${s.date ? farmDateLabel(s.date) : 'Undated'} · ${s.module} ${s.direction === 'receivable' ? 'sale' : 'expense'} · ${s.party_name || 'Unnamed'} · NGN ${s.amount} · ${s.payment_status} · ${s.id.slice(0, 8)}`])] } onChange={v => {
             const source = sources.find(s => `${s.type}:${s.id}` === v);
             if (source) setForm(f => ({ ...f, source_type: source.type, source_id: source.id, party_name: source.party_name, amount_paid: source.amount_paid ?? (source.payment_status === 'paid' ? String(source.amount) : source.payment_status === 'pending' ? '0' : ''), due_date: source.due_date || day() }));
           }} /></FormField>

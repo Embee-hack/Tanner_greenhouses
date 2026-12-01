@@ -1,4 +1,4 @@
-import { farmToday } from "../../../src/lib/farmDate.js";
+import { farmToday, farmDateLabel } from "../../../src/lib/farmDate.js";
 import { formatDateOnly, serializeRecord } from "../../shared/moduleCrud.js";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -34,7 +34,7 @@ const buildWeekSeries = (weeks) => {
     const weekStart = addDays(currentWeekStart, (index - (weeks - 1)) * 7);
     return {
       key: formatDateOnly(weekStart),
-      label: `Week of ${formatDateOnly(weekStart)}`,
+      label: `Week of ${farmDateLabel(formatDateOnly(weekStart))}`,
     };
   });
 };

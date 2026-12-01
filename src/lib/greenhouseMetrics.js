@@ -1,10 +1,11 @@
+import { farmDateLabel } from './farmDate.js';
 const count = value => value == null || value === '' || !Number.isFinite(Number(value)) ? null : Number(value);
 export const activePlantCount = (greenhouseId, cycles = [], logs = []) => {
   const active = cycles.filter(c => c.greenhouse_id === greenhouseId && c.status === 'active');
   if (!active.length) return { value: null, source: 'No active crop cycle', complete: false };
   const latest = logs.filter(l => l.greenhouse_id === greenhouseId && (!l.cycle_id || active.some(c => c.id === l.cycle_id)) && (!l.date || !active.every(c => c.planting_date && l.date < c.planting_date)))
     .sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')))[0];
-  if (latest && count(latest.active_plants) != null) return { value: count(latest.active_plants), source: `Population count · ${latest.date || 'undated'}`, complete: true };
+  if (latest && count(latest.active_plants) != null) return { value: count(latest.active_plants), source: `Population count · ${latest.date ? farmDateLabel(latest.date) : 'undated'}`, complete: true };
   const values = active.map(c => count(c.plants_planted));
   return { value: values.every(v => v != null) ? values.reduce((a,b) => a+b,0) : null, source: 'Active-cycle planting count · estimate', complete: values.every(v => v != null) };
 };

@@ -70,7 +70,7 @@ export default function PoultryDashboard() {
     <div className="p-4 md:p-6 space-y-6">
       <PageHeader loading={loading} title="Poultry overview" actions={<Button asChild><Link to="/poultry/daily-logs">Log production</Link></Button>} subtitle="Production charts: last 14 days. Stock estimate includes recorded archived flocks; completion alone does not confirm disposal." />
       <WorkspacePills active="poultry" />
-      <p className="text-sm text-muted-foreground">Last recorded observation: {summary.last_recorded_date || "No observations yet"}. Missing observations remain blank.</p>
+      <p className="text-sm text-muted-foreground">Last recorded observation: {summary.last_recorded_date ? formatShortDate(summary.last_recorded_date) : "No observations yet"}. Missing observations remain blank.</p>
       <ErrorBanner message={loadError} onRetry={() => {
         setData(null);
         setLoading(true);

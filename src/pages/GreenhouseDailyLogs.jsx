@@ -1,4 +1,4 @@
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel } from '@/lib/farmDate.js';
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
@@ -269,7 +269,7 @@ export default function GreenhouseDailyLogs() {
 
     if (records.some((r) => r.id !== editItem?.id && r.greenhouse_id === form.greenhouse_id && r.log_date === form.log_date)) {
       const ghLabel = gh ? (gh.code || gh.name) : "This greenhouse";
-      return { error: `${ghLabel} already has a daily log for ${form.log_date}.` };
+      return { error: `${ghLabel} already has a daily log for ${farmDateLabel(form.log_date)}.` };
     }
 
     const irrigationIntervals = toNonNegativeInteger(form.irrigation_intervals);
@@ -451,7 +451,7 @@ export default function GreenhouseDailyLogs() {
         <RecordActions
           onEdit={() => openEditModal(row)}
           onDelete={() => setDeleteItem(row)}
-          ariaLabel={`Actions for greenhouse log on ${row.log_date}`}
+          ariaLabel={`Actions for greenhouse log on ${farmDateLabel(row.log_date)}`}
         />
       ),
     },

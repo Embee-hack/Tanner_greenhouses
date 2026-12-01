@@ -1,6 +1,6 @@
 import { farmDateLabel } from "@/lib/farmDate.js";
 export const formatDateLabel = value => farmDateLabel(value);
-export const formatShortDate = value => farmDateLabel(value, { year: undefined });
+export const formatShortDate = value => farmDateLabel(value);
 
 export const toNumber = (value, fallback = 0) => {
   const parsed = Number(value);

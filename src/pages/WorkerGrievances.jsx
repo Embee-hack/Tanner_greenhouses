@@ -1,4 +1,4 @@
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel } from '@/lib/farmDate.js';
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -262,7 +262,7 @@ export default function WorkerGrievances() {
     {
       key: "resolution_notes",
       label: "Resolution",
-      render: (_, row) => row.resolution_notes || (row.resolved_date ? `Closed ${row.resolved_date}` : "—"),
+      render: (_, row) => row.resolution_notes || (row.resolved_date ? `Closed ${farmDateLabel(row.resolved_date)}` : "—"),
     },
     {
       key: "id",
@@ -271,7 +271,7 @@ export default function WorkerGrievances() {
         <RecordActions
           onEdit={() => openEditModal(row)}
           onDelete={() => setDeleteItem(row)}
-          ariaLabel={`Actions for grievance on ${row.date}`}
+          ariaLabel={`Actions for grievance on ${farmDateLabel(row.date)}`}
         />
       ),
     },

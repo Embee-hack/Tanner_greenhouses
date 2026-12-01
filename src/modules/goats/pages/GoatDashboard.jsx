@@ -69,7 +69,7 @@ export default function GoatDashboard() {
     <div className="p-4 md:p-6 space-y-6">
       <PageHeader loading={loading} title="Goat farm overview" actions={<Button asChild><Link to="/goats/weight-logs">Record a weight</Link></Button>} subtitle="Current active herd; historical charts cover the last 8 months. Registration totals include opening stock." />
       <WorkspacePills active="goats" />
-      <p className="text-sm text-muted-foreground">Last recorded observation: {summary.last_recorded_date || "No observations yet"}. Missing observations remain blank.</p>
+      <p className="text-sm text-muted-foreground">Last recorded observation: {summary.last_recorded_date ? formatShortDate(summary.last_recorded_date) : "No observations yet"}. Missing observations remain blank.</p>
       <ErrorBanner message={loadError} onRetry={() => {
         setData(null);
         setLoading(true);

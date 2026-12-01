@@ -1,6 +1,6 @@
 import RecordInfo from '@/components/shared/RecordInfo';
 import StockWorkspace from '@/components/workspaces/StockWorkspace';
-import { farmToday } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel } from '@/lib/farmDate.js';
 import { useState, useEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -32,15 +32,6 @@ const getDefaultForm = () => ({
   notes: "",
   image_url: "",
 });
-
-const formatDate = (value) => {
-  if (!value) return "";
-  try {
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(`${value}T00:00:00`));
-  } catch {
-    return value;
-  }
-};
 
 function StockAdjustModal({ item, onClose, onDone }) {
   const [mode, setMode] = useState("add"); // "add" | "remove"
@@ -267,7 +258,7 @@ export default function Inventory() {
       <Modal open={Boolean(detailItem)} onClose={()=>setDetailItem(null)} title="Inventory item details">
         {detailItem&&<><RecordInfo fields={[
           {label:'Item',value:detailItem.name},{label:'Category',value:detailItem.category},{label:'Stock',value:detailItem.quantity_in_stock!=null?`${detailItem.quantity_in_stock} ${detailItem.unit||''}`:null},
-          {label:'Reorder level',value:detailItem.reorder_level},{label:'Supplier',value:detailItem.supplier},{label:'Unit cost',value:detailItem.unit_cost!=null?fmt(detailItem.unit_cost):null},{label:'Purchase date',value:detailItem.purchase_date},{label:'Notes',value:detailItem.notes}
+          {label:'Reorder level',value:detailItem.reorder_level},{label:'Supplier',value:detailItem.supplier},{label:'Unit cost',value:detailItem.unit_cost!=null?fmt(detailItem.unit_cost):null},{label:'Purchase date',value:detailItem.purchase_date && farmDateLabel(detailItem.purchase_date)},{label:'Notes',value:detailItem.notes}
         ]} /><div className="record-info-actions"><Button onClick={()=>{const row=detailItem;setDetailItem(null);requestAnimationFrame(()=>openEdit(row));}}>Edit</Button></div></>}
       </Modal>
 

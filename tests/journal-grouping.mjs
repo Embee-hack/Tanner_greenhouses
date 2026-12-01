@@ -16,7 +16,7 @@ try {
  });
  await page.goto('http://127.0.0.1:55454/GreenhouseDailyLogs');await page.locator('.journal-day').first().waitFor();
  assert.equal(await page.locator('.journal-day').count(),3);
- const today=page.getByRole('region',{name:'Journal for 27 Oct 2026',exact:true});
+ const today=page.getByRole('region',{name:'Journal for 27th October 2026',exact:true});
  assert.equal(await today.locator('.journal-entry').count(),30,'Never split a date at the old 25-record boundary');
  assert.equal(await today.locator('time').count(),1,'Date appears once');
  await today.getByText('No care details recorded',{exact:true}).waitFor();await today.getByText('Sample spray 10 ml',{exact:true}).waitFor();

@@ -6,8 +6,35 @@ export const addFarmDays = (date, amount) => {
   value.setUTCDate(value.getUTCDate() + amount);
   return value.toISOString().slice(0, 10);
 };
-export const farmDateLabel = (value, options = {}) => {
+const fullDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: FARM_TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric',
+});
+const clock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: FARM_TIME_ZONE, hour: 'numeric', minute: '2-digit', second: '2-digit', hourCycle: 'h12',
+});
+export const ordinalDay = day => {
+  const lastTwo = day % 100;
+  const suffix = lastTwo >= 11 && lastTwo <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[day % 10] || 'th');
+  return day + suffix;
+};
+
+export const farmDateLabel = value => {
   if (!value) return '—';
-  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? `${value}T12:00:00Z` : value);
-  return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat('en-GB', { timeZone: FARM_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric', ...options }).format(date);
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T12:00:00Z' : value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return fullDate.formatToParts(date).map(part => part.type === 'day' ? ordinalDay(Number(part.value)) : part.value).join('');
+};
+
+const farmTimeLabel = value => clock.format(new Date(value)).toUpperCase();
+export const farmDateTimeLabel = value => {
+  if (!value || Number.isNaN(new Date(value).getTime())) return value || '—';
+  return farmDateLabel(value) + ' at ' + farmTimeLabel(value);
+};
+
+// Format date fields in shared tables without changing their raw sort or form values.
+export const displayDateField = (key, value) => {
+  if (typeof value !== 'string' || !/(^|_)(date|at)($|_)/.test(key)) return value;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return farmDateLabel(value);
+  if (/^\d{4}-\d{2}-\d{2}T/.test(value)) return farmDateTimeLabel(value);
+  return value;
 };

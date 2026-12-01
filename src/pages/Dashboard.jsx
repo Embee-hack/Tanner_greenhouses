@@ -1,9 +1,10 @@
+import { monthTick } from '@/lib/chartFormatting';
 import GreenhouseExplorer from '@/components/dashboard/GreenhouseExplorer';
 import WorkspacePills from '@/components/dashboard/WorkspacePills';
 import { ChartData } from "@/components/shared/ChartPanel.jsx";
 import PageHeader from "@/components/shared/PageHeader.jsx";
 import FinancialScope from "@/components/shared/FinancialScope.jsx";
-import { farmToday, farmDateLabel, addFarmDays } from "@/lib/farmDate.js";
+import { farmToday, farmDateLabel, addFarmDays } from '@/lib/farmDate.js';
 import { activePlantCount, greenhouseProduction, saleValue } from "@/lib/greenhouseMetrics.js";
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
@@ -39,21 +40,7 @@ const getLast12MonthKeys = () => {
   return keys;
 };
 
-const formatMonthTick = (monthKey) => {
-  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || "";
-  const [year, month] = monthKey.split("-").map(Number);
-  const date = new Date(year, month - 1, 1);
-  if (Number.isNaN(date.getTime())) return monthKey;
-  return new Intl.DateTimeFormat("en-US", { month: "short", year: "2-digit" }).format(date);
-};
 
-const formatMonthLabel = (monthKey) => {
-  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || "";
-  const [year, month] = monthKey.split("-").map(Number);
-  const date = new Date(year, month - 1, 1);
-  if (Number.isNaN(date.getTime())) return monthKey;
-  return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" }).format(date);
-};
 
 const parseCalendarDate = (value) => {
   if (!value) return null;
@@ -72,15 +59,8 @@ const formatCalendarRange = (event) => {
   const range = getCalendarRange(event);
   if (!range) return "Date not set";
 
-  const sameDay = range.start.toDateString() === range.end.toDateString();
-  if (sameDay) {
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(range.start);
-  }
-
-  const sameYear = range.start.getFullYear() === range.end.getFullYear();
-  const startLabel = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(range.start);
-  const endLabel = new Intl.DateTimeFormat("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }).format(range.end);
-  return `${startLabel} - ${endLabel}`;
+  const dates = [event.date, event.end_date || event.date].sort();
+  return dates[0] === dates[1] ? farmDateLabel(dates[0]) : dates.map(farmDateLabel).join(' – ');
 };
 
 export default function Dashboard() {
@@ -217,13 +197,13 @@ export default function Dashboard() {
   const last12Months = getLast12MonthKeys();
   const revenueChart = last12Months.map(month => ({
     month,
-    monthLabel: formatMonthLabel(month),
+    monthLabel: monthTick(month),
     revenue: monthlyRevMap[month] == null ? null : Number(monthlyRevMap[month].toFixed(2)),
     profit: monthlyRevMap[month] == null && monthlyExpMap[month] == null ? null : Number(((monthlyRevMap[month] || 0) - (monthlyExpMap[month] || 0)).toFixed(2)),
   }));
   const harvestChart = last12Months.map((month) => ({
     month,
-    monthLabel: formatMonthLabel(month),
+    monthLabel: monthTick(month),
     harvest: monthlyHarvestMap[month] == null ? null : Number(monthlyHarvestMap[month].toFixed(2)),
   }));
 
@@ -381,7 +361,7 @@ export default function Dashboard() {
                 tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={formatMonthTick}
+                tickFormatter={monthTick}
               />
               <YAxis
                 tick={{ fontSize: 'max(0.75rem, var(--reading-font-min, 0rem))' }}

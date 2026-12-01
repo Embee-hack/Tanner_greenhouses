@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { farmToday, addFarmDays, farmDateLabel } from '../src/lib/farmDate.js';
+import { farmToday, addFarmDays, farmDateLabel, farmDateTimeLabel, displayDateField } from '../src/lib/farmDate.js';
 import { activePlantCount, greenhouseProduction, reconcileSales } from '../src/lib/greenhouseMetrics.js';
 import { getGoatModuleData } from '../server/modules/goats/service.js';
 import { getPoultryModuleData } from '../server/modules/poultry/service.js';
@@ -9,7 +9,16 @@ test('farm dates agree across UTC midnight and year boundaries',()=>{
  assert.equal(farmToday(new Date('2026-10-25T23:30:00Z')),'2026-10-26');
  assert.equal(farmToday(new Date('2026-12-31T23:30:00Z')),'2027-01-01');
  assert.equal(addFarmDays('2027-01-01',-1),'2026-12-31');
- assert.match(farmDateLabel('2026-10-26'),/26 Oct 2026/);
+ assert.equal(farmDateLabel('2026-10-26'),'26th October 2026');
+});
+test('farm dates use English ordinals and timestamps retain Lagos time across midnight',()=>{
+ for (const day of ['1st','2nd','3rd','4th','11th','12th','13th','15th','21st','22nd','23rd','30th','31st']) {
+   const iso = '2026-07-' + String(parseInt(day,10)).padStart(2,'0');
+   assert.equal(farmDateLabel(iso), day+' July 2026');
+ }
+ assert.equal(farmDateTimeLabel('2026-12-31T23:07:38Z'),'1st January 2027 at 12:07:38 AM');
+ assert.equal(displayDateField('log_date','2026-03-30'),'30th March 2026');
+ assert.equal(displayDateField('notes','2026-03-30'),'2026-03-30');
 });
 test('plant counts use active cycles, preserve explicit zero, and expose unknown values',()=>{
  const cycles=[{id:'a',greenhouse_id:'g',status:'active',planting_date:'2026-08-01',plants_planted:754},{id:'old',greenhouse_id:'g',status:'completed',plants_planted:2000}];
