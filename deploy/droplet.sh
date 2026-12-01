@@ -77,7 +77,7 @@ update_release() {
   destination="$base/releases/$sha"
   [[ $stable != "$destination" ]] || return 0
   if [[ -f $base/failed && $(cat "$base/failed") == "$sha" ]]; then return 0; fi
-  url="$repository/releases/download/droplet-$sha"
+  url="$repository/releases/download/droplet-db-$sha"
   stage=$(mktemp -d "$base/.stage.XXXXXXXX")
   # Keep the cleanup path available after this function returns.
   trap "rm -rf -- '$stage'" EXIT
@@ -96,6 +96,10 @@ update_release() {
   [[ $head == "$sha" ]] || { echo "A newer push is waiting"; return 0; }
   if [[ -d $destination ]]; then rm -rf -- "$destination"; fi
   mv "$stage/app" "$destination"
+  # Run pending SQL with Tanner's existing database credentials while the old app serves traffic.
+  systemd-run --quiet --wait --pipe --collect -p User=tanner -p Group=tanner \
+    -p "WorkingDirectory=$destination" -p EnvironmentFile=/etc/tanner/tanner.env \
+    /usr/bin/node prisma/deploy-migrations.cjs
   activate "$destination" current
   if systemctl restart tanner.service; then
     for attempt in {1..20}; do

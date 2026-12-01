@@ -18,8 +18,17 @@ as root with the `install` argument. Check the most recent installation with
 `journalctl -u tanner-release.service -n 30 --no-pager` and the active release
 with `readlink -f /opt/tanner-deploy/current`. After a failed health check,
 push a fix, or clear `/opt/tanner-deploy/failed` to retry the same commit
-once the underlying issue is fixed. Apply any necessary production database
-migrations separately before deploying a release that requires them.
+once the underlying issue is fixed. For schema changes, commit a new SQL migration with the updated Prisma
+schema. GitHub tests the migrations on PostgreSQL. On the Droplet the installer
+runs pending Prisma migrations before switching Tanner to the new release.
+The first run compares an existing untracked database to the original deployed
+schema before recording its history. A mismatch stops the release for review.
+
+Keep migrations compatible with the running version. For example, add a new
+column first, switch the app to it, then retire the old column in a later
+release after checking the data and a recoverable database backup. Reverting
+the app leaves applied SQL in place. If Neon requires a direct connection for
+DDL, set `MIGRATION_DATABASE_URL` in `/etc/tanner/tanner.env`.
 
 ## Configure a managed web service
 
